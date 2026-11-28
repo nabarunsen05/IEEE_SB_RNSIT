@@ -22,7 +22,7 @@ export default function RootLayout({ children }) {
             STATIC LIGHT-THEME BLUE BACKGROUND FLAIRS
             Keep the page atmosphere subtle without continuous motion.
         ========================================================= */}
-        <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
+        <div className="site-atmosphere fixed inset-0 pointer-events-none z-0 overflow-hidden" aria-hidden="true">
           {/* Flair 1: Light Blue Bloom (Top-Left) */}
           <div className="flair-blob -top-[10%] -left-[10%] h-[640px] w-[640px] bg-[radial-gradient(circle,rgba(56,189,248,0.45)_0%,rgba(2,132,199,0.3)_40%,transparent_72%)]" />
 

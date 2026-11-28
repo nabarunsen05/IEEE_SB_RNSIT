@@ -268,8 +268,8 @@ video {
   position: absolute;
   z-index: 0;
   top: 50%;
-  left: 50%;
-  width: min(112%, 660px);
+  left: 75%;
+  width: min(48vw, 660px);
   height: auto;
   overflow: visible;
   opacity: 0.84;
@@ -443,9 +443,19 @@ video {
 }
 
 @media (max-width: 768px) {
-  .hero-orb--primary { top: 8%; right: -10%; opacity: 0.5; }
-  .hero-orb--secondary { left: -5%; bottom: 12%; opacity: 0.5; }
-  .hero-grid { opacity: 0.3; }
+  .site-atmosphere { display: none; }
+  main { background-color: var(--section-grey); }
+  main [class*="radial-gradient"] { display: none; }
+
+  .hero-blueprint { top: 28%; left: 70%; width: min(92vw, 390px); opacity: 0.54; }
+  .hero-orb--primary { top: 8%; right: -10%; opacity: 0.62; }
+  .hero-orb--secondary { left: -5%; bottom: 12%; opacity: 0.58; }
+  .hero-glow-blob { opacity: 0.48; }
+  .hero-grid { opacity: 0.36; }
+}
+
+@media (min-width: 769px) and (max-width: 1023px) {
+  .hero-blueprint { top: 28%; left: 72%; width: min(60vw, 480px); opacity: 0.58; }
 }
 
 /* =========================================================
