@@ -177,7 +177,7 @@ video {
   filter: blur(80px);
 }
 
-/* Hero atmosphere — vivid light ambient accents */
+/* Hero atmosphere — animated IEEE blue accents */
 .hero-atmosphere {
   position: absolute;
   z-index: 0;
@@ -186,15 +186,89 @@ video {
   pointer-events: none;
 }
 
+.hero-blueprint {
+  position: absolute;
+  z-index: 0;
+  top: 50%;
+  left: 50%;
+  width: min(112%, 660px);
+  height: auto;
+  overflow: visible;
+  opacity: 0.84;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.hero-blueprint-ring {
+  stroke: rgba(0, 98, 155, 0.24);
+  stroke-width: 1;
+}
+
+.hero-blueprint-ring--dashed {
+  stroke: rgba(0, 98, 155, 0.3);
+  stroke-dasharray: 3 8;
+}
+
+.hero-blueprint-globe {
+  stroke: rgba(0, 98, 155, 0.3);
+  stroke-width: 1;
+  transform-box: view-box;
+  transform-origin: center;
+  animation: hero-globe-rotate 90s linear infinite;
+}
+
+.hero-blueprint-trace {
+  stroke: rgba(0, 98, 155, 0.42);
+  stroke-dasharray: 5 9;
+  stroke-width: 1.5;
+  animation: hero-blueprint-dash 18s linear infinite;
+}
+
+.hero-blueprint-orbit {
+  transform-box: view-box;
+  transform-origin: center;
+  animation: hero-orbit 72s linear infinite;
+}
+
+.hero-blueprint-orbit--reverse {
+  animation-duration: 96s;
+  animation-direction: reverse;
+}
+
+.hero-blueprint-orbit circle:not(.hero-blueprint-halo),
+.hero-blueprint-node {
+  fill: #0074B5;
+  stroke: #F0F9FF;
+  stroke-width: 2;
+  filter: drop-shadow(0 0 4px rgba(41, 169, 224, 0.55));
+}
+
+.hero-blueprint-halo {
+  fill: rgba(41, 169, 224, 0.12);
+  stroke: none;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: hero-blueprint-pulse 3.2s ease-in-out infinite;
+}
+
+.hero-blueprint-node {
+  animation: hero-blueprint-pulse 4s ease-in-out infinite;
+}
+
+.hero-blueprint-node:nth-of-type(even) {
+  animation-delay: -2s;
+}
+
 .hero-grid {
   position: absolute;
   inset: auto -20% -25%;
   height: 75%;
   background-image:
-    linear-gradient(rgba(0, 98, 155, 0.08) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 98, 155, 0.08) 1px, transparent 1px);
+    linear-gradient(rgba(0, 98, 155, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 98, 155, 0.055) 1px, transparent 1px);
   background-size: 60px 60px;
-  opacity: 0.65;
+  opacity: 0.55;
+  animation: hero-grid-drift 32s linear infinite;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
 }
@@ -204,55 +278,90 @@ video {
   border-radius: 50%;
   filter: blur(75px);
   pointer-events: none;
-  opacity: 0.55;
+  opacity: 0.38;
+  animation: hero-glow-drift 18s ease-in-out infinite alternate;
 }
 
-/* Noticeable, beautiful pastel/vivid glow spots on light theme */
 .hero-glow-blob--blue {
-  top: 8%; left: 6%; width: 460px; height: 460px;
-  background: radial-gradient(circle, rgba(2, 132, 199, 0.38) 0%, rgba(56, 189, 248, 0.22) 45%, transparent 70%);
+  top: 8%;
+  left: 6%;
+  width: 460px;
+  height: 460px;
+  background: radial-gradient(circle, rgba(41, 169, 224, 0.28) 0%, rgba(185, 226, 245, 0.22) 45%, transparent 70%);
 }
 
 .hero-glow-blob--cyan {
-  top: 22%; right: 10%; width: 500px; height: 500px;
-  background: radial-gradient(circle, rgba(6, 182, 212, 0.35) 0%, rgba(14, 165, 233, 0.22) 45%, transparent 70%);
-}
-
-.hero-glow-blob--warm {
-  bottom: 12%; left: 30%; width: 400px; height: 400px;
-  background: radial-gradient(circle, rgba(249, 115, 22, 0.25) 0%, rgba(251, 146, 60, 0.18) 45%, transparent 70%);
+  top: 22%;
+  right: 10%;
+  width: 500px;
+  height: 500px;
+  background: radial-gradient(circle, rgba(0, 98, 155, 0.2) 0%, rgba(185, 226, 245, 0.24) 45%, transparent 70%);
+  animation-delay: -9s;
 }
 
 .hero-orb {
   position: absolute;
-  border: 1px solid rgba(0, 98, 155, 0.25);
+  border: 1px solid rgba(0, 98, 155, 0.18);
   border-radius: 50%;
   background:
-    radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.32), transparent 45%),
-    radial-gradient(circle at 70% 75%, rgba(2, 132, 199, 0.22), rgba(230, 244, 251, 0.3) 75%);
-  box-shadow: 0 0 50px rgba(0, 98, 155, 0.14);
+    radial-gradient(circle at 30% 25%, rgba(41, 169, 224, 0.18), transparent 45%),
+    radial-gradient(circle at 70% 75%, rgba(0, 98, 155, 0.1), rgba(230, 244, 251, 0.42) 75%);
+  box-shadow: 0 0 50px rgba(0, 98, 155, 0.08);
 }
 
 .hero-orb--primary {
   top: 12%; right: 10%; width: clamp(160px, 22vw, 300px);
   aspect-ratio: 1;
+  animation: hero-orb-float 12s ease-in-out infinite;
 }
 
 .hero-orb--primary::before {
   position: absolute;
   inset: -10%;
-  border: 1px dashed rgba(0, 98, 155, 0.3);
+  border: 1px dashed rgba(0, 98, 155, 0.2);
   border-radius: 50%;
   content: "";
-  transform: rotate(-20deg);
+  animation: hero-orbit 36s linear infinite;
 }
 
 .hero-orb--secondary {
   left: 5%; bottom: 18%; width: clamp(50px, 8vw, 90px);
   aspect-ratio: 1;
-  border-color: rgba(0, 98, 155, 0.25);
-  background: radial-gradient(circle at 35% 30%, rgba(56, 189, 248, 0.35), rgba(2, 132, 199, 0.16) 70%);
-  box-shadow: 0 0 35px rgba(0, 98, 155, 0.16);
+  border-color: rgba(0, 98, 155, 0.18);
+  background: radial-gradient(circle at 35% 30%, rgba(41, 169, 224, 0.2), rgba(0, 98, 155, 0.08) 70%);
+  box-shadow: 0 0 35px rgba(0, 98, 155, 0.08);
+  animation: hero-orb-float 9s ease-in-out infinite reverse;
+}
+
+@keyframes hero-glow-drift {
+  from { transform: translate3d(-12px, -8px, 0) scale(0.96); }
+  to { transform: translate3d(18px, 14px, 0) scale(1.04); }
+}
+
+@keyframes hero-orb-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+@keyframes hero-orbit {
+  to { transform: rotate(340deg); }
+}
+
+@keyframes hero-grid-drift {
+  to { background-position: 60px 60px; }
+}
+
+@keyframes hero-blueprint-dash {
+  to { stroke-dashoffset: -84; }
+}
+
+@keyframes hero-blueprint-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+@keyframes hero-globe-rotate {
+  to { transform: rotate(360deg); }
 }
 
 @media (max-width: 768px) {

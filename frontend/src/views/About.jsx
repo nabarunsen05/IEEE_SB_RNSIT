@@ -292,19 +292,19 @@ function About() {
 
           {/* Right Column: Mission Card */}
           <div className="relative">
-            <div className="relative overflow-hidden rounded-3xl border border-[#DCE5EC] bg-white p-8 shadow-[0_16px_45px_rgba(16,36,58,0.08)] sm:p-10">
+            <div className="relative overflow-hidden rounded-3xl border border-[#DCE5EC] bg-white p-6 shadow-[0_16px_45px_rgba(16,36,58,0.08)] sm:p-8">
               {/* Multi-color top gradient border */}
               <div
                 aria-hidden="true"
                 className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#00629B] via-[#29A9E0] to-[#F26522]"
               />
 
-              <div className="mb-6">
-                <h3 className="mt-3 text-2xl font-bold text-[#10243A] sm:text-3xl">
+              <div className="mb-4">
+                <h3 className="mt-2 text-xl font-bold text-[#10243A] sm:text-2xl">
                   Advancing Technology for Humanity
                 </h3>
 
-                <p className="mt-3 leading-7 text-[#526477]">
+                <p className="mt-2 text-sm leading-6 text-[#526477]">
                   IEEE is the world&apos;s largest technical professional organization with over{" "}
                   <strong className="text-[#10243A]">450,000+ members</strong> across more than{" "}
                   <strong className="text-[#10243A]">190+ countries</strong>. At RNSIT, our branch provides
@@ -312,73 +312,65 @@ function About() {
                 </p>
               </div>
 
-              {/* Sub-cards */}
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="rounded-2xl border border-blue-100 bg-gradient-to-br from-white via-sky-50/40 to-blue-50/30 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg hover:shadow-blue-500/[0.08]">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-sm shadow-blue-500/25">
-                    <ShieldCheck size={22} />
+              {/* Sub-cards — horizontal on all screens */}
+              <div className="grid grid-cols-2 gap-3">
+                <div className="rounded-xl border border-blue-100 bg-gradient-to-br from-white via-sky-50/40 to-blue-50/30 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-blue-300 hover:shadow-lg hover:shadow-blue-500/[0.08]">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-blue-600 to-cyan-500 text-white shadow-sm shadow-blue-500/25">
+                    <ShieldCheck size={18} />
                   </div>
-                  <h4 className="mt-4 font-semibold text-[#10243A]">
+                  <h4 className="mt-3 text-sm font-semibold text-[#10243A]">
                     Reimbursement Initiative
                   </h4>
-                  <p className="mt-2 text-sm leading-6 text-[#526477]">
-                    Institutional support providing student membership reimbursement to promote technical excellence.
+                  <p className="mt-1 text-xs leading-5 text-[#526477]">
+                    Institutional support providing student membership reimbursement.
                   </p>
                 </div>
 
-                <div className="rounded-2xl border border-orange-100 bg-gradient-to-br from-white via-amber-50/30 to-orange-50/30 p-5 transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-lg hover:shadow-orange-500/[0.08]">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#F26522] to-amber-500 text-white shadow-sm shadow-orange-500/25">
-                    <Users size={22} />
+                <div className="rounded-xl border border-orange-100 bg-gradient-to-br from-white via-amber-50/30 to-orange-50/30 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:shadow-lg hover:shadow-orange-500/[0.08]">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-[#F26522] to-amber-500 text-white shadow-sm shadow-orange-500/25">
+                    <Users size={18} />
                   </div>
-                  <h4 className="mt-4 font-semibold text-[#10243A]">
+                  <h4 className="mt-3 text-sm font-semibold text-[#10243A]">
                     Faculty & Peer Mentorship
                   </h4>
-                  <p className="mt-2 text-sm leading-6 text-[#526477]">
-                    Dedicated faculty advisors and experienced student volunteers mentoring next-generation innovators.
+                  <p className="mt-1 text-xs leading-5 text-[#526477]">
+                    Dedicated faculty advisors mentoring next-generation innovators.
                   </p>
                 </div>
               </div>
 
-              {/* Student membership inclusions */}
-              <div className="mt-6 overflow-hidden rounded-2xl border border-[#CFE3F2] bg-gradient-to-br from-[#F4FAFE] via-white to-[#FFF8F3] p-5 sm:p-6">
-                <div className="min-w-0">
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#00629B]">
-                    Your student membership
-                  </p>
-                  <h4 className="mt-1 text-lg font-bold leading-snug text-[#10243A]">
-                    A world of technical communities and opportunities
-                  </h4>
-                </div>
+              {/* Student membership inclusions — compact horizontal layout */}
+              <div className="mt-4 overflow-hidden rounded-xl border border-[#CFE3F2] bg-gradient-to-br from-[#F4FAFE] via-white to-[#FFF8F3] p-4">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#00629B]">
+                  Your student membership
+                </p>
+                <h4 className="mt-1 text-sm font-bold leading-snug text-[#10243A]">
+                  A world of technical communities and opportunities
+                </h4>
 
-                <div className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-3">
-                  <div className="flex min-w-0 min-h-[124px] flex-col items-center justify-center gap-3 rounded-xl border border-blue-100 bg-white/95 p-4 text-center shadow-sm">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#00629B]">
-                      <Layers size={21} />
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <div className="flex flex-col items-center gap-1.5 rounded-lg border border-blue-100 bg-white/95 p-3 text-center shadow-sm">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#00629B]">
+                      <Layers size={16} />
                     </div>
-                    <div className="w-full min-w-0">
-                      <p className="text-2xl font-extrabold leading-none text-[#10243A]">152</p>
-                      <p className="mt-2 break-words text-sm font-medium leading-snug text-[#526477]">Technical Communities</p>
-                    </div>
+                    <p className="text-lg font-extrabold leading-none text-[#10243A]">152</p>
+                    <p className="text-[10px] font-medium leading-tight text-[#526477]">Technical Communities</p>
                   </div>
 
-                  <div className="flex min-w-0 min-h-[124px] flex-col items-center justify-center gap-3 rounded-xl border border-cyan-100 bg-white/95 p-4 text-center shadow-sm">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700">
-                      <Network size={21} />
+                  <div className="flex flex-col items-center gap-1.5 rounded-lg border border-cyan-100 bg-white/95 p-3 text-center shadow-sm">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-cyan-50 text-cyan-700">
+                      <Network size={16} />
                     </div>
-                    <div className="w-full min-w-0">
-                      <p className="text-2xl font-extrabold leading-none text-[#10243A]">7</p>
-                      <p className="mt-2 break-words text-sm font-medium leading-snug text-[#526477]">IEEE Councils</p>
-                    </div>
+                    <p className="text-lg font-extrabold leading-none text-[#10243A]">7</p>
+                    <p className="text-[10px] font-medium leading-tight text-[#526477]">IEEE Councils</p>
                   </div>
 
-                  <div className="flex min-w-0 min-h-[124px] flex-col items-center justify-center gap-3 rounded-xl border border-orange-100 bg-white/95 p-4 text-center shadow-sm">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-[#D85A1A]">
-                      <Users size={21} />
+                  <div className="flex flex-col items-center gap-1.5 rounded-lg border border-orange-100 bg-white/95 p-3 text-center shadow-sm">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-[#D85A1A]">
+                      <Users size={16} />
                     </div>
-                    <div className="w-full min-w-0">
-                      <p className="break-words text-base font-extrabold leading-tight text-[#10243A]">WIE & SIGHT</p>
-                      <p className="mt-2 break-words text-sm font-medium leading-snug text-[#526477]">Affinity groups & initiatives</p>
-                    </div>
+                    <p className="text-xs font-extrabold leading-tight text-[#10243A]">WIE & SIGHT</p>
+                    <p className="text-[10px] font-medium leading-tight text-[#526477]">Affinity groups</p>
                   </div>
                 </div>
               </div>

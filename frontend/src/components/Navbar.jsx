@@ -25,7 +25,7 @@ export default function Navbar() {
   return (
     <header className="fixed top-0 left-0 right-0 z-50 border-b border-slate-200 bg-white shadow-sm">
       {/* Top accent */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#00629B]/40 via-[#29A9E0]/35 to-[#F26522]/30" />
+      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-[#00629B]/40 to-[#B9E2F5]/70" />
 
       <nav className="mx-auto flex h-[76px] lg:h-[88px] max-w-7xl items-center justify-between gap-3 px-3 sm:px-5 lg:px-8">
 
