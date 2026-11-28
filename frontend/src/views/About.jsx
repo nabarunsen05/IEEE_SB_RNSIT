@@ -404,16 +404,16 @@ function About() {
         </div>
 
         {/* SECTION 2: STATISTICS BANNER */}
-        <PopGroup className="mt-10 sm:mt-16 grid grid-cols-2 gap-2.5 sm:gap-4 lg:mt-20 lg:grid-cols-4">
+        <PopGroup className="mt-10 sm:mt-16 grid auto-rows-fr grid-cols-2 items-stretch gap-2.5 sm:gap-4 lg:mt-20 lg:grid-cols-4">
           {statistics.map((stat) => {
             const Icon = stat.icon;
 
             return (
-              <PopItem key={stat.label}>
+              <PopItem key={stat.label} className="h-full min-w-0">
               <motion.div
                 whileHover={{ y: -4, boxShadow: "0 18px 36px rgba(16,36,58,0.13)" }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
-                className={`group relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#DCE5EC] bg-white p-3.5 sm:p-6 text-center shadow-[0_8px_24px_rgba(16,36,58,0.05)] transition-shadow duration-300 hover:shadow-[0_18px_36px_rgba(16,36,58,0.1)] ${stat.borderHover}`}
+                className={`group relative h-full min-w-0 overflow-hidden rounded-2xl sm:rounded-3xl border border-[#DCE5EC] bg-white p-3.5 sm:p-6 text-center shadow-[0_8px_24px_rgba(16,36,58,0.05)] transition-shadow duration-300 hover:shadow-[0_18px_36px_rgba(16,36,58,0.1)] ${stat.borderHover}`}
               >
                 <div
                   className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r opacity-0 transition-opacity duration-300 group-hover:opacity-100 ${stat.accentHover}`}
