@@ -34,7 +34,7 @@ const IEEE_BENEFITS = [
     title: "Exclusive @ieee.org Email Alias",
     description:
       "Receive an official Google Workspace @ieee.org email alias, adding recognized professional credibility to your resumes, academic profiles, and published papers.",
-    color: "from-emerald-600 to-teal-500",
+    color: "from-blue-600 to-cyan-500",
     badge: "Google Workspace",
   },
   {
@@ -42,7 +42,7 @@ const IEEE_BENEFITS = [
     title: "Competitions, Hackathons & Scholarships",
     description:
       "Compete exclusively in IEEEXtreme — the world-renowned 24-hour virtual competitive programming challenge — with eligibility for IEEE Foundation travel grants and student awards.",
-    color: "from-[#F26522] to-amber-500",
+    color: "from-[#00629B] to-[#29A9E0]",
     badge: "Global Competitions",
   },
   {
@@ -66,9 +66,9 @@ const IEEE_BENEFITS = [
 function Join() {
   return (
     <section className="relative min-h-screen overflow-hidden bg-transparent px-6 pt-28 pb-20 sm:px-8 sm:pt-32 lg:px-12">
-      {/* Background glowing decorations with delicate color combinations */}
+      {/* Subtle blue background glows */}
       <div className="pointer-events-none absolute -left-40 top-20 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.38)_0%,rgba(2,132,199,0.24)_40%,transparent_70%)] blur-[75px]" />
-      <div className="pointer-events-none absolute -right-40 bottom-20 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(251,146,60,0.32)_0%,rgba(249,115,22,0.2)_40%,transparent_70%)] blur-[75px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-20 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.3)_0%,rgba(0,98,155,0.18)_40%,transparent_70%)] blur-[75px]" />
 
       <div className="relative mx-auto max-w-7xl">
         {/* =========================
@@ -117,7 +117,7 @@ function Join() {
                 href="https://www.ieee.org/membership/join/index.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-animate inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#F26522] via-[#FF7A38] to-[#F26522] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/30 transition hover:brightness-110"
+                className="btn-animate inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-500/30 transition hover:brightness-110"
               >
                 <span>Join IEEE (ieee.org)</span>
                 <ExternalLink size={16} />

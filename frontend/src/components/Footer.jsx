@@ -99,7 +99,7 @@ export default function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label="IEEE RNSIT SB Instagram"
-                  className="group flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg sm:rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 transition-all duration-300 hover:border-pink-500/50 hover:bg-gradient-to-tr hover:from-amber-500/20 hover:via-pink-500/20 hover:to-purple-500/20 hover:text-pink-400 hover:shadow-[0_0_20px_rgba(236,72,153,0.3)] hover:scale-[1.02]"
+                  className="group flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg sm:rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 transition-all duration-300 hover:border-[#29A9E0]/50 hover:bg-gradient-to-tr hover:from-[#00629B]/20 hover:via-[#0284C7]/20 hover:to-[#29A9E0]/20 hover:text-[#8DD7F5] hover:shadow-[0_0_20px_rgba(41,169,224,0.3)] hover:scale-[1.02]"
                   title="Follow IEEE RNSIT SB on Instagram"
                 >
                   <InstagramIcon size={16} className="transition-transform group-hover:scale-[1.04]" />

@@ -39,33 +39,33 @@ const statistics = [
     label: "Years of Journey",
     subtext: "Established in 2010 with lasting legacy",
     icon: Clock,
-    gradient: "from-indigo-600 to-violet-500",
-    shadow: "shadow-indigo-500/20",
-    borderHover: "group-hover:border-indigo-400/50",
-    accentHover: "from-indigo-500 to-violet-400",
-    textHover: "group-hover:text-indigo-600",
+    gradient: "from-blue-600 to-sky-500",
+    shadow: "shadow-blue-500/20",
+    borderHover: "group-hover:border-blue-400/50",
+    accentHover: "from-blue-500 to-sky-400",
+    textHover: "group-hover:text-blue-600",
   },
   {
     value: "17+",
     label: "Active Societies & Chapters",
     subtext: "Diverse technical focus across disciplines",
     icon: Layers,
-    gradient: "from-[#F26522] to-amber-500",
-    shadow: "shadow-orange-500/20",
-    borderHover: "group-hover:border-amber-400/50",
-    accentHover: "from-[#F26522] to-amber-400",
-    textHover: "group-hover:text-[#F26522]",
+    gradient: "from-[#00629B] to-[#29A9E0]",
+    shadow: "shadow-blue-500/20",
+    borderHover: "group-hover:border-blue-400/50",
+    accentHover: "from-[#00629B] to-[#29A9E0]",
+    textHover: "group-hover:text-[#00629B]",
   },
   {
     value: "30+",
     label: "Events & Workshops",
     subtext: "Flagship symposiums, hackathons & talks",
     icon: CalendarDays,
-    gradient: "from-emerald-600 to-teal-500",
-    shadow: "shadow-emerald-500/20",
-    borderHover: "group-hover:border-emerald-400/50",
-    accentHover: "from-emerald-500 to-teal-400",
-    textHover: "group-hover:text-emerald-600",
+    gradient: "from-blue-600 to-cyan-500",
+    shadow: "shadow-blue-500/20",
+    borderHover: "group-hover:border-blue-400/50",
+    accentHover: "from-blue-500 to-cyan-400",
+    textHover: "group-hover:text-blue-600",
   },
 ];
 
@@ -94,7 +94,7 @@ const journeySteps = [
     description:
       "Take initiative through volunteering, organizing flagship technical events, hosting webinars, managing teams, and holding executive leadership positions.",
     icon: Rocket,
-    accent: "text-emerald-600 bg-emerald-50 border-emerald-200",
+    accent: "text-blue-600 bg-blue-50 border-blue-200",
     pill: "Initiative & Teamwork",
   },
   {
@@ -103,7 +103,7 @@ const journeySteps = [
     description:
       "Transform early opportunities into impactful milestones through research publications, global conferences, international scholarships, and elite competitions.",
     icon: TrendingUp,
-    accent: "text-amber-600 bg-amber-50 border-amber-200",
+    accent: "text-blue-600 bg-blue-50 border-blue-200",
     pill: "Impact & Career",
   },
 ];
@@ -123,7 +123,7 @@ const hierarchyLevels = [
     highlight: "Karnataka & Beyond",
     description:
       "Connect with student branches across Karnataka, engage directly with senior industry veterans, participate in section congresses, and gain regional recognition.",
-    badgeColor: "bg-emerald-100 text-emerald-700 border-emerald-200",
+    badgeColor: "bg-blue-100 text-blue-700 border-blue-200",
   },
   {
     level: "IEEE India Council",
@@ -231,11 +231,11 @@ function About() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-32 top-[40%] h-[500px] w-[500px] rounded-full bg-[radial-gradient(circle,rgba(251,146,60,0.25)_0%,rgba(249,115,22,0.14)_40%,transparent_70%)] blur-[80px]"
+        className="pointer-events-none absolute -left-32 top-[40%] h-[500px] w-[500px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.25)_0%,rgba(0,98,155,0.14)_40%,transparent_70%)] blur-[80px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute right-10 bottom-20 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(168,85,247,0.18)_0%,rgba(147,51,234,0.1)_40%,transparent_70%)] blur-[80px]"
+        className="pointer-events-none absolute right-10 bottom-20 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.2)_0%,rgba(0,98,155,0.1)_40%,transparent_70%)] blur-[80px]"
       />
 
       <div className="relative mx-auto max-w-7xl px-4 sm:px-8 lg:px-12">
@@ -302,10 +302,10 @@ function About() {
           {/* Right Column: Mission Card */}
           <div className="relative">
             <div className="relative overflow-hidden rounded-2xl border border-[#DCE5EC] bg-white p-5 shadow-[0_16px_45px_rgba(16,36,58,0.08)] sm:rounded-3xl sm:p-8">
-              {/* Multi-color top gradient border */}
+              {/* Blue top gradient border */}
               <div
                 aria-hidden="true"
-                className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#00629B] via-[#29A9E0] to-[#F26522]"
+                className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-[#00629B] via-[#29A9E0] to-[#8DD7F5]"
               />
 
               <Pop className="mb-4 sm:mb-6">
@@ -339,7 +339,7 @@ function About() {
 
                 <PopItem>
                 <div className="h-full rounded-xl border border-orange-100 bg-gradient-to-br from-white via-amber-50/30 to-orange-50/30 p-3.5 transition-all duration-300 hover:-translate-y-0.5 hover:border-orange-300 hover:shadow-md sm:rounded-2xl sm:p-5">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-[#F26522] to-amber-500 text-white shadow-xs sm:h-11 sm:w-11 sm:rounded-xl">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-[#00629B] to-[#29A9E0] text-white shadow-xs sm:h-11 sm:w-11 sm:rounded-xl">
                     <Users size={18} className="sm:w-5 sm:h-5" />
                   </div>
                   <h4 className="mt-2.5 text-xs font-semibold text-[#10243A] sm:mt-4 sm:text-sm">
@@ -389,7 +389,7 @@ function About() {
                   </div>
 
                   <div className="flex min-w-0 flex-col items-center justify-center rounded-lg sm:rounded-xl border border-orange-100 bg-white/95 p-2 sm:p-3.5 text-center shadow-2xs">
-                    <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-orange-50 text-[#D85A1A]">
+                    <div className="flex h-8 w-8 sm:h-10 sm:w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#00629B]">
                       <Users size={16} className="sm:w-5 sm:h-5" />
                     </div>
                     <div className="w-full min-w-0 mt-1">
@@ -609,7 +609,7 @@ function About() {
                       <h4 className="text-xs sm:text-sm font-semibold text-[#10243A]">
                         {s.title}
                       </h4>
-                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] sm:text-xs font-bold text-emerald-700">
+                      <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] sm:text-xs font-bold text-blue-700">
                         {s.award}
                       </span>
                     </div>
@@ -626,7 +626,7 @@ function About() {
             {/* Competitions */}
             <div className="rounded-2xl sm:rounded-3xl border border-[#DCE5EC] bg-white p-4 sm:p-6 shadow-xs">
               <Pop className="flex items-center gap-3">
-                <div className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#F26522] to-amber-500 text-white shadow-sm shadow-orange-500/20">
+                <div className="flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#00629B] to-[#29A9E0] text-white shadow-sm shadow-blue-500/20">
                   <Trophy size={18} className="sm:w-5 sm:h-5" />
                 </div>
                 <div>

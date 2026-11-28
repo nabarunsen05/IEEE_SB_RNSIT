@@ -3,8 +3,7 @@
 /* =========================================================
    IEEE STUDENT BRANCH RNSIT — GLOBAL LIGHT THEME
    Primary: IEEE Blue #00629B | Navy #10243A
-   Accent: Orange #F26522 (tasteful warm touch)
-   Secondary: Electric Cyan #29A9E0
+   Secondary: Electric Blue #29A9E0
 ========================================================= */
 
 :root {
@@ -12,16 +11,95 @@
   --ieee-blue: #00629B;
   --ieee-blue-hover: #004F7D;
   --navy: #10243A;
-  --orange: #F26522;
+  --orange: var(--ieee-blue);
   --cyan: #29A9E0;
   --page-white: #FFFFFF;
-  --section-grey: #F4F7FA;
+  --section-grey: #F0F9FF;
   --pale-blue: #E6F4FB;
-  --pale-orange: #FFF4EC;
+  --pale-orange: var(--pale-blue);
   --text-primary: #10243A;
   --text-secondary: #526477;
   --border-subtle: #DCE5EC;
   --shadow-soft: 0 12px 32px rgba(16, 36, 58, 0.08);
+
+  /* Keep decorative accent palettes blue while preserving red/green status colors. */
+  --color-orange-50: var(--color-blue-50);
+  --color-orange-100: var(--color-blue-100);
+  --color-orange-200: var(--color-blue-200);
+  --color-orange-300: var(--color-blue-300);
+  --color-orange-400: var(--color-blue-400);
+  --color-orange-500: var(--color-blue-500);
+  --color-orange-600: var(--color-blue-600);
+  --color-orange-700: var(--color-blue-700);
+  --color-orange-800: var(--color-blue-800);
+  --color-orange-900: var(--color-blue-900);
+  --color-orange-950: var(--color-blue-950);
+  --color-amber-50: var(--color-blue-50);
+  --color-amber-100: var(--color-blue-100);
+  --color-amber-200: var(--color-blue-200);
+  --color-amber-300: var(--color-blue-300);
+  --color-amber-400: var(--color-blue-400);
+  --color-amber-500: var(--color-blue-500);
+  --color-amber-600: var(--color-blue-600);
+  --color-amber-700: var(--color-blue-700);
+  --color-amber-800: var(--color-blue-800);
+  --color-amber-900: var(--color-blue-900);
+  --color-amber-950: var(--color-blue-950);
+  --color-indigo-50: var(--color-blue-50);
+  --color-indigo-100: var(--color-blue-100);
+  --color-indigo-200: var(--color-blue-200);
+  --color-indigo-300: var(--color-blue-300);
+  --color-indigo-400: var(--color-blue-400);
+  --color-indigo-500: var(--color-blue-500);
+  --color-indigo-600: var(--color-blue-600);
+  --color-indigo-700: var(--color-blue-700);
+  --color-indigo-800: var(--color-blue-800);
+  --color-indigo-900: var(--color-blue-900);
+  --color-indigo-950: var(--color-blue-950);
+  --color-violet-50: var(--color-blue-50);
+  --color-violet-100: var(--color-blue-100);
+  --color-violet-200: var(--color-blue-200);
+  --color-violet-300: var(--color-blue-300);
+  --color-violet-400: var(--color-blue-400);
+  --color-violet-500: var(--color-blue-500);
+  --color-violet-600: var(--color-blue-600);
+  --color-violet-700: var(--color-blue-700);
+  --color-violet-800: var(--color-blue-800);
+  --color-violet-900: var(--color-blue-900);
+  --color-violet-950: var(--color-blue-950);
+  --color-purple-50: var(--color-blue-50);
+  --color-purple-100: var(--color-blue-100);
+  --color-purple-200: var(--color-blue-200);
+  --color-purple-300: var(--color-blue-300);
+  --color-purple-400: var(--color-blue-400);
+  --color-purple-500: var(--color-blue-500);
+  --color-purple-600: var(--color-blue-600);
+  --color-purple-700: var(--color-blue-700);
+  --color-purple-800: var(--color-blue-800);
+  --color-purple-900: var(--color-blue-900);
+  --color-purple-950: var(--color-blue-950);
+  --color-fuchsia-50: var(--color-blue-50);
+  --color-fuchsia-100: var(--color-blue-100);
+  --color-fuchsia-200: var(--color-blue-200);
+  --color-fuchsia-300: var(--color-blue-300);
+  --color-fuchsia-400: var(--color-blue-400);
+  --color-fuchsia-500: var(--color-blue-500);
+  --color-fuchsia-600: var(--color-blue-600);
+  --color-fuchsia-700: var(--color-blue-700);
+  --color-fuchsia-800: var(--color-blue-800);
+  --color-fuchsia-900: var(--color-blue-900);
+  --color-fuchsia-950: var(--color-blue-950);
+  --color-pink-50: var(--color-blue-50);
+  --color-pink-100: var(--color-blue-100);
+  --color-pink-200: var(--color-blue-200);
+  --color-pink-300: var(--color-blue-300);
+  --color-pink-400: var(--color-blue-400);
+  --color-pink-500: var(--color-blue-500);
+  --color-pink-600: var(--color-blue-600);
+  --color-pink-700: var(--color-blue-700);
+  --color-pink-800: var(--color-blue-800);
+  --color-pink-900: var(--color-blue-900);
+  --color-pink-950: var(--color-blue-950);
 }
 
 *,
