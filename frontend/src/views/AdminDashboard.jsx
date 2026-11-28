@@ -5,8 +5,6 @@ import TeamManagement from "../components/admin/TeamManagement";
 import { useState, useRef, useEffect } from "react";
 import {
   CalendarDays,
-  Clock,
-  MapPin,
   Plus,
   Trash2,
   Users,
@@ -14,7 +12,6 @@ import {
   LogOut,
   ExternalLink,
   CheckCircle,
-  UserCheck,
   UserRound,
   Mail,
   ShieldCheck,
@@ -66,7 +63,6 @@ export default function AdminDashboard() {
     addEvent,
     updateEvent,
     setEventStatus,
-    updateEventRecap,
     uploadEventPhotos,
     removeEventPhoto,
     setEventCoverPhoto,
@@ -176,21 +172,6 @@ export default function AdminDashboard() {
     registration_capacity: "",
   });
 
-  // Any existing event can be a parent, enabling multi-level structures such as
-  // LUMINUS -> Department-wise Events -> CSE -> individual competitions.
-  const getEventPathLabel = (event) => {
-    const parts = [event.title];
-    let parentId = event.parent_event_id;
-    const visited = new Set([event.id]);
-    while (parentId && !visited.has(parentId)) {
-      visited.add(parentId);
-      const parent = events.find((item) => item.id === parentId);
-      if (!parent) break;
-      parts.unshift(parent.title);
-      parentId = parent.parent_event_id;
-    }
-    return parts.join(" / ");
-  };
 
   const rootEvents = events.filter((event) => !event.parent_event_id);
 

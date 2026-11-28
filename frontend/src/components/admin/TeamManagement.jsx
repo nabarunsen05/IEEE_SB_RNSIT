@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Plus, Pencil, Trash2, Save, X, Camera, UserRound, Users,
   UserCheck, CheckCircle2, AlertCircle, ShieldCheck, Layers3,
-  Image as ImageIcon, MoreHorizontal, GripVertical,
+  Image as ImageIcon, GripVertical,
 } from "lucide-react";
 import { useAdmin } from "../../context/AdminContext";
 

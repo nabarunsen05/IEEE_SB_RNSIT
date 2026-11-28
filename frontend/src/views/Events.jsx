@@ -91,11 +91,6 @@ function Events() {
     });
   }, [sortedMainEvents, events, selectedCategory, searchQuery]);
 
-  const handleOpenGallery = (event, index = 0) => {
-    if (!event?.photos?.length) return;
-    setGalleryEvent(event);
-    setCurrentPhotoIdx(index);
-  };
   const handleCloseGallery = () => {
     setGalleryEvent(null);
     setCurrentPhotoIdx(0);
