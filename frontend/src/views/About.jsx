@@ -254,21 +254,12 @@ function About() {
 
             <Pop delay={0.1}>
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#526477] sm:mt-6 sm:text-base sm:leading-8">
-              The <strong className="text-[#10243A] font-semibold">IEEE Student Branch at RNSIT</strong> was
-              established in <strong>2010</strong>. Over a remarkable <strong>16-year journey</strong>, it has
-              grown into one of the largest and most vibrant Student Branches in the{" "}
-              <strong className="text-[#10243A]">IEEE Bangalore Section</strong>, with over{" "}
-              <strong className="text-[#00629B]">1000+ active student members</strong>.
-            </p>
-
-            <p className="mt-3 max-w-xl text-xs leading-relaxed text-[#647588] sm:mt-4 sm:text-sm sm:leading-7">
-              IEEE exists for one universal purpose:{" "}
-              <em className="text-[#10243A] font-medium not-italic">
-                &ldquo;Advancing Technology for the benefit of humanity.&rdquo;
-              </em>{" "}
-              At RNSIT, this mission is backed by steadfast institutional support, dedicated faculty
-              advisors, a unique <strong>membership reimbursement initiative</strong>, and a thriving
-              student volunteer community across <strong>17+ technical societies</strong>.
+              The <strong className="font-semibold text-[#10243A]">IEEE Student Branch at RNSIT</strong>,
+              established in 2010, is one of the largest in the IEEE Bangalore Section, with{" "}
+              <strong className="font-semibold text-[#00629B]">1,000+ active student members</strong>.
+              Guided by IEEE&apos;s mission to advance technology for humanity, we support students through
+              membership reimbursement, faculty mentorship, and{" "}
+              <strong className="font-semibold text-[#00629B]">17+ technical societies</strong>.
             </p>
             </Pop>
 
@@ -460,25 +451,26 @@ function About() {
             </p>
           </Pop>
 
-          <PopGroup className="mt-8 sm:mt-12 grid gap-3 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          <PopGroup className="mt-8 sm:mt-12 grid auto-rows-fr grid-cols-2 items-stretch gap-3 sm:gap-5 lg:grid-cols-4">
             {journeySteps.map((step) => {
               const Icon = step.icon;
               return (
-                <PopItem key={step.title}>
+                <PopItem key={step.title} className="h-full min-w-0">
                 <motion.div
                   whileHover={{ y: -4, boxShadow: "0 20px 40px rgba(0,98,155,0.12)" }}
                   transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border border-[#DCE5EC] bg-white p-4 sm:p-6 shadow-xs transition-[border-color,box-shadow] duration-300 hover:border-[#00629B]/40"
+                  className="group relative flex h-full min-w-0 flex-col justify-between overflow-hidden rounded-2xl sm:rounded-3xl border border-[#DCE5EC] bg-white p-4 sm:p-6 shadow-xs transition-[border-color,box-shadow] duration-300 hover:border-[#00629B]/40"
                 >
-                  <div className="absolute right-4 top-4 sm:right-6 sm:top-6 text-xl sm:text-2xl lg:text-3xl font-black text-slate-200 transition-colors group-hover:text-blue-100">
-                    {step.number}
-                  </div>
-
                   <div>
-                    <div
-                      className={`inline-flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl border ${step.accent} shadow-2xs`}
-                    >
-                      <Icon size={18} className="sm:w-5 sm:h-5" />
+                    <div className="flex items-start justify-between gap-2">
+                      <div
+                        className={`inline-flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl sm:rounded-2xl border ${step.accent} shadow-2xs`}
+                      >
+                        <Icon size={18} className="sm:w-5 sm:h-5" />
+                      </div>
+                      <span className="text-xl font-black text-slate-200 transition-colors group-hover:text-blue-100 sm:text-2xl lg:text-3xl">
+                        {step.number}
+                      </span>
                     </div>
 
                     <div className="mt-3 sm:mt-4 inline-block rounded-full bg-slate-100 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-semibold text-slate-600">
