@@ -458,6 +458,21 @@ video {
   .hero-blueprint { top: 28%; left: 72%; width: min(60vw, 480px); opacity: 0.58; }
 }
 
+@media (min-width: 1024px) {
+  .hero-blueprint { opacity: 0.48; }
+  .hero-blueprint-globe { animation-duration: 150s; }
+  .hero-blueprint-trace { animation-duration: 32s; }
+  .hero-blueprint-orbit { animation-duration: 120s; }
+  .hero-blueprint-orbit--reverse { animation-duration: 150s; }
+  .hero-blueprint-halo,
+  .hero-blueprint-node { animation-duration: 6s; }
+  .hero-grid { opacity: 0.25; animation-duration: 64s; }
+  .hero-glow-blob { opacity: 0.22; animation-duration: 28s; }
+  .hero-orb--primary { opacity: 0.32; animation-duration: 20s; }
+  .hero-orb--primary::before { animation-duration: 72s; }
+  .hero-orb--secondary { opacity: 0.22; animation-duration: 18s; }
+}
+
 /* =========================================================
    SCROLL REVEAL SYSTEM
    .reveal = initial hidden state; .reveal.visible = animated-in.
