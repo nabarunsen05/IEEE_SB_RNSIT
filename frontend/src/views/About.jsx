@@ -26,7 +26,7 @@ const statistics = [
   {
     value: "1000+",
     label: "Active SB Members",
-    subtext: "One of the largest in IEEE Bangalore Section",
+    subtext: "Largest in IEEE Bangalore Section",
     icon: Users,
     gradient: "from-blue-600 to-cyan-500",
     shadow: "shadow-blue-500/20",
@@ -37,7 +37,7 @@ const statistics = [
   {
     value: "16+",
     label: "Years of Journey",
-    subtext: "Established in 2010 with lasting legacy",
+    subtext: "Established in 2010",
     icon: Clock,
     gradient: "from-blue-600 to-sky-500",
     shadow: "shadow-blue-500/20",
@@ -48,7 +48,7 @@ const statistics = [
   {
     value: "17+",
     label: "Active Societies & Chapters",
-    subtext: "Diverse technical focus across disciplines",
+    subtext: "Across diverse disciplines",
     icon: Layers,
     gradient: "from-[#00629B] to-[#29A9E0]",
     shadow: "shadow-blue-500/20",
@@ -59,7 +59,7 @@ const statistics = [
   {
     value: "30+",
     label: "Events & Workshops",
-    subtext: "Flagship symposiums, hackathons & talks",
+    subtext: "Symposiums, hackathons & talks",
     icon: CalendarDays,
     gradient: "from-blue-600 to-cyan-500",
     shadow: "shadow-blue-500/20",
@@ -74,7 +74,7 @@ const journeySteps = [
     number: "01",
     title: "Learn",
     description:
-      "Master emerging technologies through hands-on workshops, technical webinars, IEEE Xplore digital library access, symposiums, and mentor guidance.",
+      "Build skills through workshops, technical webinars, IEEE Xplore, and faculty guidance.",
     icon: BookOpen,
     accent: "text-blue-600 bg-blue-50 border-blue-200",
     pill: "Knowledge & Skills",
@@ -83,7 +83,7 @@ const journeySteps = [
     number: "02",
     title: "Connect",
     description:
-      "Build lifelong professional bonds with faculty mentors, researchers, global industry leaders, and enthusiastic peer innovators across Karnataka and beyond.",
+      "Meet mentors, researchers, industry leaders, and peers across Karnataka.",
     icon: Network,
     accent: "text-cyan-600 bg-cyan-50 border-cyan-200",
     pill: "Global Community",
@@ -92,7 +92,7 @@ const journeySteps = [
     number: "03",
     title: "Lead",
     description:
-      "Take initiative through volunteering, organizing flagship technical events, hosting webinars, managing teams, and holding executive leadership positions.",
+      "Volunteer, organize events, manage teams, and grow through leadership roles.",
     icon: Rocket,
     accent: "text-blue-600 bg-blue-50 border-blue-200",
     pill: "Initiative & Teamwork",
@@ -101,7 +101,7 @@ const journeySteps = [
     number: "04",
     title: "Grow",
     description:
-      "Transform early opportunities into impactful milestones through research publications, global conferences, international scholarships, and elite competitions.",
+      "Turn your experience into research, scholarships, competitions, and career opportunities.",
     icon: TrendingUp,
     accent: "text-blue-600 bg-blue-50 border-blue-200",
     pill: "Impact & Career",
@@ -114,7 +114,7 @@ const hierarchyLevels = [
     tag: "Where your journey begins",
     highlight: "RNSIT Campus Hub",
     description:
-      "Learn emerging technologies, collaborate closely with classmates, organize campus tech fests, and build foundational engineering skills.",
+      "Learn emerging technologies and build engineering skills with your peers.",
     badgeColor: "bg-blue-100 text-blue-700 border-blue-200",
   },
   {
@@ -122,15 +122,15 @@ const hierarchyLevels = [
     tag: "Statewide ecosystem",
     highlight: "Karnataka & Beyond",
     description:
-      "Connect with student branches across Karnataka, engage directly with senior industry veterans, participate in section congresses, and gain regional recognition.",
-    badgeColor: "bg-blue-100 text-blue-700 border-blue-200",
+      "Connect across Karnataka through industry, branches, and section events.",
+    badgeColor: "bg-emerald-100 text-emerald-700 border-emerald-200",
   },
   {
     level: "IEEE India Council",
     tag: "National collaboration",
     highlight: "All India Network",
     description:
-      "Collaborate on nationwide initiatives, share best practices, develop leadership, and represent Karnataka on the national engineering stage.",
+      "Share ideas and represent Karnataka through nationwide initiatives.",
     badgeColor: "bg-orange-100 text-orange-700 border-orange-200",
   },
   {
@@ -138,7 +138,7 @@ const hierarchyLevels = [
     tag: "Asia & Pacific Region",
     highlight: "International Reach",
     description:
-      "Engage and empower member communities across the Asia-Pacific region, facilitate cross-border collaborative research, and attend flagship R10 conferences.",
+      "Access Asia-Pacific conferences and cross-border collaboration.",
     badgeColor: "bg-purple-100 text-purple-700 border-purple-200",
   },
   {
@@ -146,7 +146,7 @@ const hierarchyLevels = [
     tag: "Advancing technology for humanity",
     highlight: "Worldwide Scale",
     description:
-      "A global community of 450,000+ innovators across 190+ countries advancing world-class standards, technical journals, and technological breakthroughs.",
+      "Join 450,000+ innovators across 190+ countries.",
     badgeColor: "bg-sky-100 text-sky-800 border-sky-300",
   },
 ];
@@ -602,22 +602,25 @@ function About() {
               <PopGroup className="mt-4 sm:mt-5 space-y-2.5 sm:space-y-3.5">
                 {scholarships.map((s) => (
                   <PopItem key={s.title}>
-                  <div
-                    className="rounded-xl sm:rounded-2xl border border-slate-100 bg-slate-50/60 p-3 sm:p-3.5 transition-all duration-200 hover:border-blue-200 hover:bg-white"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <h4 className="text-xs sm:text-sm font-semibold text-[#10243A]">
-                        {s.title}
-                      </h4>
-                      <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] sm:text-xs font-bold text-blue-700">
-                        {s.award}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-[11px] sm:text-xs font-medium text-blue-600">
-                      {s.eligibility}
-                    </p>
-                    <p className="mt-0.5 text-[10px] sm:text-xs text-[#647588]">{s.note}</p>
-                  </div>
+                    <details className="group rounded-xl border border-slate-100 bg-slate-50/60 transition-all duration-200 hover:border-blue-200 hover:bg-white sm:rounded-2xl">
+                      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-3 marker:hidden sm:px-3.5">
+                        <div className="min-w-0 flex-1">
+                          <h4 className="text-xs font-semibold leading-snug text-[#10243A] sm:text-sm">
+                            {s.title}
+                          </h4>
+                          <span className="mt-1 inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-700 sm:text-xs">
+                            {s.award}
+                          </span>
+                        </div>
+                        <ChevronRight size={16} className="shrink-0 text-[#647588] transition-transform group-open:rotate-90" />
+                      </summary>
+                      <div className="border-t border-slate-100 px-3 pb-3 pt-2.5 sm:px-3.5 sm:pb-3.5">
+                        <p className="text-[11px] leading-relaxed font-medium text-blue-600 sm:text-xs">
+                          {s.eligibility}
+                        </p>
+                        <p className="mt-1 text-[10px] leading-relaxed text-[#647588] sm:text-xs">{s.note}</p>
+                      </div>
+                    </details>
                   </PopItem>
                 ))}
               </PopGroup>
@@ -642,21 +645,24 @@ function About() {
               <PopGroup className="mt-4 sm:mt-5 space-y-2.5 sm:space-y-3.5">
                 {competitions.map((c) => (
                   <PopItem key={c.title}>
-                  <div
-                    className="rounded-xl sm:rounded-2xl border border-slate-100 bg-slate-50/60 p-3 sm:p-3.5 transition-all duration-200 hover:border-orange-200 hover:bg-white"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-1.5">
-                      <h4 className="text-xs sm:text-sm font-semibold text-[#10243A]">
-                        {c.title}
-                      </h4>
-                      <span className="rounded-full bg-orange-100 px-2 py-0.5 text-[10px] sm:text-xs font-semibold text-orange-700">
-                        {c.type}
-                      </span>
-                    </div>
-                    <p className="mt-1 text-[11px] sm:text-xs leading-relaxed text-[#526477]">
-                      {c.desc}
-                    </p>
-                  </div>
+                    <details className="group rounded-xl border border-slate-100 bg-slate-50/60 transition-all duration-200 hover:border-orange-200 hover:bg-white sm:rounded-2xl">
+                      <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-3 marker:hidden sm:px-3.5">
+                        <div className="min-w-0 flex-1">
+                          <h4 className="text-xs font-semibold leading-snug text-[#10243A] sm:text-sm">
+                            {c.title}
+                          </h4>
+                          <span className="mt-1 inline-block rounded-full bg-orange-100 px-2 py-0.5 text-[10px] font-semibold text-orange-700 sm:text-xs">
+                            {c.type}
+                          </span>
+                        </div>
+                        <ChevronRight size={16} className="shrink-0 text-[#647588] transition-transform group-open:rotate-90" />
+                      </summary>
+                      <div className="border-t border-slate-100 px-3 pb-3 pt-2.5 sm:px-3.5 sm:pb-3.5">
+                        <p className="text-[11px] leading-relaxed text-[#526477] sm:text-xs">
+                          {c.desc}
+                        </p>
+                      </div>
+                    </details>
                   </PopItem>
                 ))}
 
