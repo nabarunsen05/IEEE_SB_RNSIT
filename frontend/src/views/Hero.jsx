@@ -22,6 +22,64 @@ function Hero() {
           <div className="hero-orb hero-orb--secondary" />
         </Parallax>
         <div className="hero-grid" />
+        <svg
+          className="hero-blueprint"
+          viewBox="0 0 640 560"
+          fill="none"
+          aria-hidden="true"
+        >
+          <circle className="hero-blueprint-ring" cx="320" cy="280" r="248" />
+          <circle
+            className="hero-blueprint-ring hero-blueprint-ring--dashed"
+            cx="320"
+            cy="280"
+            r="218"
+          />
+          <ellipse
+            className="hero-blueprint-ring"
+            cx="320"
+            cy="280"
+            rx="286"
+            ry="152"
+            transform="rotate(-28 320 280)"
+          />
+          <ellipse
+            className="hero-blueprint-ring hero-blueprint-ring--dashed"
+            cx="320"
+            cy="280"
+            rx="276"
+            ry="142"
+            transform="rotate(28 320 280)"
+          />
+          <g className="hero-blueprint-globe">
+            <circle cx="320" cy="280" r="188" />
+            <ellipse cx="320" cy="280" rx="188" ry="62" />
+            <ellipse cx="320" cy="280" rx="82" ry="188" />
+            <ellipse
+              cx="320"
+              cy="280"
+              rx="82"
+              ry="188"
+              transform="rotate(45 320 280)"
+            />
+            <path d="M132 280h376M320 92v376" />
+          </g>
+          <path
+            className="hero-blueprint-trace"
+            d="M52 136h76l40 40h58m356-54h-70l-40 40h-60M54 424h74l40-40h64m354 48h-72l-40-40h-58"
+          />
+          <g className="hero-blueprint-orbit">
+            <circle cx="320" cy="32" r="4" />
+            <circle cx="320" cy="32" r="10" className="hero-blueprint-halo" />
+          </g>
+          <g className="hero-blueprint-orbit hero-blueprint-orbit--reverse">
+            <circle cx="320" cy="62" r="3" />
+          </g>
+          <circle className="hero-blueprint-node" cx="128" cy="136" r="4" />
+          <circle className="hero-blueprint-node" cx="512" cy="122" r="4" />
+          <circle className="hero-blueprint-node" cx="128" cy="424" r="4" />
+          <circle className="hero-blueprint-node" cx="508" cy="432" r="4" />
+        </svg>
       </div>
 
       <div className="relative z-10 mx-auto grid min-h-[calc(100vh-96px)] w-full max-w-7xl items-center gap-10 px-6 py-12 sm:px-8 sm:py-16 lg:grid-cols-2 lg:gap-12 lg:px-12">
@@ -116,65 +174,6 @@ function Hero() {
             className="pointer-events-none absolute -inset-6 rounded-full bg-gradient-to-tr from-[#00629B]/15 via-[#29A9E0]/15 to-[#B9E2F5]/30 blur-3xl"
             aria-hidden="true"
           />
-
-          <svg
-            className="hero-blueprint hidden lg:block"
-            viewBox="0 0 640 560"
-            fill="none"
-            aria-hidden="true"
-          >
-            <circle className="hero-blueprint-ring" cx="320" cy="280" r="248" />
-            <circle
-              className="hero-blueprint-ring hero-blueprint-ring--dashed"
-              cx="320"
-              cy="280"
-              r="218"
-            />
-            <ellipse
-              className="hero-blueprint-ring"
-              cx="320"
-              cy="280"
-              rx="286"
-              ry="152"
-              transform="rotate(-28 320 280)"
-            />
-            <ellipse
-              className="hero-blueprint-ring hero-blueprint-ring--dashed"
-              cx="320"
-              cy="280"
-              rx="276"
-              ry="142"
-              transform="rotate(28 320 280)"
-            />
-            <g className="hero-blueprint-globe">
-              <circle cx="320" cy="280" r="188" />
-              <ellipse cx="320" cy="280" rx="188" ry="62" />
-              <ellipse cx="320" cy="280" rx="82" ry="188" />
-              <ellipse
-                cx="320"
-                cy="280"
-                rx="82"
-                ry="188"
-                transform="rotate(45 320 280)"
-              />
-              <path d="M132 280h376M320 92v376" />
-            </g>
-            <path
-              className="hero-blueprint-trace"
-              d="M52 136h76l40 40h58m356-54h-70l-40 40h-60M54 424h74l40-40h64m354 48h-72l-40-40h-58"
-            />
-            <g className="hero-blueprint-orbit">
-              <circle cx="320" cy="32" r="4" />
-              <circle cx="320" cy="32" r="10" className="hero-blueprint-halo" />
-            </g>
-            <g className="hero-blueprint-orbit hero-blueprint-orbit--reverse">
-              <circle cx="320" cy="62" r="3" />
-            </g>
-            <circle className="hero-blueprint-node" cx="128" cy="136" r="4" />
-            <circle className="hero-blueprint-node" cx="512" cy="122" r="4" />
-            <circle className="hero-blueprint-node" cx="128" cy="424" r="4" />
-            <circle className="hero-blueprint-node" cx="508" cy="432" r="4" />
-          </svg>
 
           <div className="relative flex h-[340px] items-center justify-center sm:h-[440px] lg:h-[520px]">
             <motion.div
