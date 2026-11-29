@@ -1,6 +1,7 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ExternalLink, Mail, UserRound } from "lucide-react";
 import { useAdmin } from "../context/AdminContext";
@@ -18,6 +19,16 @@ function SectionHeading({ children }) {
   );
 }
 
+function normalizeTeamImage(image) {
+  if (typeof image !== "string") return image;
+  return image
+    .replace("/assets/team/poorvika-nagraj.png", "/assets/team/poorvika-nagraj.webp")
+    .replace("/assets/team/nikhil-nayak.png", "/assets/team/nikhil-nayak.webp")
+    .replace("/assets/team/nirmalkumar-benni.png", "/assets/team/nirmalkumar-benni.webp")
+    .replace("/assets/team/suhan-ganesh.jpeg", "/assets/team/suhan-ganesh.webp")
+    .replace("/assets/team/bhadrinath-g-r.jpeg", "/assets/team/bhadrinath-g-r.webp");
+}
+
 function PhotoProfileCard({
   name,
   role,
@@ -27,6 +38,12 @@ function PhotoProfileCard({
   size = "office",
 }) {
   const isSac = size === "sac";
+  const [imageFailed, setImageFailed] = useState(false);
+  const normalizedImage = normalizeTeamImage(image);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [normalizedImage]);
 
   return (
     <article
@@ -39,11 +56,13 @@ function PhotoProfileCard({
         isSac ? "aspect-[4/5]" : "aspect-[4/5]",
       ].join(" ")}
     >
-      {image ? (
+      {normalizedImage && !imageFailed ? (
         <img
-          src={image}
+          src={normalizedImage}
           alt={name || "Team member"}
           loading="lazy"
+          decoding="async"
+          onError={() => setImageFailed(true)}
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
         />
       ) : (

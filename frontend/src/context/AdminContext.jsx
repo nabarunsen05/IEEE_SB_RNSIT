@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useState, useEffect, useCallback } from "react";
 import { supabase, isSupabaseConfigured, getSupabaseConfigStatus } from "../lib/supabase";
+import { compressImageFile } from "../lib/imageCompression";
 
 const AdminContext = createContext();
 
@@ -57,7 +58,7 @@ const initialExecom = [
     role: "Student Chair",
     description:
       "Leads the IEEE Student Branch and coordinates strategic growth, campus initiatives and chapter activities.",
-    image: "/assets/team/suhan-ganesh.jpeg",
+    image: "/assets/team/suhan-ganesh.webp",
     email: "suhan@ieee.org",
     linkedin: "https://linkedin.com",
   },
@@ -67,7 +68,7 @@ const initialExecom = [
     role: "Student Vice Chair",
     description:
       "Oversees technical societies, industry partnerships and core branch operations.",
-    image: "/assets/team/poorvika-nagraj.png",
+    image: "/assets/team/poorvika-nagraj.webp",
     email: "poorvika@ieee.org",
     linkedin: "https://linkedin.com",
   },
@@ -77,7 +78,7 @@ const initialExecom = [
     role: "Webmaster",
     description:
       "Architects digital platforms, manages the branch web ecosystem and online resources.",
-    image: "/assets/team/nikhil-nayak.png",
+    image: "/assets/team/nikhil-nayak.webp",
     email: "nikhil@ieee.org",
     linkedin: "https://linkedin.com",
   },
@@ -87,7 +88,7 @@ const initialExecom = [
     role: "Treasurer",
     description:
       "Directs budget allocations, financial audits and sponsorship logistics for all major events.",
-    image: "/assets/team/bhadrinath-g-r.jpeg",
+    image: "/assets/team/bhadrinath-g-r.webp",
     email: "bhadrinath@ieee.org",
     linkedin: "https://linkedin.com",
   },
@@ -790,13 +791,17 @@ export function AdminProvider({ children }) {
       if (listError) throw listError;
 
       for (const [index, file] of selectedFiles.entries()) {
-        const extension = file.name.split(".").pop()?.toLowerCase() || "jpg";
-        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-80);
-        const path = `${eventId}/${Date.now()}-${index}-${crypto.randomUUID()}.${extension}`;
-        const { error: uploadError } = await supabase.storage.from("event-photos").upload(path, file, {
+        const compressedFile = await compressImageFile(file, {
+          maxWidth: 1600,
+          maxHeight: 1600,
+          quality: 0.82,
+        });
+        const safeName = compressedFile.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(-80);
+        const path = `${eventId}/${Date.now()}-${index}-${crypto.randomUUID()}.webp`;
+        const { error: uploadError } = await supabase.storage.from("event-photos").upload(path, compressedFile, {
           cacheControl: "31536000",
           upsert: false,
-          contentType: file.type,
+          contentType: "image/webp",
         });
         if (uploadError) throw uploadError;
         uploadedPaths.push(path);
