@@ -32,6 +32,7 @@ import {
 import { departmentsInfo, societies } from "../data/societiesData";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
 import TiltCard from "../components/TiltCard";
+import PeekCard from "../components/PeekCard";
 
 // Map icon string names to actual Lucide components
 const iconMap = {
@@ -168,10 +169,30 @@ export default function DepartmentSocieties({ deptCode }) {
           </Pop>
 
           <PopGroup className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {deptSocieties.map((society, idx) => {
+            {deptSocieties.map((society) => {
               const IconComponent = iconMap[society.icon] || Building2;
               return (
                 <PopItem key={society.name}>
+                <PeekCard
+                  className="h-full rounded-2xl"
+                  peekData={{
+                    type: "IEEE Society Chapter",
+                    badge: department.code,
+                    title: society.name,
+                    subtitle: department.name,
+                    image: society.logo || undefined,
+                    isLogo: Boolean(society.logo),
+                    description: society.about,
+                    meta: [
+                      { icon: "graduation", label: "Faculty Advisor", value: society.advisor },
+                      { icon: "layers", label: "Department", value: department.shortName },
+                    ],
+                    tagsLabel: "Focus Areas",
+                    tags: society.focusAreas,
+                    href: `/societies/${normalizedCode.toLowerCase()}/${society.slug}`,
+                    openLabel: "Open full page",
+                  }}
+                >
                 <TiltCard className="h-full rounded-2xl">
                 <Link
                   href={`/societies/${normalizedCode.toLowerCase()}/${society.slug}`}
@@ -192,9 +213,6 @@ export default function DepartmentSocieties({ deptCode }) {
                           <IconComponent size={22} className="text-[#00629B]" />
                         )}
                       </div>
-                      <span className="font-mono text-xs font-bold text-slate-400">
-                        #{String(idx + 1).padStart(2, "0")}
-                      </span>
                     </div>
 
                     <h3 className="mt-5 text-lg font-bold leading-snug text-[#10243A] transition-colors duration-200 group-hover:text-[#00629B]">
@@ -225,6 +243,7 @@ export default function DepartmentSocieties({ deptCode }) {
                   </div>
                 </Link>
                 </TiltCard>
+                </PeekCard>
                 </PopItem>
               );
             })}

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight, CalendarDays, Clock, MapPin, Search, Filter, X,
   Layers, ChevronLeft, ChevronRight,
@@ -9,6 +10,64 @@ import {
 import { useAdmin } from "../context/AdminContext";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
 import TiltCard from "../components/TiltCard";
+import PeekCard from "../components/PeekCard";
+
+function EventCardSlideshow({ images, title }) {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const shouldReduce = useReducedMotion();
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [images.length]);
+
+  useEffect(() => {
+    if (shouldReduce || images.length <= 1) return;
+    const timer = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % images.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [images.length, shouldReduce]);
+
+  if (!images.length) return null;
+
+  const currentSrc = images[activeIndex % images.length];
+
+  return (
+    <>
+      <AnimatePresence mode="sync" initial={false}>
+        <motion.img
+          key={currentSrc}
+          src={currentSrc}
+          alt={`${title} event photo`}
+          loading="lazy"
+          initial={shouldReduce ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={shouldReduce ? { opacity: 0 } : { opacity: 0 }}
+          transition={{ duration: 0.7, ease: "easeInOut" }}
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:group-hover:scale-100"
+        />
+      </AnimatePresence>
+      <div className="absolute inset-0 bg-slate-950/35" />
+      {images.length > 1 && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-3 right-4 z-10 flex items-center gap-1.5"
+        >
+          {images.map((img, idx) => (
+            <span
+              key={`${img}-${idx}`}
+              className={`h-1.5 rounded-full transition-all duration-300 ${
+                idx === activeIndex % images.length
+                  ? "w-4 bg-white shadow-sm"
+                  : "w-1.5 bg-white/50"
+              }`}
+            />
+          ))}
+        </div>
+      )}
+    </>
+  );
+}
 
 function getEventHeaderGradient(category = "") {
   const cat = category.toUpperCase();
@@ -185,15 +244,63 @@ function Events() {
               {filteredEvents.map((event) => {
                 const isPast = isPastEvent(event);
                 const coverImage = event.cover_image_url || event.image_url;
+                const slideshowImages = Array.from(
+                  new Set(
+                    [
+                      event.cover_image_url,
+                      event.image_url,
+                      ...(Array.isArray(event.photos) ? event.photos : []),
+                    ].filter(Boolean)
+                  )
+                );
+                const eventDateText = [getDateRangeLabel(event.date), event.month, event.year].filter(Boolean).join(" ");
+                const eventMeta = [
+                  ...(eventDateText ? [{ icon: "calendar", label: "Date", value: eventDateText }] : []),
+                  ...(!isPast && event.time ? [{ icon: "clock", label: "Time", value: event.time }] : []),
+                  ...(!isPast && event.venue ? [{ icon: "pin", label: "Venue", value: event.venue }] : []),
+                ];
                 return (
                   <PopItem key={event.id}>
+                  <PeekCard
+                    className="h-full rounded-3xl"
+                    peekData={{
+                      type: "IEEE Event",
+                      badge: event.category || "Event",
+                      status: isPast ? "Completed" : "Upcoming",
+                      statusTone: isPast ? "slate" : "emerald",
+                      title: event.title,
+                      image: coverImage || undefined,
+                      description: event.description,
+                      meta: eventMeta,
+                      extraNoteLabel:
+                        isPast && event.recap
+                          ? "Event Recap"
+                          : !isPast && event.registration_enabled
+                          ? "Registration"
+                          : undefined,
+                      extraNote:
+                        isPast && event.recap
+                          ? event.recap
+                          : !isPast && event.registration_enabled
+                          ? event.registration_type === "team"
+                            ? `Team size: ${event.min_team_size || 1}–${event.max_team_size || 4} members`
+                            : "Individual registration available"
+                          : undefined,
+                      photos: Array.isArray(event.photos) && event.photos.length > 0 ? event.photos : undefined,
+                      href: `/events/${encodeURIComponent(event.id)}`,
+                      openLabel: "Open full page",
+                      links:
+                        !isPast && event.registration_url
+                          ? [{ label: "Register", href: event.registration_url, external: true }]
+                          : undefined,
+                    }}
+                  >
                   <TiltCard className="h-full rounded-3xl">
                   <article
                     className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-[#DCE5EC] bg-white shadow-[0_8px_24px_rgba(16,36,58,0.06)] transition-[border-color] duration-300 group-hover:border-[#00629B]/35"
                   >
                     <div className={`relative h-40 shrink-0 overflow-hidden bg-gradient-to-br ${getEventHeaderGradient(event.category)} p-5`}>
-                      {coverImage && <img src={coverImage} alt={`${event.title} event photo`} loading="lazy" className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:group-hover:scale-100" />}
-                      {coverImage && <div className="absolute inset-0 bg-slate-950/35" />}
+                      <EventCardSlideshow images={slideshowImages} title={event.title} />
                       <div className="absolute -right-8 -top-8 h-36 w-36 rounded-full border border-white/20" />
                       <div className="absolute -bottom-16 -left-8 h-44 w-44 rounded-full border border-white/15" />
                       <div className="relative z-10 flex items-center justify-between gap-2">
@@ -244,6 +351,7 @@ function Events() {
                     </div>
                   </article>
                   </TiltCard>
+                  </PeekCard>
                   </PopItem>
                 );
               })}

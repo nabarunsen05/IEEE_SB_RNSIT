@@ -11,6 +11,7 @@ import {
   Zap,
 } from "lucide-react";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
+import PeekCard from "../components/PeekCard";
 
 const IEEE_BENEFITS = [
   {
@@ -158,6 +159,23 @@ function Join() {
               const Icon = benefit.icon;
               return (
                 <PopItem key={benefit.title}>
+                <PeekCard
+                  className="h-full rounded-2xl"
+                  peekData={{
+                    type: "IEEE Membership Benefit",
+                    badge: benefit.badge,
+                    title: benefit.title,
+                    subtitle: "Global IEEE Privilege",
+                    description: benefit.description,
+                    meta: [
+                      { icon: "shield", label: "Benefit Category", value: benefit.badge },
+                      { icon: "globe", label: "Scope", value: "Worldwide IEEE Membership" },
+                    ],
+                    links: [
+                      { label: "Join IEEE Portal", href: "https://www.ieee.org/membership/join/index.html", external: true },
+                    ],
+                  }}
+                >
                 <motion.div
                   whileHover={{ y: -4, boxShadow: "0 18px 36px rgba(0,98,155,0.11)" }}
                   transition={{ duration: 0.3, ease: "easeOut" }}
@@ -189,6 +207,7 @@ function Join() {
                     </span>
                   </div>
                 </motion.div>
+                </PeekCard>
                 </PopItem>
               );
             })}

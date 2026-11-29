@@ -7,9 +7,7 @@ import {
   ArrowLeft,
   ChevronRight,
   GraduationCap,
-  Target,
   BookOpen,
-  Users,
   BrainCircuit,
   MonitorSmartphone,
   Binary,
@@ -33,7 +31,7 @@ import {
 } from "lucide-react";
 import { departmentsInfo, societies } from "../data/societiesData";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
-import TiltCard from "../components/TiltCard";
+import PeekCard from "../components/PeekCard";
 
 // Map icon string names to actual Lucide components
 const iconMap = {
@@ -88,11 +86,6 @@ export default function SocietyDetail({ deptCode, societySlug }) {
   }
 
   const IconComponent = iconMap[society.icon] || Building2;
-
-  // Get sibling societies in same department (excluding current)
-  const siblingsSocieties = societies.filter(
-    (s) => s.department === normalizedDept && s.slug !== society.slug
-  );
 
   return (
     <section className="relative min-h-screen overflow-hidden bg-transparent px-4 pb-24 pt-32 sm:px-6 sm:pt-36 lg:px-12">
@@ -187,6 +180,20 @@ export default function SocietyDetail({ deptCode, societySlug }) {
         <PopGroup className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-3">
           {/* About Card — takes 2 columns */}
           <PopItem className="lg:col-span-2">
+          <PeekCard
+            className="h-full rounded-2xl"
+            peekData={{
+              type: "Society Overview",
+              badge: department.code,
+              title: society.name,
+              subtitle: "About This Chapter",
+              image: society.logo || undefined,
+              isLogo: Boolean(society.logo),
+              description: society.about,
+              tagsLabel: "Focus Areas",
+              tags: society.focusAreas,
+            }}
+          >
           <div className="h-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs">
             <div className="flex items-center gap-3 mb-5">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#E6F4FB] to-sky-100 text-[#00629B]">
@@ -198,10 +205,24 @@ export default function SocietyDetail({ deptCode, societySlug }) {
               {society.about}
             </p>
           </div>
+          </PeekCard>
           </PopItem>
 
           {/* Faculty Advisor Card */}
           <PopItem>
+          <PeekCard
+            className="h-full rounded-2xl"
+            peekData={{
+              type: "Faculty Advisor",
+              badge: department.code,
+              title: society.advisor,
+              subtitle: `Advisor · ${society.name}`,
+              meta: [
+                { icon: "layers", label: "Department", value: department.name },
+                { icon: "graduation", label: "Chapter", value: society.name },
+              ],
+            }}
+          >
           <div className="h-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
             <div className="flex items-center gap-3 mb-5">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#E6F4FB] to-sky-100 text-[#00629B]">
@@ -224,101 +245,9 @@ export default function SocietyDetail({ deptCode, societySlug }) {
               </div>
             </div>
           </div>
+          </PeekCard>
           </PopItem>
         </PopGroup>
-
-        {/* =========================================
-            FOCUS AREAS
-        ========================================== */}
-        {society.focusAreas && society.focusAreas.length > 0 && (
-          <Pop className="mt-6 overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs">
-            <div className="flex items-center gap-3 mb-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-blue-50 to-blue-100 text-[#00629B]">
-                <Target size={20} />
-              </div>
-              <h2 className="text-xl font-bold text-[#10243A]">Focus Areas</h2>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              {society.focusAreas.map((area, areaIdx) => (
-                <span
-                  key={area}
-                  className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-[#10243A] transition-colors hover:border-[#00629B]/40 hover:bg-[#E6F4FB] hover:text-[#00629B] animate-card-enter cursor-default"
-                  style={{ "--card-index": areaIdx + 3 }}
-                >
-                  {area}
-                </span>
-              ))}
-            </div>
-          </Pop>
-        )}
-
-        {/* =========================================
-            OTHER SOCIETIES IN DEPARTMENT
-        ========================================== */}
-        {siblingsSocieties.length > 0 && (
-          <div className="mt-10">
-            <Pop className="flex items-center gap-3 mb-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#E6F4FB] to-sky-100 text-[#00629B]">
-                <Users size={20} />
-              </div>
-              <h2 className="text-xl font-bold text-[#10243A]">
-                Other Societies in {department.code}
-              </h2>
-            </Pop>
-            <PopGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {siblingsSocieties.map((s) => {
-                const SiblingIcon = iconMap[s.icon] || Building2;
-                return (
-                  <PopItem key={s.slug}>
-                  <TiltCard className="h-full rounded-2xl">
-                  <Link
-                    href={`/societies/${normalizedDept.toLowerCase()}/${s.slug}`}
-                    className="block h-full rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-[border-color] duration-300 group-hover:border-[#00629B]/40"
-                  >
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="society-icon-wrap flex h-9 w-9 items-center justify-center rounded-lg border border-sky-200/70 bg-gradient-to-br from-[#E6F4FB] to-sky-100 text-[#00629B]">
-                        {s.logo ? (
-                          <Image
-                            src={s.logo}
-                            alt={`${s.name} logo`}
-                            width={500}
-                            height={213}
-                            className="h-6 w-8 object-contain"
-                          />
-                        ) : (
-                          <SiblingIcon size={16} />
-                        )}
-                      </div>
-                      <h3 className="text-sm font-bold text-[#10243A] transition-colors group-hover:text-[#00629B]">
-                        {s.name}
-                      </h3>
-                    </div>
-                    <p className="mt-2 text-xs text-slate-500">
-                      <span className="font-semibold">Advisor:</span> {s.advisor}
-                    </p>
-                  </Link>
-                  </TiltCard>
-                  </PopItem>
-                );
-              })}
-            </PopGroup>
-          </div>
-        )}
-
-        {/* =========================================
-            BACK NAV
-        ========================================== */}
-        <Pop className="mt-14 flex items-center justify-center gap-4">
-          <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} style={{ display: "inline-flex" }}>
-          <Link
-            href={`/societies/${normalizedDept.toLowerCase()}`}
-            className="group inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-6 py-3 text-sm font-semibold text-slate-700 shadow-sm transition-all hover:border-[#00629B]/40 hover:bg-[#E6F4FB] hover:text-[#00629B]"
-          >
-            <ArrowLeft size={16} className="transition-transform group-hover:-translate-x-1" />
-            <span>Back to {department.code} Societies</span>
-          </Link>
-          </motion.div>
-        </Pop>
       </div>
     </section>
   );

@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { ExternalLink, Mail, UserRound } from "lucide-react";
 import { useAdmin } from "../context/AdminContext";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
+import PeekCard from "../components/PeekCard";
 
 function SectionHeading({ children }) {
   return (
@@ -168,11 +169,27 @@ export default function Team() {
 
             <Pop delay={0.1} className="flex justify-center">
               <div className="w-full max-w-[230px]">
+                <PeekCard
+                  className="w-full rounded-[24px]"
+                  peekData={{
+                    type: "Faculty Leadership",
+                    badge: "IEEE RNSIT SB",
+                    title: branchCounsellor.name,
+                    subtitle: "Branch Counsellor",
+                    image: branchCounsellor.image || undefined,
+                    description: "Guiding the IEEE Student Branch at RNSIT, providing institutional mentorship, academic direction, and executive support across all chapters and societies.",
+                    meta: [
+                      { icon: "shield", label: "Position", value: "Branch Counsellor" },
+                      { icon: "graduation", label: "Institution", value: "RNS Institute of Technology" },
+                    ],
+                  }}
+                >
                 <PhotoProfileCard
                   name={branchCounsellor.name}
                   role="Branch Counsellor"
                   image={branchCounsellor.image}
                 />
+                </PeekCard>
               </div>
             </Pop>
           </section>
@@ -205,6 +222,24 @@ export default function Team() {
                     sm:shrink
                   "
                 >
+                  <PeekCard
+                    className="h-full rounded-[24px]"
+                    peekData={{
+                      type: "Executive Committee (ExeCom)",
+                      badge: "Office Bearer",
+                      title: member.name,
+                      subtitle: member.role || "Executive Leader",
+                      image: member.image || undefined,
+                      meta: [
+                        { icon: "shield", label: "Designation", value: member.role || "ExeCom Member" },
+                        ...(member.email ? [{ icon: "user", label: "Email", value: member.email }] : []),
+                      ],
+                      links: [
+                        ...(member.linkedin ? [{ label: "LinkedIn Profile", href: member.linkedin, external: true }] : []),
+                        ...(member.email ? [{ label: "Send Email", href: `mailto:${member.email}`, external: true }] : []),
+                      ],
+                    }}
+                  >
                   <motion.div whileHover={{ y: -4, boxShadow: "0 18px 38px rgba(0,98,155,0.18)" }} transition={{ duration: 0.3, ease: "easeOut" }} className="rounded-[24px]">
                   <PhotoProfileCard
                     name={member.name}
@@ -215,6 +250,7 @@ export default function Team() {
                     size="office"
                   />
                   </motion.div>
+                  </PeekCard>
                 </PopItem>
               ))}
             </PopGroup>
@@ -271,6 +307,20 @@ export default function Team() {
                             sm:shrink
                           "
                         >
+                          <PeekCard
+                            className="h-full rounded-[24px]"
+                            peekData={{
+                              type: "SAC Member",
+                              badge: committee.name || "Student Activities",
+                              title: member.name,
+                              subtitle: `${committee.name} Team`,
+                              image: member.image || undefined,
+                              meta: [
+                                { icon: "user", label: "Team", value: committee.name },
+                                { icon: "shield", label: "Committee", value: "Student Activities Committee (SAC)" },
+                              ],
+                            }}
+                          >
                           <motion.div whileHover={{ y: -4, boxShadow: "0 16px 32px rgba(0,98,155,0.16)" }} transition={{ duration: 0.3, ease: "easeOut" }} className="rounded-[24px]">
                           <PhotoProfileCard
                             name={member.name}
@@ -278,6 +328,7 @@ export default function Team() {
                             size="sac"
                           />
                           </motion.div>
+                          </PeekCard>
                         </PopItem>
                       ))}
                     </PopGroup>

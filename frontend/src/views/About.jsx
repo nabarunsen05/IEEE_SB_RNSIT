@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
 import CountUp from "../components/CountUp";
+import PeekCard from "../components/PeekCard";
 import {
   ArrowRight,
   Users,
@@ -401,6 +402,17 @@ function About() {
 
             return (
               <PopItem key={stat.label} className="h-full min-w-0">
+              <PeekCard
+                className="h-full rounded-2xl sm:rounded-3xl"
+                peekData={{
+                  type: "IEEE SB Metric",
+                  badge: "RNSIT Achievement",
+                  title: `${stat.value} ${stat.label}`,
+                  subtitle: stat.subtext,
+                  counts: [{ label: stat.label, value: stat.value }],
+                  description: `${stat.label} represents a cornerstone of IEEE Student Branch RNSIT's legacy: ${stat.subtext}.`,
+                }}
+              >
               <motion.div
                 whileHover={{ y: -4, boxShadow: "0 18px 36px rgba(16,36,58,0.13)" }}
                 transition={{ duration: 0.3, ease: "easeOut" }}
@@ -430,6 +442,7 @@ function About() {
                   {stat.subtext}
                 </p>
               </motion.div>
+              </PeekCard>
               </PopItem>
             );
           })}
@@ -456,6 +469,16 @@ function About() {
               const Icon = step.icon;
               return (
                 <PopItem key={step.title} className="h-full min-w-0">
+                <PeekCard
+                  className="h-full rounded-2xl sm:rounded-3xl"
+                  peekData={{
+                    type: "Journey Step",
+                    badge: `Step ${step.number}`,
+                    title: `${step.number}. ${step.title}`,
+                    subtitle: step.pill,
+                    description: step.description,
+                  }}
+                >
                 <motion.div
                   whileHover={{ y: -4, boxShadow: "0 20px 40px rgba(0,98,155,0.12)" }}
                   transition={{ duration: 0.3, ease: "easeOut" }}
@@ -486,6 +509,7 @@ function About() {
                     </p>
                   </div>
                 </motion.div>
+                </PeekCard>
                 </PopItem>
               );
             })}
