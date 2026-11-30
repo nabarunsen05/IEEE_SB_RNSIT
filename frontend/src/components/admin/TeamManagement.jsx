@@ -67,39 +67,117 @@ function compressImage(file) {
 }
 
 function ImageCropModal({ source, onCancel, onCrop }) {
-  const [zoom, setZoom] = useState(1);
-  const [pan, setPan] = useState({ x: 0, y: 0 });
-  const dragRef = useRef(null);
+  const [imageBox, setImageBox] = useState(null);
+  const [imageSize, setImageSize] = useState(null);
+  const [cropRect, setCropRect] = useState(null);
   const cropFrameRef = useRef(null);
+  const cropImageRef = useRef(null);
+  const dragRef = useRef(null);
 
-  const clampPan = (nextPan) => {
-    const limit = 140 * zoom;
-    return {
-      x: Math.max(-limit, Math.min(limit, nextPan.x)),
-      y: Math.max(-limit, Math.min(limit, nextPan.y)),
+  const handleImageLoad = (event) => {
+    const frame = cropFrameRef.current;
+    if (!frame) return;
+
+    const image = event.currentTarget;
+    const frameSize = frame.getBoundingClientRect().width;
+    const scale = Math.min(
+      frameSize / image.naturalWidth,
+      frameSize / image.naturalHeight
+    );
+    const width = image.naturalWidth * scale;
+    const height = image.naturalHeight * scale;
+    const nextImageBox = {
+      x: (frameSize - width) / 2,
+      y: (frameSize - height) / 2,
+      width,
+      height,
     };
+    const size = Math.min(width, height) * 0.72;
+
+    setImageSize({ width: image.naturalWidth, height: image.naturalHeight });
+    setImageBox(nextImageBox);
+    setCropRect({
+      x: nextImageBox.x + (width - size) / 2,
+      y: nextImageBox.y + (height - size) / 2,
+      size,
+    });
   };
 
-  useEffect(() => {
-    setPan((current) => clampPan(current));
-  }, [zoom]);
-
   const handlePointerDown = (event) => {
+    if (!imageBox || !cropRect) return;
+    const frameBounds = cropFrameRef.current.getBoundingClientRect();
+    const x = event.clientX - frameBounds.left;
+    const y = event.clientY - frameBounds.top;
+    const isResize = event.target.closest("[data-crop-resize]");
+    const isInsideCrop =
+      x >= cropRect.x &&
+      x <= cropRect.x + cropRect.size &&
+      y >= cropRect.y &&
+      y <= cropRect.y + cropRect.size;
+
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
-      pan,
+      initialRect: cropRect,
+      mode: isResize ? "resize" : isInsideCrop ? "move" : "create",
     };
   };
 
   const handlePointerMove = (event) => {
     if (!dragRef.current || dragRef.current.pointerId !== event.pointerId) return;
-    setPan(clampPan({
-      x: dragRef.current.pan.x + event.clientX - dragRef.current.startX,
-      y: dragRef.current.pan.y + event.clientY - dragRef.current.startY,
-    }));
+    const { initialRect, mode, startX, startY } = dragRef.current;
+    const frameBounds = cropFrameRef.current.getBoundingClientRect();
+    const pointerX = event.clientX - frameBounds.left;
+    const pointerY = event.clientY - frameBounds.top;
+    const deltaX = event.clientX - startX;
+    const deltaY = event.clientY - startY;
+    const maxSize = Math.min(imageBox.width, imageBox.height);
+    const minSize = Math.min(48, maxSize);
+
+    if (mode === "move") {
+      setCropRect({
+        ...initialRect,
+        x: Math.max(
+          imageBox.x,
+          Math.min(imageBox.x + imageBox.width - initialRect.size, initialRect.x + deltaX)
+        ),
+        y: Math.max(
+          imageBox.y,
+          Math.min(imageBox.y + imageBox.height - initialRect.size, initialRect.y + deltaY)
+        ),
+      });
+      return;
+    }
+
+    if (mode === "resize") {
+      const size = Math.max(
+        minSize,
+        Math.min(maxSize, initialRect.size + Math.max(deltaX, deltaY))
+      );
+      setCropRect({
+        ...initialRect,
+        size: Math.min(
+          size,
+          imageBox.x + imageBox.width - initialRect.x,
+          imageBox.y + imageBox.height - initialRect.y
+        ),
+      });
+      return;
+    }
+
+    const startXInFrame = startX - frameBounds.left;
+    const startYInFrame = startY - frameBounds.top;
+    const rawSize = Math.max(Math.abs(pointerX - startXInFrame), Math.abs(pointerY - startYInFrame));
+    const size = Math.max(minSize, Math.min(maxSize, rawSize));
+    const x = pointerX < startXInFrame ? startXInFrame - size : startXInFrame;
+    const y = pointerY < startYInFrame ? startYInFrame - size : startYInFrame;
+    setCropRect({
+      x: Math.max(imageBox.x, Math.min(imageBox.x + imageBox.width - size, x)),
+      y: Math.max(imageBox.y, Math.min(imageBox.y + imageBox.height - size, y)),
+      size,
+    });
   };
 
   const handlePointerUp = (event) => {
@@ -107,50 +185,32 @@ function ImageCropModal({ source, onCancel, onCrop }) {
   };
 
   const cropImage = () => {
-    const image = new Image();
-    image.onload = () => {
-      const size = 600;
-      const previewSize = cropFrameRef.current?.getBoundingClientRect().width || 320;
-      const coverScale = Math.max(previewSize / image.naturalWidth, previewSize / image.naturalHeight) * zoom;
-      const sourceWidth = Math.min(previewSize / coverScale, image.naturalWidth);
-      const sourceHeight = Math.min(previewSize / coverScale, image.naturalHeight);
-      const sourceX = Math.max(
-        0,
-        Math.min(
-          image.naturalWidth - sourceWidth,
-          (image.naturalWidth - sourceWidth) / 2 - pan.x / coverScale
-        )
-      );
-      const sourceY = Math.max(
-        0,
-        Math.min(
-          image.naturalHeight - sourceHeight,
-          (image.naturalHeight - sourceHeight) / 2 - pan.y / coverScale
-        )
-      );
+    if (!imageBox || !imageSize || !cropRect) return;
 
-      const canvas = document.createElement("canvas");
-      canvas.width = 600;
-      canvas.height = 600;
-      const context = canvas.getContext("2d");
-      if (!context) return;
+    const scaleX = imageSize.width / imageBox.width;
+    const scaleY = imageSize.height / imageBox.height;
+    const sourceX = (cropRect.x - imageBox.x) * scaleX;
+    const sourceY = (cropRect.y - imageBox.y) * scaleY;
+    const sourceWidth = cropRect.size * scaleX;
+    const sourceHeight = cropRect.size * scaleY;
+    const canvas = document.createElement("canvas");
+    canvas.width = 600;
+    canvas.height = 600;
+    const context = canvas.getContext("2d");
+    if (!context) return;
 
-      context.fillStyle = "#ffffff";
-      context.fillRect(0, 0, size, size);
-      context.drawImage(
-        image,
-        sourceX,
-        sourceY,
-        sourceWidth,
-        sourceHeight,
-        0,
-        0,
-        size,
-        size
-      );
-      onCrop(canvas.toDataURL("image/jpeg", 0.88));
-    };
-    image.src = source;
+    context.drawImage(
+      cropImageRef.current,
+      sourceX,
+      sourceY,
+      sourceWidth,
+      sourceHeight,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+    onCrop(canvas.toDataURL("image/jpeg", 0.88));
   };
 
   return createPortal(
@@ -159,7 +219,7 @@ function ImageCropModal({ source, onCancel, onCrop }) {
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-[#10243A]">Crop profile picture</h3>
-            <p className="mt-1 text-xs text-slate-500">Drag to position, then zoom to select the face.</p>
+            <p className="mt-1 text-xs text-slate-500">Drag the selection to move it, or drag its corner to resize.</p>
           </div>
           <button type="button" onClick={onCancel} className={iconButton} aria-label="Cancel crop">
             <X size={16} />
@@ -168,47 +228,43 @@ function ImageCropModal({ source, onCancel, onCrop }) {
 
         <div
           ref={cropFrameRef}
-          className="relative mx-auto aspect-square w-full max-w-[320px] cursor-move overflow-hidden rounded-2xl bg-[#EAF1F5] touch-none"
+          className="relative mx-auto aspect-square w-full max-w-[320px] overflow-hidden rounded-2xl bg-[#EAF1F5] touch-none"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={handlePointerUp}
           onPointerCancel={handlePointerUp}
         >
           <img
+            ref={cropImageRef}
+            data-crop-image
             src={source}
-            alt="Crop preview"
+            alt="Image to crop"
+            onLoad={handleImageLoad}
             draggable={false}
-            className="pointer-events-none absolute h-full w-full select-none object-cover"
-            style={{
-              width: `${100 * zoom}%`,
-              height: `${100 * zoom}%`,
-              left: `calc(50% + ${pan.x}px)`,
-              top: `calc(50% + ${pan.y}px)`,
-              transform: "translate(-50%, -50%)",
-            }}
+            className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain"
           />
-          <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/70" />
-        </div>
-
-        <div className="mt-5">
-          <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-600">
-            <span>Zoom</span>
-            <span>{Math.round(zoom * 100)}%</span>
-          </div>
-          <input
-            type="range"
-            min="1"
-            max="3"
-            step="0.01"
-            value={zoom}
-            onChange={(event) => setZoom(Number(event.target.value))}
-            className="w-full accent-[#00629B]"
-          />
+          {cropRect && (
+            <div
+              className="absolute cursor-move border-2 border-white shadow-[0_0_0_999px_rgba(2,6,23,0.52)]"
+              style={{
+                left: cropRect.x,
+                top: cropRect.y,
+                width: cropRect.size,
+                height: cropRect.size,
+              }}
+            >
+              <span
+                data-crop-resize
+                className="absolute -bottom-2 -right-2 h-5 w-5 cursor-nwse-resize rounded-full border-2 border-white bg-[#00629B] shadow"
+                aria-label="Resize crop selection"
+              />
+            </div>
+          )}
         </div>
 
         <div className="mt-5 flex justify-end gap-2 border-t border-[#EDF2F6] pt-4">
           <button type="button" className={secondaryButton} onClick={onCancel}>Cancel</button>
-          <button type="button" className={primaryButton} onClick={cropImage}>
+          <button type="button" className={primaryButton} onClick={cropImage} disabled={!cropRect || !imageSize}>
             <CheckCircle2 size={15} /> Apply crop
           </button>
         </div>
