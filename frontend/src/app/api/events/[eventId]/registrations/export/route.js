@@ -134,8 +134,8 @@ export async function GET(request, { params }) {
           leader_email,
           is_ieee_member,
           ieee_membership_number,
+          team_name,
           registration_mode,
-          registration_type,
           team_size,
           created_at
         `)
@@ -214,6 +214,7 @@ export async function GET(request, { params }) {
     // CSV headers.
     const rows = [[
       "Event",
+      "Team Name",
       "Registration Code",
       "Participant Type",
       "Full Name",
@@ -226,7 +227,6 @@ export async function GET(request, { params }) {
       "IEEE Member",
       "IEEE Membership Number",
       "Registration Mode",
-      "Registration Type",
       "Team Size",
       "Registered At",
     ]];
@@ -241,6 +241,7 @@ export async function GET(request, { params }) {
       // Team leader row.
       rows.push([
         event.title,
+        registration.team_name || "",
         registrationCode,
         "Team Leader",
         registration.leader_name,
@@ -253,7 +254,6 @@ export async function GET(request, { params }) {
         registration.is_ieee_member ? "Yes" : "No",
         registration.ieee_membership_number || "",
         registration.registration_mode,
-        registration.registration_type,
         registration.team_size,
         registration.created_at,
       ]);
@@ -265,6 +265,7 @@ export async function GET(request, { params }) {
       for (const member of teamMembers) {
         rows.push([
           event.title,
+          registration.team_name || "",
           registrationCode,
           "Team Member",
           member.full_name,
@@ -277,7 +278,6 @@ export async function GET(request, { params }) {
           "",
           "",
           registration.registration_mode,
-          registration.registration_type,
           registration.team_size,
           registration.created_at,
         ]);
