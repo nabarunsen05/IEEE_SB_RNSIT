@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Plus, Pencil, Trash2, Save, X, Camera, UserRound, Users,
   UserCheck, CheckCircle2, AlertCircle, ShieldCheck, Layers3,
@@ -69,6 +70,7 @@ function ImageCropModal({ source, onCancel, onCrop }) {
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const dragRef = useRef(null);
+  const cropFrameRef = useRef(null);
 
   const clampPan = (nextPan) => {
     const limit = 140 * zoom;
@@ -108,21 +110,24 @@ function ImageCropModal({ source, onCancel, onCrop }) {
     const image = new Image();
     image.onload = () => {
       const size = 600;
-      const coverScale = zoom * Math.max(size / image.naturalWidth, size / image.naturalHeight);
-      const displayedWidth = image.naturalWidth * coverScale;
-      const displayedHeight = image.naturalHeight * coverScale;
-      const previewToOutputScale = size / 320;
-      const outputPanX = pan.x * previewToOutputScale;
-      const outputPanY = pan.y * previewToOutputScale;
-      const left = size / 2 - displayedWidth / 2 + outputPanX;
-      const top = size / 2 - displayedHeight / 2 + outputPanY;
-
-      const sourceWidth = Math.min(size / coverScale, image.naturalWidth);
-      const sourceHeight = Math.min(size / coverScale, image.naturalHeight);
-      const rawSourceX = -left / coverScale;
-      const rawSourceY = -top / coverScale;
-      const sourceX = Math.max(0, Math.min(image.naturalWidth - sourceWidth, rawSourceX));
-      const sourceY = Math.max(0, Math.min(image.naturalHeight - sourceHeight, rawSourceY));
+      const previewSize = cropFrameRef.current?.getBoundingClientRect().width || 320;
+      const coverScale = Math.max(previewSize / image.naturalWidth, previewSize / image.naturalHeight) * zoom;
+      const sourceWidth = Math.min(previewSize / coverScale, image.naturalWidth);
+      const sourceHeight = Math.min(previewSize / coverScale, image.naturalHeight);
+      const sourceX = Math.max(
+        0,
+        Math.min(
+          image.naturalWidth - sourceWidth,
+          (image.naturalWidth - sourceWidth) / 2 - pan.x / coverScale
+        )
+      );
+      const sourceY = Math.max(
+        0,
+        Math.min(
+          image.naturalHeight - sourceHeight,
+          (image.naturalHeight - sourceHeight) / 2 - pan.y / coverScale
+        )
+      );
 
       const canvas = document.createElement("canvas");
       canvas.width = 600;
@@ -148,7 +153,7 @@ function ImageCropModal({ source, onCancel, onCrop }) {
     image.src = source;
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]" onMouseDown={(event) => event.target === event.currentTarget && onCancel()}>
       <section role="dialog" aria-modal="true" aria-label="Crop profile picture" className="w-full max-w-md rounded-2xl border border-[#DCE6EF] bg-white p-5 shadow-2xl">
         <div className="mb-4 flex items-start justify-between gap-3">
@@ -162,6 +167,7 @@ function ImageCropModal({ source, onCancel, onCrop }) {
         </div>
 
         <div
+          ref={cropFrameRef}
           className="relative mx-auto aspect-square w-full max-w-[320px] cursor-move overflow-hidden rounded-2xl bg-[#EAF1F5] touch-none"
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
@@ -207,7 +213,8 @@ function ImageCropModal({ source, onCancel, onCrop }) {
           </button>
         </div>
       </section>
-    </div>
+    </div>,
+    document.body
   );
 }
 
