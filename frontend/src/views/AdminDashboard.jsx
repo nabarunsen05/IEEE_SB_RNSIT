@@ -618,7 +618,7 @@ export default function AdminDashboard() {
     }
   };
 
-  // Export event participants as CSV (one row per participant).
+  // Export event participants as Excel (.xlsx) with merged team name cells.
   const handleExportParticipants = async (event) => {
     if (!event?.id || event.status === "completed" || exportingEventId !== null) {
       return;
@@ -649,16 +649,16 @@ export default function AdminDashboard() {
       link.download = `${String(event.title || "event")
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-|-$/g, "") || "event"}-participants.csv`;
+        .replace(/^-|-$/g, "") || "event"}-participants.xlsx`;
 
       document.body.appendChild(link);
       link.click();
       link.remove();
       window.setTimeout(() => window.URL.revokeObjectURL(downloadUrl), 1000);
 
-      showNotification("Participant CSV downloaded successfully.");
+      showNotification("Participant Excel sheet downloaded successfully.");
     } catch (error) {
-      console.error("Participant CSV export failed:", error);
+      console.error("Participant Excel export failed:", error);
       showNotification(error.message || "Unable to export participants.", "error");
     } finally {
       setExportingEventId(null);
@@ -782,8 +782,8 @@ export default function AdminDashboard() {
                         >
                           <Download size={16} />
                           {exportingEventId === event.id
-                            ? "Preparing CSV..."
-                            : "Export Participants (CSV)"}
+                            ? "Preparing Excel..."
+                            : "Export Participants (Excel)"}
                         </button>
                       )}
                     <div className="my-1 border-t border-slate-100" />
