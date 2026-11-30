@@ -207,20 +207,7 @@ export function AdminProvider({ children }) {
     setIsLoading(true);
 
     try {
-      const errors = [];
-
-      const [
-        { data: eventsData, error: eventsError },
-        { data: photoRows, error: photosError },
-        { data: execomData, error: execomError },
-        { data: counsellorData, error: counsellorError },
-        { data: committeesData, error: committeesError },
-        { data: membersData, error: membersError },
-        { data: domainsData, error: domainsError },
-        { data: regsData, error: regsError },
-      ] = await Promise.all([
-        supabase.from("events").select("*").order("created_at", { ascending: false }),
-        supabase.from("event_photos").select("*").order("display_order", { ascending: true }),
+      const teamDataPromise = Promise.all([
         supabase
           .from("executive_committee")
           .select("*")
@@ -229,80 +216,127 @@ export function AdminProvider({ children }) {
         supabase.from("branch_counsellor").select("*").eq("id", 1).maybeSingle(),
         supabase.from("student_committees").select("*").order("display_order", { ascending: true }),
         supabase.from("student_committee_members").select("*").order("created_at", { ascending: true }),
+      ]).then(([
+        { data: execomData, error: execomError },
+        { data: counsellorData, error: counsellorError },
+        { data: committeesData, error: committeesError },
+        { data: membersData, error: membersError },
+      ]) => {
+        const errors = [];
+
+        if (execomError) {
+          errors.push("Executive Committee: " + execomError.message);
+        } else if (execomData) {
+          setExecutiveCommittee(execomData);
+          try {
+            window.localStorage.setItem("ieee_execom_data", JSON.stringify(execomData));
+          } catch {
+            // The cache is optional; keep rendering from the fetched data.
+          }
+        }
+
+        if (counsellorError) {
+          errors.push("Branch Counsellor: " + counsellorError.message);
+        } else {
+          setBranchCounsellor(counsellorData || null);
+          try {
+            window.localStorage.setItem("ieee_branch_counsellor_data", JSON.stringify(counsellorData || null));
+          } catch {
+            // The cache is optional; keep rendering from the fetched data.
+          }
+        }
+
+        if (committeesError) {
+          errors.push("SAC Committees: " + committeesError.message);
+        } else if (committeesData) {
+          const membersByCommittee = new Map();
+          (membersData || []).forEach((member) => {
+            const list = membersByCommittee.get(member.committee_id) || [];
+            list.push(member);
+            membersByCommittee.set(member.committee_id, list);
+          });
+          const publicCommittees = committeesData.map((committee) => ({
+            ...committee,
+            members: membersByCommittee.get(committee.id) || [],
+          }));
+          setStudentCommittees(publicCommittees);
+          try {
+            window.localStorage.setItem("ieee_student_committees_data", JSON.stringify(publicCommittees));
+          } catch {
+            // The cache is optional; keep rendering from the fetched data.
+          }
+        }
+
+        if (membersError) errors.push("SAC Members: " + membersError.message);
+
+        return errors;
+      });
+
+      const otherDataPromise = Promise.all([
+        supabase.from("events").select("*").order("created_at", { ascending: false }),
+        supabase.from("event_photos").select("*").order("display_order", { ascending: true }),
         supabase.from("domains").select("*").order("number", { ascending: true }),
         supabase.from("registrations").select("*").order("created_at", { ascending: false }),
-      ]);
+      ]).then(([
+        { data: eventsData, error: eventsError },
+        { data: photoRows, error: photosError },
+        { data: domainsData, error: domainsError },
+        { data: regsData, error: regsError },
+      ]) => {
+        const errors = [];
 
-      if (eventsError) {
-        errors.push(`Events: ${eventsError.message}`);
-      } else if (eventsData) {
-        const photosByEvent = new Map();
-        (photoRows || []).forEach((photo) => {
-          const list = photosByEvent.get(photo.event_id) || [];
-          list.push(photo);
-          photosByEvent.set(photo.event_id, list);
-        });
-        setEvents(eventsData.map((event) => ({
-          ...event,
-          status: event.status || "upcoming",
-          photos: (photosByEvent.get(event.id) || []).map((photo) => photo.public_url).filter(Boolean),
-          photoRecords: photosByEvent.get(event.id) || [],
-          cover_image_url: event.cover_image_url || event.image_url || null,
-        })));
-      }
-      if (photosError) errors.push(`Event photos: ${photosError.message}`);
-
-      if (execomError) {
-        errors.push(`Executive Committee: ${execomError.message}`);
-      } else if (execomData) {
-        setExecutiveCommittee(execomData);
-      }
-
-      if (counsellorError) errors.push(`Branch Counsellor: ${counsellorError.message}`);
-      else if (counsellorData) setBranchCounsellor(counsellorData);
-
-      if (committeesError) errors.push(`SAC Committees: ${committeesError.message}`);
-      else if (committeesData) {
-        const membersByCommittee = new Map();
-        (membersData || []).forEach((member) => {
-          const list = membersByCommittee.get(member.committee_id) || [];
-          list.push(member);
-          membersByCommittee.set(member.committee_id, list);
-        });
-        setStudentCommittees(committeesData.map((committee) => ({
-          ...committee,
-          members: membersByCommittee.get(committee.id) || [],
-        })));
-      }
-      if (membersError) errors.push(`SAC Members: ${membersError.message}`);
-
-      if (domainsError) {
-        errors.push(`Domains: ${domainsError.message}`);
-      } else if (domainsData) {
-        setDomains(
-          domainsData.map((d) => ({
-            ...d,
-            shortTitle: d.short_title || d.shortTitle,
-            iconName: d.icon_name || d.iconName,
-          }))
-        );
-      }
-
-      if (regsError) {
-        // Exclude expected RLS permission errors for roles not permitted to read registrations (e.g. editor)
-        const isPermissionError =
-          regsError.code === "42501" ||
-          regsError.message?.toLowerCase().includes("permission") ||
-          regsError.message?.toLowerCase().includes("policy");
-
-        if (isPermissionError) {
-          setRegistrations([]);
-        } else {
-          errors.push(`Registrations: ${regsError.message}`);
+        if (eventsError) {
+          errors.push("Events: " + eventsError.message);
+        } else if (eventsData) {
+          const photosByEvent = new Map();
+          (photoRows || []).forEach((photo) => {
+            const list = photosByEvent.get(photo.event_id) || [];
+            list.push(photo);
+            photosByEvent.set(photo.event_id, list);
+          });
+          setEvents(eventsData.map((event) => ({
+            ...event,
+            status: event.status || "upcoming",
+            photos: (photosByEvent.get(event.id) || []).map((photo) => photo.public_url).filter(Boolean),
+            photoRecords: photosByEvent.get(event.id) || [],
+            cover_image_url: event.cover_image_url || event.image_url || null,
+          })));
         }
-      } else if (regsData) {
-        setRegistrations(regsData);
-      }
+        if (photosError) errors.push("Event photos: " + photosError.message);
+
+        if (domainsError) {
+          errors.push("Domains: " + domainsError.message);
+        } else if (domainsData) {
+          setDomains(
+            domainsData.map((d) => ({
+              ...d,
+              shortTitle: d.short_title || d.shortTitle,
+              iconName: d.icon_name || d.iconName,
+            }))
+          );
+        }
+
+        if (regsError) {
+          // Exclude expected RLS permission errors for roles not permitted to read registrations (e.g. editor)
+          const isPermissionError =
+            regsError.code === "42501" ||
+            regsError.message?.toLowerCase().includes("permission") ||
+            regsError.message?.toLowerCase().includes("policy");
+
+          if (isPermissionError) {
+            setRegistrations([]);
+          } else {
+            errors.push("Registrations: " + regsError.message);
+          }
+        } else if (regsData) {
+          setRegistrations(regsData);
+        }
+
+        return errors;
+      });
+
+      const [teamErrors, otherErrors] = await Promise.all([teamDataPromise, otherDataPromise]);
+      const errors = [...teamErrors, ...otherErrors];
 
       if (errors.length > 0) {
         return { success: false, message: errors.join(", ") };
@@ -448,6 +482,18 @@ export function AdminProvider({ children }) {
     };
 
     const loadInitialData = async () => {
+      try {
+        const cachedExecom = window.localStorage.getItem("ieee_execom_data");
+        const cachedCounsellor = window.localStorage.getItem("ieee_branch_counsellor_data");
+        const cachedCommittees = window.localStorage.getItem("ieee_student_committees_data");
+
+        if (cachedExecom) setExecutiveCommittee(JSON.parse(cachedExecom));
+        if (cachedCounsellor) setBranchCounsellor(JSON.parse(cachedCounsellor));
+        if (cachedCommittees) setStudentCommittees(JSON.parse(cachedCommittees));
+      } catch (error) {
+        console.warn("Could not load cached public team data:", error);
+      }
+
       if (supabase) {
         try {
           const { data, error } = await supabase.auth.getSession();
