@@ -218,8 +218,8 @@ function ImageCropModal({ source, onCancel, onCrop }) {
       <section role="dialog" aria-modal="true" aria-label="Crop profile picture" className="w-full max-w-md rounded-2xl border border-[#DCE6EF] bg-white p-5 shadow-2xl">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h3 className="text-base font-bold text-[#10243A]">Crop profile picture</h3>
-            <p className="mt-1 text-xs text-slate-500">Drag the selection to move it, or drag its corner to resize.</p>
+            <h3 className="text-base font-bold text-[#10243A]">Select the part to crop</h3>
+            <p className="mt-1 text-xs text-slate-500">Drag over the image to select an area. Move the selection or resize it from the corner.</p>
           </div>
           <button type="button" onClick={onCancel} className={iconButton} aria-label="Cancel crop">
             <X size={16} />
