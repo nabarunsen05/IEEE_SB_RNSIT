@@ -247,41 +247,67 @@ export default function Team() {
           </Pop>
         </header>
 
-        {/* Leadership mosaic */}
-        {(() => {
-          const leadership = [
-            ...(branchCounsellor ? [{
-              ...branchCounsellor,
-              role: "Branch Counsellor",
-              leadershipType: "counsellor",
-            }] : []),
-            ...executiveCommittee.map((member) => ({
-              ...member,
-              leadershipType: "office",
-            })),
-          ];
+        {/* Branch Counsellor */}
+        {branchCounsellor && (
+          <section className="mt-16">
+            <Pop><SectionHeading>BRANCH COUNSELLOR</SectionHeading></Pop>
 
-          const featured = leadership[0];
-          const remaining = leadership.slice(1);
+            <Pop delay={0.1} className="flex justify-center">
+              <div className="w-full max-w-[230px]">
+                <PeekCard
+                  className="w-full rounded-[24px]"
+                  peekData={{
+                    type: "Faculty Leadership",
+                    badge: "IEEE RNSIT SB",
+                    title: branchCounsellor.name,
+                    subtitle: "Branch Counsellor",
+                    image: branchCounsellor.image || undefined,
+                    description: "Guiding the IEEE Student Branch at RNSIT, providing institutional mentorship, academic direction, and executive support across all chapters and societies.",
+                    meta: [
+                      { icon: "shield", label: "Position", value: "Branch Counsellor" },
+                      { icon: "graduation", label: "Institution", value: "RNS Institute of Technology" },
+                    ],
+                  }}
+                >
+                  <PhotoProfileCard
+                    name={branchCounsellor.name}
+                    role="Branch Counsellor"
+                    image={branchCounsellor.image}
+                  />
+                </PeekCard>
+              </div>
+            </Pop>
+          </section>
+        )}
+
+        {/* Office Bearers mosaic */}
+        {(() => {
+          const featured = executiveCommittee[0];
+          const remaining = executiveCommittee.slice(1);
 
           if (!featured) {
             return (
-              <Pop>
-                <p className="mt-16 rounded-2xl border border-dashed border-[#DCE5EC] bg-white/80 p-8 text-center text-sm text-slate-500">
-                  Office Bearers will be announced soon.
-                </p>
-              </Pop>
+              <section className="mt-16">
+                <Pop><SectionHeading>OFFICE BEARERS</SectionHeading></Pop>
+                <Pop>
+                  <p className="rounded-2xl border border-dashed border-[#DCE5EC] bg-white/80 p-8 text-center text-sm text-slate-500">
+                    Office Bearers will be announced soon.
+                  </p>
+                </Pop>
+              </section>
             );
           }
 
           return (
-            <section className="mx-auto mt-10 max-w-[820px] sm:mt-12">
+            <section className="mx-auto mt-16 max-w-[820px] sm:mt-20">
+              <Pop><SectionHeading>OFFICE BEARERS</SectionHeading></Pop>
+
               <Pop className="mx-auto flex w-full justify-center">
                 <div className="w-full max-w-[720px]">
                   <PeekCard
                     className="rounded-[999px]"
                     peekData={{
-                      type: featured.leadershipType === "counsellor" ? "Faculty Leadership" : "Executive Committee (ExeCom)",
+                      type: "Executive Committee (ExeCom)",
                       badge: featured.role || "Office Bearer",
                       title: featured.name,
                       subtitle: featured.role || "Executive Leader",
@@ -319,7 +345,7 @@ export default function Team() {
                       <PeekCard
                         className="h-full rounded-[999px]"
                         peekData={{
-                          type: member.leadershipType === "counsellor" ? "Faculty Leadership" : "Executive Committee (ExeCom)",
+                          type: "Executive Committee (ExeCom)",
                           badge: member.role || "Office Bearer",
                           title: member.name,
                           subtitle: member.role || "Executive Leader",
