@@ -202,24 +202,18 @@ export default function Team() {
           {executiveCommittee.length > 0 ? (
             <PopGroup
               className="
-                -mx-6 flex flex-nowrap gap-4 overflow-x-auto
-                px-6 pb-5
-                snap-x snap-mandatory
-                [scrollbar-width:none]
-                [&::-webkit-scrollbar]:hidden
-                sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-6
-                sm:overflow-visible sm:px-0 sm:pb-0
+                flex flex-col items-center gap-4
+                sm:flex-row sm:flex-wrap sm:justify-center sm:gap-6
               "
             >
               {executiveCommittee.map((member) => (
                 <PopItem
                   key={member.id || member.role || member.name}
                   className="
-                    w-[190px] shrink-0 snap-start
-                    sm:w-[calc(50%-12px)]
+                    w-full max-w-[190px]
+                    sm:max-w-none sm:w-[calc(50%-12px)]
                     md:w-[calc(33.333%-16px)]
                     xl:w-[calc(20%-20px)]
-                    sm:shrink
                   "
                 >
                   <PeekCard
