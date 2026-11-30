@@ -169,13 +169,6 @@ export default function EventDetailsPage() {
   const event = eventFromContext || directEvent;
   const allEvents = events.length > 0 ? events : (event ? [event, ...directChildren] : []);
 
-  useEffect(() => {
-    if (!event || event.status === "completed" || !event.registration_enabled) return;
-    if (new URLSearchParams(window.location.search).get("register") === "true") {
-      setIsRegistrationOpen(true);
-    }
-  }, [event]);
-
   const openGallery = (target, index = 0) => {
     if (!target?.photos?.length) return;
     setGalleryEvent(target);
