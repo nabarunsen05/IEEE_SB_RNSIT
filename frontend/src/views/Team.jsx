@@ -273,6 +273,7 @@ export default function Team() {
                     name={branchCounsellor.name}
                     role="Branch Counsellor"
                     image={branchCounsellor.image}
+                    size="office"
                   />
                 </PeekCard>
               </div>
