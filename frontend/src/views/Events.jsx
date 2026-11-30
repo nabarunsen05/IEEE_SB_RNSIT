@@ -118,7 +118,7 @@ function getSearchableTreeText(events, event, visited = new Set()) {
 }
 
 function Events() {
-  const { events = [], isLoading } = useAdmin();
+  const { events = [], isEventsLoading } = useAdmin();
   const [selectedCategory, setSelectedCategory] = useState("ALL");
   const [searchQuery, setSearchQuery] = useState("");
   const [galleryEvent, setGalleryEvent] = useState(null);
@@ -228,7 +228,7 @@ function Events() {
         </Pop>
 
         <div id="events-grid">
-          {isLoading ? (
+          {isEventsLoading ? (
             <Pop className="mt-12 rounded-3xl border border-[#DCE5EC] bg-white p-12 text-center shadow-sm">
               <p className="text-sm font-medium text-[#526477]">Loading events...</p>
             </Pop>

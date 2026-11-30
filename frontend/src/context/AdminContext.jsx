@@ -198,6 +198,7 @@ export function AdminProvider({ children }) {
   const [registrations, setRegistrations] = useState(initialRegistrations);
   const [isInitialized, setIsInitialized] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isEventsLoading, setIsEventsLoading] = useState(true);
 
   // Fetch all data from Supabase
   const fetchDataFromSupabase = useCallback(async () => {
@@ -272,37 +273,71 @@ export function AdminProvider({ children }) {
         return errors;
       });
 
+      let fetchedEvents = null;
+      let fetchedEventPhotos = null;
+      const updateEventState = () => {
+        if (!fetchedEvents) return;
+
+        const photosByEvent = new Map();
+        (fetchedEventPhotos || []).forEach((photo) => {
+          const list = photosByEvent.get(photo.event_id) || [];
+          list.push(photo);
+          photosByEvent.set(photo.event_id, list);
+        });
+        const publicEvents = fetchedEvents.map((event) => ({
+          ...event,
+          status: event.status || "upcoming",
+          photos: (photosByEvent.get(event.id) || []).map((photo) => photo.public_url).filter(Boolean),
+          photoRecords: photosByEvent.get(event.id) || [],
+          cover_image_url: event.cover_image_url || event.image_url || null,
+        }));
+        setEvents(publicEvents);
+        try {
+          window.localStorage.setItem("ieee_events_data", JSON.stringify(publicEvents));
+        } catch {
+          // The cache is optional; keep rendering from the fetched data.
+        }
+      };
+
+      const eventsDataPromise = supabase
+        .from("events")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .then(({ data, error }) => {
+          const errors = [];
+          if (error) {
+            errors.push("Events: " + error.message);
+          } else if (data) {
+            fetchedEvents = data;
+            updateEventState();
+          }
+          return errors;
+        })
+        .finally(() => setIsEventsLoading(false));
+
+      const eventPhotosPromise = supabase
+        .from("event_photos")
+        .select("*")
+        .order("display_order", { ascending: true })
+        .then(({ data, error }) => {
+          const errors = [];
+          if (error) {
+            errors.push("Event photos: " + error.message);
+          } else if (data) {
+            fetchedEventPhotos = data;
+            updateEventState();
+          }
+          return errors;
+        });
+
       const otherDataPromise = Promise.all([
-        supabase.from("events").select("*").order("created_at", { ascending: false }),
-        supabase.from("event_photos").select("*").order("display_order", { ascending: true }),
         supabase.from("domains").select("*").order("number", { ascending: true }),
         supabase.from("registrations").select("*").order("created_at", { ascending: false }),
       ]).then(([
-        { data: eventsData, error: eventsError },
-        { data: photoRows, error: photosError },
         { data: domainsData, error: domainsError },
         { data: regsData, error: regsError },
       ]) => {
         const errors = [];
-
-        if (eventsError) {
-          errors.push("Events: " + eventsError.message);
-        } else if (eventsData) {
-          const photosByEvent = new Map();
-          (photoRows || []).forEach((photo) => {
-            const list = photosByEvent.get(photo.event_id) || [];
-            list.push(photo);
-            photosByEvent.set(photo.event_id, list);
-          });
-          setEvents(eventsData.map((event) => ({
-            ...event,
-            status: event.status || "upcoming",
-            photos: (photosByEvent.get(event.id) || []).map((photo) => photo.public_url).filter(Boolean),
-            photoRecords: photosByEvent.get(event.id) || [],
-            cover_image_url: event.cover_image_url || event.image_url || null,
-          })));
-        }
-        if (photosError) errors.push("Event photos: " + photosError.message);
 
         if (domainsError) {
           errors.push("Domains: " + domainsError.message);
@@ -335,8 +370,8 @@ export function AdminProvider({ children }) {
         return errors;
       });
 
-      const [teamErrors, otherErrors] = await Promise.all([teamDataPromise, otherDataPromise]);
-      const errors = [...teamErrors, ...otherErrors];
+      const [teamErrors, eventsErrors, photoErrors, otherErrors] = await Promise.all([teamDataPromise, eventsDataPromise, eventPhotosPromise, otherDataPromise]);
+      const errors = [...teamErrors, ...eventsErrors, ...photoErrors, ...otherErrors];
 
       if (errors.length > 0) {
         return { success: false, message: errors.join(", ") };
@@ -483,6 +518,19 @@ export function AdminProvider({ children }) {
 
     const loadInitialData = async () => {
       try {
+        const cachedEvents = window.localStorage.getItem("ieee_events_data");
+        if (cachedEvents) {
+          const parsedEvents = JSON.parse(cachedEvents);
+          if (Array.isArray(parsedEvents)) {
+            setEvents(parsedEvents);
+            setIsEventsLoading(false);
+          }
+        }
+      } catch (error) {
+        console.warn("Could not load cached event data:", error);
+      }
+
+      try {
         const cachedExecom = window.localStorage.getItem("ieee_execom_data");
         const cachedCounsellor = window.localStorage.getItem("ieee_branch_counsellor_data");
         const cachedCommittees = window.localStorage.getItem("ieee_student_committees_data");
@@ -506,6 +554,7 @@ export function AdminProvider({ children }) {
             setIsAuthenticated(false);
             setAuthUser(null);
             setIsLoading(false);
+            setIsEventsLoading(false);
           }
         }
       } else {
@@ -524,7 +573,10 @@ export function AdminProvider({ children }) {
         } catch (error) {
           console.error("Local content initialization error:", error);
         } finally {
-          if (mounted) setIsLoading(false);
+          if (mounted) {
+            setIsLoading(false);
+            setIsEventsLoading(false);
+          }
         }
       }
 
@@ -1338,6 +1390,7 @@ export function AdminProvider({ children }) {
         signInWithGoogle,
         logout,
         isLoading,
+        isEventsLoading,
         isLoggingOut,
         // Allowlist Management
         fetchAdminUsers,
