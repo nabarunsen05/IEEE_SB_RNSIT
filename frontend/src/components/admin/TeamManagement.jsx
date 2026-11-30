@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   Plus, Pencil, Trash2, Save, X, Camera, UserRound, Users,
   UserCheck, CheckCircle2, AlertCircle, ShieldCheck, Layers3,
@@ -65,7 +66,236 @@ function compressImage(file) {
   });
 }
 
-function PhotoPicker({ value, onChange, inputRef }) {
+function ImageCropModal({ source, aspectRatio, onCancel, onCrop }) {
+  const [imageBox, setImageBox] = useState(null);
+  const [imageSize, setImageSize] = useState(null);
+  const [cropRect, setCropRect] = useState(null);
+  const cropFrameRef = useRef(null);
+  const cropImageRef = useRef(null);
+  const dragRef = useRef(null);
+
+  const handleImageLoad = (event) => {
+    const frame = cropFrameRef.current;
+    if (!frame) return;
+
+    const image = event.currentTarget;
+    const frameSize = frame.getBoundingClientRect().width;
+    const scale = Math.min(
+      frameSize / image.naturalWidth,
+      frameSize / image.naturalHeight
+    );
+    const width = image.naturalWidth * scale;
+    const height = image.naturalHeight * scale;
+    const nextImageBox = {
+      x: (frameSize - width) / 2,
+      y: (frameSize - height) / 2,
+      width,
+      height,
+    };
+    const selectionWidth = Math.min(width, height * aspectRatio) * 0.72;
+    const selectionHeight = selectionWidth / aspectRatio;
+
+    setImageSize({ width: image.naturalWidth, height: image.naturalHeight });
+    setImageBox(nextImageBox);
+    setCropRect({
+      x: nextImageBox.x + (width - selectionWidth) / 2,
+      y: nextImageBox.y + (height - selectionHeight) / 2,
+      width: selectionWidth,
+      height: selectionHeight,
+    });
+  };
+
+  const handlePointerDown = (event) => {
+    if (!imageBox || !cropRect) return;
+    const frameBounds = cropFrameRef.current.getBoundingClientRect();
+    const x = event.clientX - frameBounds.left;
+    const y = event.clientY - frameBounds.top;
+    if (
+      x < imageBox.x ||
+      x > imageBox.x + imageBox.width ||
+      y < imageBox.y ||
+      y > imageBox.y + imageBox.height
+    ) return;
+    const isResize = event.target.closest("[data-crop-resize]");
+    const isInsideCrop =
+      x >= cropRect.x &&
+      x <= cropRect.x + cropRect.width &&
+      y >= cropRect.y &&
+      y <= cropRect.y + cropRect.height;
+
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      initialRect: cropRect,
+      mode: isResize ? "resize" : isInsideCrop ? "move" : "create",
+    };
+  };
+
+  const handlePointerMove = (event) => {
+    if (!dragRef.current || dragRef.current.pointerId !== event.pointerId) return;
+    const { initialRect, mode, startX, startY } = dragRef.current;
+    const frameBounds = cropFrameRef.current.getBoundingClientRect();
+    const pointerX = event.clientX - frameBounds.left;
+    const pointerY = event.clientY - frameBounds.top;
+    const deltaX = event.clientX - startX;
+    const deltaY = event.clientY - startY;
+    const maxWidth = Math.min(imageBox.width, imageBox.height * aspectRatio);
+    const minWidth = Math.min(48, maxWidth);
+
+    if (mode === "move") {
+      setCropRect({
+        ...initialRect,
+        x: Math.max(
+          imageBox.x,
+          Math.min(imageBox.x + imageBox.width - initialRect.width, initialRect.x + deltaX)
+        ),
+        y: Math.max(
+          imageBox.y,
+          Math.min(imageBox.y + imageBox.height - initialRect.height, initialRect.y + deltaY)
+        ),
+      });
+      return;
+    }
+
+    if (mode === "resize") {
+      const availableWidth = Math.min(
+        imageBox.x + imageBox.width - initialRect.x,
+        (imageBox.y + imageBox.height - initialRect.y) * aspectRatio
+      );
+      const resizeMinWidth = Math.min(minWidth, availableWidth);
+      const width = Math.max(
+        resizeMinWidth,
+        Math.min(availableWidth, initialRect.width + Math.max(deltaX, deltaY * aspectRatio))
+      );
+      setCropRect({
+        ...initialRect,
+        width,
+        height: width / aspectRatio,
+      });
+      return;
+    }
+
+    const startXInFrame = startX - frameBounds.left;
+    const startYInFrame = startY - frameBounds.top;
+    const maxWidthFromStart = Math.min(
+      pointerX < startXInFrame ? startXInFrame - imageBox.x : imageBox.x + imageBox.width - startXInFrame,
+      (pointerY < startYInFrame ? startYInFrame - imageBox.y : imageBox.y + imageBox.height - startYInFrame) * aspectRatio
+    );
+    const rawWidth = Math.max(
+      Math.abs(pointerX - startXInFrame),
+      Math.abs(pointerY - startYInFrame) * aspectRatio
+    );
+    const width = Math.max(minWidth, Math.min(maxWidthFromStart, rawWidth));
+    const height = width / aspectRatio;
+    const x = pointerX < startXInFrame ? startXInFrame - width : startXInFrame;
+    const y = pointerY < startYInFrame ? startYInFrame - height : startYInFrame;
+    setCropRect({
+      x: Math.max(imageBox.x, Math.min(imageBox.x + imageBox.width - width, x)),
+      y: Math.max(imageBox.y, Math.min(imageBox.y + imageBox.height - height, y)),
+      width,
+      height,
+    });
+  };
+
+  const handlePointerUp = (event) => {
+    if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null;
+  };
+
+  const cropImage = () => {
+    if (!imageBox || !imageSize || !cropRect) return;
+
+    const scaleX = imageSize.width / imageBox.width;
+    const scaleY = imageSize.height / imageBox.height;
+    const sourceX = (cropRect.x - imageBox.x) * scaleX;
+    const sourceY = (cropRect.y - imageBox.y) * scaleY;
+    const sourceWidth = cropRect.width * scaleX;
+    const sourceHeight = cropRect.height * scaleY;
+    const canvas = document.createElement("canvas");
+    canvas.width = 600;
+    canvas.height = Math.round(canvas.width / aspectRatio);
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    context.drawImage(
+      cropImageRef.current,
+      sourceX,
+      sourceY,
+      sourceWidth,
+      sourceHeight,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+    onCrop(canvas.toDataURL("image/jpeg", 0.88));
+  };
+
+  return createPortal(
+    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]" onMouseDown={(event) => event.target === event.currentTarget && onCancel()}>
+      <section role="dialog" aria-modal="true" aria-label="Crop profile picture" className="w-full max-w-md rounded-2xl border border-[#DCE6EF] bg-white p-5 shadow-2xl">
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <h3 className="text-base font-bold text-[#10243A]">Select the part to crop</h3>
+            <p className="mt-1 text-xs text-slate-500">Drag over the image to select an area. Move the selection or resize it from the corner.</p>
+          </div>
+          <button type="button" onClick={onCancel} className={iconButton} aria-label="Cancel crop">
+            <X size={16} />
+          </button>
+        </div>
+
+        <div
+          ref={cropFrameRef}
+          className="relative mx-auto aspect-square w-full max-w-[320px] overflow-hidden rounded-2xl bg-[#EAF1F5] touch-none"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+        >
+          <img
+            ref={cropImageRef}
+            data-crop-image
+            src={source}
+            alt="Image to crop"
+            onLoad={handleImageLoad}
+            draggable={false}
+            className="pointer-events-none absolute inset-0 h-full w-full select-none object-contain"
+          />
+          {cropRect && (
+            <div
+              className="absolute cursor-move border-2 border-white shadow-[0_0_0_999px_rgba(2,6,23,0.52)]"
+              style={{
+                left: cropRect.x,
+                top: cropRect.y,
+                width: cropRect.width,
+                height: cropRect.height,
+              }}
+            >
+              <span
+                data-crop-resize
+                className="absolute -bottom-2 -right-2 h-5 w-5 cursor-nwse-resize rounded-full border-2 border-white bg-[#00629B] shadow"
+                aria-label="Resize crop selection"
+              />
+            </div>
+          )}
+        </div>
+
+        <div className="mt-5 flex justify-end gap-2 border-t border-[#EDF2F6] pt-4">
+          <button type="button" className={secondaryButton} onClick={onCancel}>Cancel</button>
+          <button type="button" className={primaryButton} onClick={cropImage} disabled={!cropRect || !imageSize}>
+            <CheckCircle2 size={15} /> Apply crop
+          </button>
+        </div>
+      </section>
+    </div>,
+    document.body
+  );
+}
+
+function PhotoPicker({ value, onChange, inputRef, cropEnabled = false, cropAspect = 1 }) {
+  const [cropSource, setCropSource] = useState("");
+
   return (
     <div>
       <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-slate-600">
@@ -81,7 +311,14 @@ function PhotoPicker({ value, onChange, inputRef }) {
           const file = event.target.files?.[0];
           if (!file) return;
           try {
-            onChange(await compressImage(file));
+            if (cropEnabled) {
+              const reader = new FileReader();
+              reader.onerror = () => window.alert("Could not read the selected image.");
+              reader.onload = () => setCropSource(String(reader.result));
+              reader.readAsDataURL(file);
+            } else {
+              onChange(await compressImage(file));
+            }
           } catch (error) {
             window.alert(error.message);
           }
@@ -89,12 +326,24 @@ function PhotoPicker({ value, onChange, inputRef }) {
         }}
       />
 
+      {cropSource && (
+        <ImageCropModal
+          source={cropSource}
+          aspectRatio={cropAspect}
+          onCancel={() => setCropSource("")}
+          onCrop={(croppedImage) => {
+            onChange(croppedImage);
+            setCropSource("");
+          }}
+        />
+      )}
+
       {value ? (
         <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[#DCE6EF] bg-[#F8FAFC] p-3">
           <img
             src={value}
             alt="Selected profile"
-            className="h-12 w-12 shrink-0 rounded-full border border-[#DCE6EF] object-cover"
+            className="h-12 w-12 shrink-0 rounded-lg border border-[#DCE6EF] bg-white object-contain"
           />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-[#10243A]">Photo selected</p>
@@ -164,7 +413,7 @@ function ProfileAvatar({ image, name, size = "md" }) {
   return (
     <div className={`${dimensions} shrink-0 overflow-hidden rounded-full border border-[#DCE6EF] bg-[#F1F6FA]`}>
       {image ? (
-        <img src={image} alt={name || "Profile"} className="h-full w-full object-cover" />
+        <img src={image} alt={name || "Profile"} className="h-full w-full object-contain" />
       ) : (
         <div className="flex h-full w-full items-center justify-center text-[#7A91A5]">
           <UserRound size={size === "lg" ? 26 : 19} />
@@ -469,7 +718,7 @@ export default function TeamManagement() {
           }}
         >
           <form onSubmit={submitOfficeBearerEdit} className="space-y-4">
-            <PhotoPicker value={officeForm.image} onChange={(image) => setOfficeForm((prev) => ({ ...prev, image }))} inputRef={officePhotoRef} />
+            <PhotoPicker value={officeForm.image} onChange={(image) => setOfficeForm((prev) => ({ ...prev, image }))} inputRef={officePhotoRef} cropEnabled cropAspect={4 / 5} />
             <div>
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-600">Full name *</label>
               <input className={inputClass} value={officeForm.name} onChange={(event) => setOfficeForm((prev) => ({ ...prev, name: event.target.value }))} required />
@@ -502,7 +751,7 @@ export default function TeamManagement() {
           }}
         >
           <form onSubmit={submitSacMember} className="space-y-4">
-            <PhotoPicker value={sacMember.image} onChange={(image) => setSacMember((prev) => ({ ...prev, image }))} inputRef={sacPhotoRef} />
+            <PhotoPicker value={sacMember.image} onChange={(image) => setSacMember((prev) => ({ ...prev, image }))} inputRef={sacPhotoRef} cropEnabled cropAspect={4 / 5} />
             <div>
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-600">Member name *</label>
               <input className={inputClass} value={sacMember.name} onChange={(event) => setSacMember((prev) => ({ ...prev, name: event.target.value }))} required />
@@ -573,6 +822,8 @@ export default function TeamManagement() {
               value={officeForm.image}
               onChange={(image) => setOfficeForm((prev) => ({ ...prev, image }))}
               inputRef={officePhotoRef}
+              cropEnabled
+              cropAspect={4 / 5}
             />
             <div>
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-600">
@@ -697,6 +948,8 @@ export default function TeamManagement() {
               value={sacMember.image}
               onChange={(image) => setSacMember((prev) => ({ ...prev, image }))}
               inputRef={sacPhotoRef}
+              cropEnabled
+              cropAspect={4 / 5}
             />
             <div>
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-600">

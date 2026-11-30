@@ -82,8 +82,8 @@ function Hero() {
         </svg>
       </div>
 
-      <div className="relative z-10 mx-auto grid min-h-[calc(100vh-96px)] w-full max-w-7xl items-center gap-10 px-6 py-12 sm:px-8 sm:py-16 lg:grid-cols-2 lg:gap-12 lg:px-12">
-        <div className="relative z-10">
+      <div className="relative z-10 mx-auto flex min-h-[calc(100vh-96px)] w-full max-w-7xl flex-col items-stretch px-6 py-12 sm:px-8 sm:py-16 lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-12">
+        <div className="relative z-10 contents lg:block">
           <Pop>
             <h1 className="max-w-3xl text-4xl font-bold leading-[1.08] tracking-tight text-[#10243A] sm:text-6xl lg:text-7xl">
               Innovate.<br />
@@ -141,7 +141,7 @@ function Hero() {
             </div>
           </Pop>
 
-          <PopGroup className="mt-10 flex flex-wrap gap-2.5 border-t border-[#10243A]/10 pt-5 sm:mt-12 sm:gap-3 sm:pt-6">
+          <PopGroup className="order-4 mt-10 flex flex-wrap gap-2.5 border-t border-[#10243A]/10 pt-5 sm:mt-12 sm:gap-3 sm:pt-6 lg:order-none">
             <PopItem>
               <div className="inline-flex items-center gap-2 rounded-full border border-blue-200/70 bg-gradient-to-r from-blue-50 to-sky-100/70 px-3 py-1.5 text-[11px] font-semibold text-blue-900 shadow-xs sm:px-3.5 sm:py-2 sm:text-xs">
                 <Zap size={14} className="text-[#00629B]" />
@@ -163,7 +163,7 @@ function Hero() {
           </PopGroup>
         </div>
 
-        <Pop delay={0.2} className="relative mt-4 sm:mt-8 lg:mt-0">
+        <Pop delay={0.2} className="relative order-3 mt-4 sm:mt-8 lg:order-none lg:mt-0">
           <motion.div
             animate={
               shouldReduceMotion
@@ -229,6 +229,7 @@ function Hero() {
             </motion.div>
           </div>
         </Pop>
+
       </div>
     </section>
   );

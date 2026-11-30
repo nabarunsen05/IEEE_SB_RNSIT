@@ -1,10 +1,12 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { ExternalLink, Mail, UserRound } from "lucide-react";
 import { useAdmin } from "../context/AdminContext";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
+import PeekCard from "../components/PeekCard";
 
 function SectionHeading({ children }) {
   return (
@@ -18,6 +20,16 @@ function SectionHeading({ children }) {
   );
 }
 
+function normalizeTeamImage(image) {
+  if (typeof image !== "string") return image;
+  return image
+    .replace("/assets/team/poorvika-nagraj.png", "/assets/team/poorvika-nagraj.webp")
+    .replace("/assets/team/nikhil-nayak.png", "/assets/team/nikhil-nayak.webp")
+    .replace("/assets/team/nirmalkumar-benni.png", "/assets/team/nirmalkumar-benni.webp")
+    .replace("/assets/team/suhan-ganesh.jpeg", "/assets/team/suhan-ganesh.webp")
+    .replace("/assets/team/bhadrinath-g-r.jpeg", "/assets/team/bhadrinath-g-r.webp");
+}
+
 function PhotoProfileCard({
   name,
   role,
@@ -27,6 +39,13 @@ function PhotoProfileCard({
   size = "office",
 }) {
   const isSac = size === "sac";
+  const isCounsellor = size === "counsellor";
+  const [imageFailed, setImageFailed] = useState(false);
+  const normalizedImage = normalizeTeamImage(image);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [normalizedImage]);
 
   return (
     <article
@@ -36,15 +55,20 @@ function PhotoProfileCard({
         "shadow-[0_8px_24px_rgba(16,36,58,0.09)]",
         "transition-all duration-300",
         "hover:-translate-y-1 hover:shadow-[0_18px_38px_rgba(0,98,155,0.18)]",
-        isSac ? "aspect-[4/5]" : "aspect-[4/5]",
+        "aspect-[4/5]",
       ].join(" ")}
     >
-      {image ? (
+      {normalizedImage && !imageFailed ? (
         <img
-          src={image}
+          src={normalizedImage}
           alt={name || "Team member"}
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          decoding="async"
+          onError={() => setImageFailed(true)}
+          className={[
+            "absolute inset-0 h-full w-full object-cover",
+            isCounsellor ? "transition-transform duration-300 group-hover:scale-[1.02]" : "",
+          ].join(" ")}
         />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#B9DCEC] via-[#DCEEF6] to-[#8CBFD9]">
@@ -105,11 +129,16 @@ function PhotoProfileCard({
 }
 
 export default function Team() {
+  const [activeCommitteeId, setActiveCommitteeId] = useState(null);
   const {
     executiveCommittee = [],
     branchCounsellor,
     studentCommittees = [],
   } = useAdmin();
+  const activeCommittee =
+    studentCommittees.find(
+      (committee, index) => String(committee.id ?? index) === activeCommitteeId
+    ) || studentCommittees[0];
 
   return (
     <section
@@ -125,19 +154,17 @@ export default function Team() {
         {/* Page heading */}
         <header className="mx-auto max-w-none text-center">
           <Pop delay={0}>
-          <h2 className="text-3xl font-bold leading-tight tracking-tight text-[#10243A] sm:text-4xl lg:whitespace-nowrap lg:text-[clamp(2.5rem,3.8vw,3.25rem)]">
-            Meet the people behind
+          <h2 className="text-4xl font-bold leading-tight tracking-tight text-[#10243A] sm:text-5xl lg:text-[clamp(3rem,4.6vw,4.25rem)]">
+            Meet our{" "}
             <span className="bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] bg-clip-text text-transparent">
-              {" "}IEEE RNSIT SB.
+              Team
             </span>
           </h2>
           </Pop>
 
           <Pop delay={0.1}>
-          <p className="mx-auto mt-5 max-w-3xl text-base leading-8 text-[#526477] sm:text-lg">
-            A dynamic council of student leaders, engineers, and visionaries
-            dedicated to cultivating innovation, technical excellence and
-            collaborative community growth.
+          <p className="mx-auto mt-4 max-w-3xl text-base leading-8 text-[#526477] sm:text-lg">
+            A diverse team of passionate professionals driving innovation and excellence in every project.
           </p>
           </Pop>
         </header>
@@ -149,61 +176,78 @@ export default function Team() {
 
             <Pop delay={0.1} className="flex justify-center">
               <div className="w-full max-w-[230px]">
-                <PhotoProfileCard
-                  name={branchCounsellor.name}
-                  role="Branch Counsellor"
-                  image={branchCounsellor.image}
-                />
+                <PeekCard
+                  className="w-full rounded-[24px]"
+                  peekData={{
+                    type: "Faculty Leadership",
+                    badge: "IEEE RNSIT SB",
+                    title: branchCounsellor.name,
+                    subtitle: "Branch Counsellor",
+                    image: branchCounsellor.image || undefined,
+                    description: "Guiding the IEEE Student Branch at RNSIT, providing institutional mentorship, academic direction, and executive support across all chapters and societies.",
+                    meta: [
+                      { icon: "shield", label: "Position", value: "Branch Counsellor" },
+                      { icon: "graduation", label: "Institution", value: "RNS Institute of Technology" },
+                    ],
+                  }}
+                >
+                  <PhotoProfileCard
+                    name={branchCounsellor.name}
+                    role="Branch Counsellor"
+                    image={branchCounsellor.image}
+                    size="counsellor"
+                  />
+                </PeekCard>
               </div>
             </Pop>
           </section>
         )}
 
         {/* Office Bearers */}
-        <section className="mt-20">
+        <section className="mt-16 sm:mt-20">
           <Pop><SectionHeading>OFFICE BEARERS</SectionHeading></Pop>
 
           {executiveCommittee.length > 0 ? (
-            <PopGroup
-              className="
-                -mx-6 flex flex-nowrap gap-4 overflow-x-auto
-                px-6 pb-5
-                snap-x snap-mandatory
-                [scrollbar-width:none]
-                [&::-webkit-scrollbar]:hidden
-                sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-6
-                sm:overflow-visible sm:px-0 sm:pb-0
-              "
-            >
+            <PopGroup className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
               {executiveCommittee.map((member) => (
                 <PopItem
                   key={member.id || member.role || member.name}
-                  className="
-                    w-[190px] shrink-0 snap-start
-                    sm:w-[calc(50%-12px)]
-                    md:w-[calc(33.333%-16px)]
-                    xl:w-[calc(20%-20px)]
-                    sm:shrink
-                  "
+                  className="mx-auto w-full max-w-[230px]"
                 >
-                  <motion.div whileHover={{ y: -4, boxShadow: "0 18px 38px rgba(0,98,155,0.18)" }} transition={{ duration: 0.3, ease: "easeOut" }} className="rounded-[24px]">
-                  <PhotoProfileCard
-                    name={member.name}
-                    role={member.role}
-                    image={member.image}
-                    linkedin={member.linkedin}
-                    email={member.email}
-                    size="office"
-                  />
-                  </motion.div>
+                  <PeekCard
+                    className="h-full rounded-[24px]"
+                    peekData={{
+                      type: "Executive Committee (ExeCom)",
+                      badge: "Office Bearer",
+                      title: member.name,
+                      subtitle: member.role || "Executive Leader",
+                      image: member.image || undefined,
+                      meta: [
+                        { icon: "shield", label: "Designation", value: member.role || "ExeCom Member" },
+                        ...(member.email ? [{ icon: "user", label: "Email", value: member.email }] : []),
+                      ],
+                      links: [
+                        ...(member.linkedin ? [{ label: "LinkedIn Profile", href: member.linkedin, external: true }] : []),
+                        ...(member.email ? [{ label: "Send Email", href: `mailto:${member.email}`, external: true }] : []),
+                      ],
+                    }}
+                  >
+                    <PhotoProfileCard
+                      name={member.name}
+                      role={member.role}
+                      image={member.image}
+                      linkedin={member.linkedin}
+                      email={member.email}
+                    />
+                  </PeekCard>
                 </PopItem>
               ))}
             </PopGroup>
           ) : (
             <Pop>
-            <p className="rounded-2xl border border-dashed border-[#DCE5EC] bg-white/80 p-8 text-center text-sm text-slate-500">
-              Office Bearers will be announced soon.
-            </p>
+              <p className="rounded-2xl border border-dashed border-[#DCE5EC] bg-white/80 p-8 text-center text-sm text-slate-500">
+                Office Bearers will be announced soon.
+              </p>
             </Pop>
           )}
         </section>
@@ -212,64 +256,104 @@ export default function Team() {
         <section className="mt-24">
           <Pop><SectionHeading>STUDENT ACTIVITIES COMMITTEE (SAC)</SectionHeading></Pop>
 
-          <div className="space-y-14">
-            {studentCommittees.map((committee) => (
-                <section
-                  key={committee.id || committee.name}
-                  className="border-b border-[#DCE5EC]/90 pb-12 last:border-b-0"
+          {studentCommittees.length > 0 ? (
+            <>
+              <div className="mb-8 flex justify-center">
+                <div
+                  role="group"
+                  aria-label="Choose an SAC committee"
+                  className="flex max-w-full gap-1.5 overflow-x-auto rounded-2xl border border-[#DCE5EC] bg-[#EDF3F7] p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
                 >
-                  {/* Committee heading */}
-                  <Pop className="mb-7 text-center">
-                    <h4 className="text-lg font-bold tracking-wide text-[#10243A] sm:text-xl">
-                      {committee.name}
-                    </h4>
+                  {studentCommittees.map((committee, index) => {
+                    const committeeKey = String(committee.id ?? index);
+                    const isActive =
+                      String(activeCommittee?.id ?? studentCommittees.indexOf(activeCommittee)) === committeeKey;
 
-                    <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-[#00629B]/70" />
-                  </Pop>
+                    return (
+                      <button
+                        key={committee.id || committee.name}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setActiveCommitteeId(committeeKey)}
+                        className={[
+                          "shrink-0 rounded-xl px-5 py-3 text-sm font-semibold transition-colors",
+                          isActive
+                            ? "bg-[#10243A] text-white shadow-sm"
+                            : "text-[#526477] hover:bg-white hover:text-[#00629B]",
+                        ].join(" ")}
+                      >
+                        {committee.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
 
-                  {/* Committee members */}
-                  {(committee.members || []).length > 0 ? (
-                    <PopGroup
-                      className="
-                        -mx-6 flex flex-nowrap gap-4 overflow-x-auto
-                        px-6 pb-5
-                        snap-x snap-mandatory
-                        [scrollbar-width:none]
-                        [&::-webkit-scrollbar]:hidden
-                        sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-5
-                        sm:overflow-visible sm:px-0 sm:pb-0
-                      "
-                    >
-                      {committee.members.map((member) => (
-                        <PopItem
-                          key={member.id || member.name}
-                          className="
-                            w-[145px] shrink-0 snap-start
-                            sm:w-[calc(33.333%-14px)]
-                            md:w-[calc(25%-15px)]
-                            lg:w-[calc(20%-16px)]
-                            xl:w-[calc(16.666%-17px)]
-                            sm:shrink
-                          "
-                        >
-                          <motion.div whileHover={{ y: -4, boxShadow: "0 16px 32px rgba(0,98,155,0.16)" }} transition={{ duration: 0.3, ease: "easeOut" }} className="rounded-[24px]">
-                          <PhotoProfileCard
-                            name={member.name}
-                            image={member.image}
-                            size="sac"
-                          />
-                          </motion.div>
-                        </PopItem>
-                      ))}
-                    </PopGroup>
-                  ) : (
-                    <p className="text-center text-sm text-slate-400">
-                      Members will be announced soon.
-                    </p>
-                  )}
-                </section>
-            ))}
-          </div>
+              {activeCommittee && (() => {
+                const members = activeCommittee.members || [];
+
+                return (
+                  <section key={activeCommittee.id || activeCommittee.name}>
+                    <Pop className="mb-7 text-center">
+                      <h4 className="text-xl font-bold tracking-wide text-[#10243A] sm:text-2xl">
+                        {activeCommittee.name}
+                      </h4>
+                      <p className="mt-2 text-sm text-[#526477]">
+                        {members.length} {members.length === 1 ? "member" : "members"}
+                      </p>
+                      <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-[#00629B]/70" />
+                    </Pop>
+
+                    {members.length > 0 ? (
+                      <PopGroup className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                        {members.map((member) => (
+                          <PopItem
+                            key={member.id || member.name}
+                            className="mx-auto w-full max-w-[190px]"
+                          >
+                            <PeekCard
+                              className="h-full rounded-[24px]"
+                              peekData={{
+                                type: "SAC Member",
+                                badge: activeCommittee.name || "Student Activities",
+                                title: member.name,
+                                subtitle: `${activeCommittee.name} Team`,
+                                image: member.image || undefined,
+                                meta: [
+                                  { icon: "user", label: "Team", value: activeCommittee.name },
+                                  { icon: "shield", label: "Committee", value: "Student Activities Committee (SAC)" },
+                                ],
+                              }}
+                            >
+                              <motion.div
+                                whileHover={{ y: -4, boxShadow: "0 16px 32px rgba(0,98,155,0.16)" }}
+                                transition={{ duration: 0.3, ease: "easeOut" }}
+                                className="rounded-[24px]"
+                              >
+                                <PhotoProfileCard
+                                  name={member.name}
+                                  image={member.image}
+                                  size="sac"
+                                />
+                              </motion.div>
+                            </PeekCard>
+                          </PopItem>
+                        ))}
+                      </PopGroup>
+                    ) : (
+                      <p className="rounded-2xl border border-dashed border-[#DCE5EC] bg-white/80 p-8 text-center text-sm text-slate-500">
+                        Members will be announced soon.
+                      </p>
+                    )}
+                  </section>
+                );
+              })()}
+            </>
+          ) : (
+            <p className="rounded-2xl border border-dashed border-[#DCE5EC] bg-white/80 p-8 text-center text-sm text-slate-500">
+              SAC committees will be announced soon.
+            </p>
+          )}
         </section>
 
       </div>

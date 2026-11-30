@@ -11,6 +11,7 @@ import {
 import { societies, departmentsInfo } from "../data/societiesData";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
 import TiltCard from "../components/TiltCard";
+import PeekCard from "../components/PeekCard";
 
 export default function Societies() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -148,6 +149,23 @@ export default function Societies() {
             <PopGroup className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {filteredDepartments.map((dept) => (
                 <PopItem key={dept.code}>
+                <PeekCard
+                  className="h-full rounded-3xl"
+                  peekData={{
+                    type: "Academic Department",
+                    badge: dept.code,
+                    status: `${dept.societies.length} ${dept.societies.length === 1 ? "Chapter" : "Chapters"}`,
+                    statusTone: "blue",
+                    title: dept.name,
+                    subtitle: dept.shortName,
+                    description: dept.description,
+                    counts: [{ label: "Active Chapters", value: dept.societies.length }],
+                    tagsLabel: "Active IEEE Societies",
+                    tags: dept.societies.map((s) => s.name),
+                    href: `/societies/${dept.code.toLowerCase()}`,
+                    openLabel: `Open ${dept.code} Societies`,
+                  }}
+                >
                 <TiltCard className="h-full rounded-3xl">
                 <Link
                   href={`/societies/${dept.code.toLowerCase()}`}
@@ -179,6 +197,7 @@ export default function Societies() {
                   </div>
                 </Link>
                 </TiltCard>
+                </PeekCard>
                 </PopItem>
               ))}
             </PopGroup>
