@@ -65,7 +65,155 @@ function compressImage(file) {
   });
 }
 
-function PhotoPicker({ value, onChange, inputRef }) {
+function ImageCropModal({ source, onCancel, onCrop }) {
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const dragRef = useRef(null);
+
+  const clampPan = (nextPan) => {
+    const limit = 140 * zoom;
+    return {
+      x: Math.max(-limit, Math.min(limit, nextPan.x)),
+      y: Math.max(-limit, Math.min(limit, nextPan.y)),
+    };
+  };
+
+  useEffect(() => {
+    setPan((current) => clampPan(current));
+  }, [zoom]);
+
+  const handlePointerDown = (event) => {
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      pan,
+    };
+  };
+
+  const handlePointerMove = (event) => {
+    if (!dragRef.current || dragRef.current.pointerId !== event.pointerId) return;
+    setPan(clampPan({
+      x: dragRef.current.pan.x + event.clientX - dragRef.current.startX,
+      y: dragRef.current.pan.y + event.clientY - dragRef.current.startY,
+    }));
+  };
+
+  const handlePointerUp = (event) => {
+    if (dragRef.current?.pointerId === event.pointerId) dragRef.current = null;
+  };
+
+  const cropImage = () => {
+    const image = new Image();
+    image.onload = () => {
+      const size = 600;
+      const coverScale = zoom * Math.max(size / image.naturalWidth, size / image.naturalHeight);
+      const displayedWidth = image.naturalWidth * coverScale;
+      const displayedHeight = image.naturalHeight * coverScale;
+      const previewToOutputScale = size / 320;
+      const outputPanX = pan.x * previewToOutputScale;
+      const outputPanY = pan.y * previewToOutputScale;
+      const left = size / 2 - displayedWidth / 2 + outputPanX;
+      const top = size / 2 - displayedHeight / 2 + outputPanY;
+
+      const sourceWidth = Math.min(size / coverScale, image.naturalWidth);
+      const sourceHeight = Math.min(size / coverScale, image.naturalHeight);
+      const rawSourceX = -left / coverScale;
+      const rawSourceY = -top / coverScale;
+      const sourceX = Math.max(0, Math.min(image.naturalWidth - sourceWidth, rawSourceX));
+      const sourceY = Math.max(0, Math.min(image.naturalHeight - sourceHeight, rawSourceY));
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 600;
+      canvas.height = 600;
+      const context = canvas.getContext("2d");
+      if (!context) return;
+
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, size, size);
+      context.drawImage(
+        image,
+        sourceX,
+        sourceY,
+        sourceWidth,
+        sourceHeight,
+        0,
+        0,
+        size,
+        size
+      );
+      onCrop(canvas.toDataURL("image/jpeg", 0.88));
+    };
+    image.src = source;
+  };
+
+  return (
+    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]" onMouseDown={(event) => event.target === event.currentTarget && onCancel()}>
+      <section role="dialog" aria-modal="true" aria-label="Crop profile picture" className="w-full max-w-md rounded-2xl border border-[#DCE6EF] bg-white p-5 shadow-2xl">
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <h3 className="text-base font-bold text-[#10243A]">Crop profile picture</h3>
+            <p className="mt-1 text-xs text-slate-500">Drag to position, then zoom to select the face.</p>
+          </div>
+          <button type="button" onClick={onCancel} className={iconButton} aria-label="Cancel crop">
+            <X size={16} />
+          </button>
+        </div>
+
+        <div
+          className="relative mx-auto aspect-square w-full max-w-[320px] cursor-move overflow-hidden rounded-2xl bg-[#EAF1F5] touch-none"
+          onPointerDown={handlePointerDown}
+          onPointerMove={handlePointerMove}
+          onPointerUp={handlePointerUp}
+          onPointerCancel={handlePointerUp}
+        >
+          <img
+            src={source}
+            alt="Crop preview"
+            draggable={false}
+            className="pointer-events-none absolute h-full w-full select-none object-cover"
+            style={{
+              width: `${100 * zoom}%`,
+              height: `${100 * zoom}%`,
+              left: `calc(50% + ${pan.x}px)`,
+              top: `calc(50% + ${pan.y}px)`,
+              transform: "translate(-50%, -50%)",
+            }}
+          />
+          <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-white/70" />
+        </div>
+
+        <div className="mt-5">
+          <div className="mb-2 flex items-center justify-between text-xs font-medium text-slate-600">
+            <span>Zoom</span>
+            <span>{Math.round(zoom * 100)}%</span>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="3"
+            step="0.01"
+            value={zoom}
+            onChange={(event) => setZoom(Number(event.target.value))}
+            className="w-full accent-[#00629B]"
+          />
+        </div>
+
+        <div className="mt-5 flex justify-end gap-2 border-t border-[#EDF2F6] pt-4">
+          <button type="button" className={secondaryButton} onClick={onCancel}>Cancel</button>
+          <button type="button" className={primaryButton} onClick={cropImage}>
+            <CheckCircle2 size={15} /> Apply crop
+          </button>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function PhotoPicker({ value, onChange, inputRef, cropEnabled = false }) {
+  const [cropSource, setCropSource] = useState("");
+
   return (
     <div>
       <label className="mb-2 block text-[11px] font-semibold uppercase tracking-wider text-slate-600">
@@ -81,13 +229,31 @@ function PhotoPicker({ value, onChange, inputRef }) {
           const file = event.target.files?.[0];
           if (!file) return;
           try {
-            onChange(await compressImage(file));
+            if (cropEnabled) {
+              const reader = new FileReader();
+              reader.onerror = () => window.alert("Could not read the selected image.");
+              reader.onload = () => setCropSource(String(reader.result));
+              reader.readAsDataURL(file);
+            } else {
+              onChange(await compressImage(file));
+            }
           } catch (error) {
             window.alert(error.message);
           }
           event.target.value = "";
         }}
       />
+
+      {cropSource && (
+        <ImageCropModal
+          source={cropSource}
+          onCancel={() => setCropSource("")}
+          onCrop={(croppedImage) => {
+            onChange(croppedImage);
+            setCropSource("");
+          }}
+        />
+      )}
 
       {value ? (
         <div className="flex min-w-0 items-center gap-3 rounded-xl border border-[#DCE6EF] bg-[#F8FAFC] p-3">
@@ -469,7 +635,7 @@ export default function TeamManagement() {
           }}
         >
           <form onSubmit={submitOfficeBearerEdit} className="space-y-4">
-            <PhotoPicker value={officeForm.image} onChange={(image) => setOfficeForm((prev) => ({ ...prev, image }))} inputRef={officePhotoRef} />
+            <PhotoPicker value={officeForm.image} onChange={(image) => setOfficeForm((prev) => ({ ...prev, image }))} inputRef={officePhotoRef} cropEnabled />
             <div>
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-600">Full name *</label>
               <input className={inputClass} value={officeForm.name} onChange={(event) => setOfficeForm((prev) => ({ ...prev, name: event.target.value }))} required />
@@ -502,7 +668,7 @@ export default function TeamManagement() {
           }}
         >
           <form onSubmit={submitSacMember} className="space-y-4">
-            <PhotoPicker value={sacMember.image} onChange={(image) => setSacMember((prev) => ({ ...prev, image }))} inputRef={sacPhotoRef} />
+            <PhotoPicker value={sacMember.image} onChange={(image) => setSacMember((prev) => ({ ...prev, image }))} inputRef={sacPhotoRef} cropEnabled />
             <div>
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-600">Member name *</label>
               <input className={inputClass} value={sacMember.name} onChange={(event) => setSacMember((prev) => ({ ...prev, name: event.target.value }))} required />
@@ -573,6 +739,7 @@ export default function TeamManagement() {
               value={officeForm.image}
               onChange={(image) => setOfficeForm((prev) => ({ ...prev, image }))}
               inputRef={officePhotoRef}
+              cropEnabled
             />
             <div>
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-600">
@@ -697,6 +864,7 @@ export default function TeamManagement() {
               value={sacMember.image}
               onChange={(image) => setSacMember((prev) => ({ ...prev, image }))}
               inputRef={sacPhotoRef}
+              cropEnabled
             />
             <div>
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-600">
