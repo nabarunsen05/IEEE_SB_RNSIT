@@ -124,6 +124,93 @@ function PhotoProfileCard({
   );
 }
 
+function MosaicProfileCard({
+  name,
+  role,
+  image,
+  featured = false,
+  linkedin,
+  email,
+}) {
+  const [imageFailed, setImageFailed] = useState(false);
+  const normalizedImage = normalizeTeamImage(image);
+
+  useEffect(() => {
+    setImageFailed(false);
+  }, [normalizedImage]);
+
+  return (
+    <article
+      className={[
+        "group relative isolate w-full overflow-hidden",
+        "border border-white/90 bg-[#CDE5F2]",
+        "shadow-[0_14px_34px_rgba(16,36,58,0.10)]",
+        "transition-all duration-300",
+        "hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(0,98,155,0.16)]",
+        featured
+          ? "aspect-[1.65/1] rounded-[999px] sm:aspect-[2.35/1]"
+          : "aspect-[1/1.03] rounded-[999px] sm:aspect-[1.55/1]",
+      ].join(" ")}
+    >
+      {normalizedImage && !imageFailed ? (
+        <img
+          src={normalizedImage}
+          alt={name || "Team member"}
+          loading="lazy"
+          decoding="async"
+          onError={() => setImageFailed(true)}
+          className="absolute inset-0 h-full w-full object-cover object-[center_18%] transition-transform duration-500 group-hover:scale-[1.025]"
+        />
+      ) : (
+        <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#C9DFEA] via-[#EDF6FA] to-[#A8CFE0]">
+          <UserRound
+            className="text-[#00629B]/55"
+            size={featured ? 72 : 56}
+            strokeWidth={1.1}
+          />
+        </div>
+      )}
+
+      <div className="absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-[#071B32]/88 via-[#071B32]/28 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+
+      <div className="absolute inset-x-0 bottom-0 translate-y-3 px-5 pb-5 text-center opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
+        <h4 className="break-words text-sm font-bold leading-tight text-white drop-shadow sm:text-base">
+          {name}
+        </h4>
+        {role && (
+          <p className="mt-1 text-[11px] font-medium text-sky-100 sm:text-xs">
+            {role}
+          </p>
+        )}
+        {(linkedin || email) && (
+          <div className="mt-2 flex justify-center gap-2">
+            {linkedin && (
+              <a
+                href={linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${name} LinkedIn`}
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-white/40 bg-white/15 text-white backdrop-blur"
+              >
+                <ExternalLink size={12} />
+              </a>
+            )}
+            {email && (
+              <a
+                href={`mailto:${email}`}
+                aria-label={`${name} email`}
+                className="flex h-7 w-7 items-center justify-center rounded-full border border-white/40 bg-white/15 text-white backdrop-blur"
+              >
+                <Mail size={12} />
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </article>
+  );
+}
+
 export default function Team() {
   const {
     executiveCommittee = [],
@@ -145,117 +232,125 @@ export default function Team() {
         {/* Page heading */}
         <header className="mx-auto max-w-none text-center">
           <Pop delay={0}>
-          <h2 className="text-3xl font-bold leading-tight tracking-tight text-[#10243A] sm:text-4xl lg:whitespace-nowrap lg:text-[clamp(2.5rem,3.8vw,3.25rem)]">
-            Meet the people behind
+          <h2 className="text-4xl font-bold leading-tight tracking-tight text-[#10243A] sm:text-5xl lg:text-[clamp(3rem,4.6vw,4.25rem)]">
+            Meet our{" "}
             <span className="bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] bg-clip-text text-transparent">
-              {" "}IEEE RNSIT SB.
+              Team
             </span>
           </h2>
           </Pop>
 
           <Pop delay={0.1}>
-          <p className="mx-auto mt-5 max-w-3xl text-base leading-8 text-[#526477] sm:text-lg">
-            A dynamic council of student leaders, engineers, and visionaries
-            dedicated to cultivating innovation, technical excellence and
-            collaborative community growth.
+          <p className="mx-auto mt-4 max-w-3xl text-base leading-8 text-[#526477] sm:text-lg">
+            A diverse team of passionate professionals driving innovation and excellence in every project.
           </p>
           </Pop>
         </header>
 
-        {/* Branch Counsellor */}
-        {branchCounsellor && (
-          <section className="mt-16">
-            <Pop><SectionHeading>BRANCH COUNSELLOR</SectionHeading></Pop>
+        {/* Leadership mosaic */}
+        {(() => {
+          const leadership = [
+            ...(branchCounsellor ? [{
+              ...branchCounsellor,
+              role: "Branch Counsellor",
+              leadershipType: "counsellor",
+            }] : []),
+            ...executiveCommittee.map((member) => ({
+              ...member,
+              leadershipType: "office",
+            })),
+          ];
 
-            <Pop delay={0.1} className="flex justify-center">
-              <div className="w-full max-w-[230px]">
-                <PeekCard
-                  className="w-full rounded-[24px]"
-                  peekData={{
-                    type: "Faculty Leadership",
-                    badge: "IEEE RNSIT SB",
-                    title: branchCounsellor.name,
-                    subtitle: "Branch Counsellor",
-                    image: branchCounsellor.image || undefined,
-                    description: "Guiding the IEEE Student Branch at RNSIT, providing institutional mentorship, academic direction, and executive support across all chapters and societies.",
-                    meta: [
-                      { icon: "shield", label: "Position", value: "Branch Counsellor" },
-                      { icon: "graduation", label: "Institution", value: "RNS Institute of Technology" },
-                    ],
-                  }}
-                >
-                <PhotoProfileCard
-                  name={branchCounsellor.name}
-                  role="Branch Counsellor"
-                  image={branchCounsellor.image}
-                />
-                </PeekCard>
-              </div>
-            </Pop>
-          </section>
-        )}
+          const featured = leadership[0];
+          const remaining = leadership.slice(1);
 
-        {/* Office Bearers */}
-        <section className="mt-20">
-          <Pop><SectionHeading>OFFICE BEARERS</SectionHeading></Pop>
+          if (!featured) {
+            return (
+              <Pop>
+                <p className="mt-16 rounded-2xl border border-dashed border-[#DCE5EC] bg-white/80 p-8 text-center text-sm text-slate-500">
+                  Office Bearers will be announced soon.
+                </p>
+              </Pop>
+            );
+          }
 
-          {executiveCommittee.length > 0 ? (
-            <PopGroup
-              className="
-                flex flex-col items-center gap-4
-                sm:flex-row sm:flex-wrap sm:justify-center sm:gap-6
-              "
-            >
-              {executiveCommittee.map((member) => (
-                <PopItem
-                  key={member.id || member.role || member.name}
-                  className="
-                    w-full max-w-[190px]
-                    sm:max-w-none sm:w-[calc(50%-12px)]
-                    md:w-[calc(33.333%-16px)]
-                    xl:w-[calc(20%-20px)]
-                  "
-                >
+          return (
+            <section className="mx-auto mt-10 max-w-[820px] sm:mt-12">
+              <Pop className="mx-auto flex w-full justify-center">
+                <div className="w-full max-w-[720px]">
                   <PeekCard
-                    className="h-full rounded-[24px]"
+                    className="rounded-[999px]"
                     peekData={{
-                      type: "Executive Committee (ExeCom)",
-                      badge: "Office Bearer",
-                      title: member.name,
-                      subtitle: member.role || "Executive Leader",
-                      image: member.image || undefined,
+                      type: featured.leadershipType === "counsellor" ? "Faculty Leadership" : "Executive Committee (ExeCom)",
+                      badge: featured.role || "Office Bearer",
+                      title: featured.name,
+                      subtitle: featured.role || "Executive Leader",
+                      image: featured.image || undefined,
                       meta: [
-                        { icon: "shield", label: "Designation", value: member.role || "ExeCom Member" },
-                        ...(member.email ? [{ icon: "user", label: "Email", value: member.email }] : []),
-                      ],
-                      links: [
-                        ...(member.linkedin ? [{ label: "LinkedIn Profile", href: member.linkedin, external: true }] : []),
-                        ...(member.email ? [{ label: "Send Email", href: `mailto:${member.email}`, external: true }] : []),
+                        { icon: "shield", label: "Designation", value: featured.role || "ExeCom Member" },
+                        ...(featured.email ? [{ icon: "user", label: "Email", value: featured.email }] : []),
                       ],
                     }}
                   >
-                  <motion.div whileHover={{ y: -4, boxShadow: "0 18px 38px rgba(0,98,155,0.18)" }} transition={{ duration: 0.3, ease: "easeOut" }} className="rounded-[24px]">
-                  <PhotoProfileCard
-                    name={member.name}
-                    role={member.role}
-                    image={member.image}
-                    linkedin={member.linkedin}
-                    email={member.email}
-                    size="office"
-                  />
-                  </motion.div>
+                    <MosaicProfileCard
+                      name={featured.name}
+                      role={featured.role}
+                      image={featured.image}
+                      featured
+                      linkedin={featured.linkedin}
+                      email={featured.email}
+                    />
                   </PeekCard>
-                </PopItem>
-              ))}
-            </PopGroup>
-          ) : (
-            <Pop>
-            <p className="rounded-2xl border border-dashed border-[#DCE5EC] bg-white/80 p-8 text-center text-sm text-slate-500">
-              Office Bearers will be announced soon.
-            </p>
-            </Pop>
-          )}
-        </section>
+                </div>
+              </Pop>
+
+              {remaining.length > 0 && (
+                <PopGroup className="mt-4 grid grid-cols-2 gap-3 sm:mt-5 sm:gap-5">
+                  {remaining.map((member, index) => (
+                    <PopItem
+                      key={member.id || member.role || member.name}
+                      className={[
+                        "w-full",
+                        remaining.length % 2 !== 0 && index === remaining.length - 1
+                          ? "col-span-2 mx-auto w-[calc(50%-6px)] sm:w-[calc(50%-10px)]"
+                          : "",
+                      ].join(" ")}
+                    >
+                      <PeekCard
+                        className="h-full rounded-[999px]"
+                        peekData={{
+                          type: member.leadershipType === "counsellor" ? "Faculty Leadership" : "Executive Committee (ExeCom)",
+                          badge: member.role || "Office Bearer",
+                          title: member.name,
+                          subtitle: member.role || "Executive Leader",
+                          image: member.image || undefined,
+                          meta: [
+                            { icon: "shield", label: "Designation", value: member.role || "ExeCom Member" },
+                            ...(member.email ? [{ icon: "user", label: "Email", value: member.email }] : []),
+                          ],
+                          links: [
+                            ...(member.linkedin ? [{ label: "LinkedIn Profile", href: member.linkedin, external: true }] : []),
+                            ...(member.email ? [{ label: "Send Email", href: `mailto:${member.email}`, external: true }] : []),
+                          ],
+                        }}
+                      >
+                        <motion.div whileHover={{ y: -4 }} transition={{ duration: 0.3, ease: "easeOut" }}>
+                          <MosaicProfileCard
+                            name={member.name}
+                            role={member.role}
+                            image={member.image}
+                            linkedin={member.linkedin}
+                            email={member.email}
+                          />
+                        </motion.div>
+                      </PeekCard>
+                    </PopItem>
+                  ))}
+                </PopGroup>
+              )}
+            </section>
+          );
+        })()}
 
         {/* Student Activities Committee */}
         <section className="mt-24">
