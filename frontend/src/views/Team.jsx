@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { ExternalLink, Mail, UserRound } from "lucide-react";
+import { ChevronDown, ExternalLink, Mail, UserRound } from "lucide-react";
 import { useAdmin } from "../context/AdminContext";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
 import PeekCard from "../components/PeekCard";
@@ -129,6 +129,7 @@ function PhotoProfileCard({
 }
 
 export default function Team() {
+  const [openCommitteeId, setOpenCommitteeId] = useState(null);
   const {
     executiveCommittee = [],
     branchCounsellor,
@@ -251,78 +252,93 @@ export default function Team() {
         <section className="mt-24">
           <Pop><SectionHeading>STUDENT ACTIVITIES COMMITTEE (SAC)</SectionHeading></Pop>
 
-          <div className="space-y-14">
-            {studentCommittees.map((committee) => (
+          <div className="space-y-3">
+            {studentCommittees.map((committee, index) => {
+              const committeeKey = String(committee.id ?? index);
+              const panelId = `sac-committee-panel-${committeeKey}`;
+              const isOpen = openCommitteeId === committeeKey;
+              const members = committee.members || [];
+
+              return (
                 <section
                   key={committee.id || committee.name}
-                  className="border-b border-[#DCE5EC]/90 pb-12 last:border-b-0"
+                  className="overflow-hidden rounded-2xl border border-[#DCE5EC] bg-white/90 shadow-[0_8px_24px_rgba(16,36,58,0.045)]"
                 >
-                  {/* Committee heading */}
-                  <Pop className="mb-7 text-center">
-                    <h4 className="text-lg font-bold tracking-wide text-[#10243A] sm:text-xl">
-                      {committee.name}
-                    </h4>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={panelId}
+                    onClick={() => setOpenCommitteeId(isOpen ? null : committeeKey)}
+                    className="flex w-full items-center gap-4 px-4 py-4 text-left transition hover:bg-[#F5FAFD] sm:px-5"
+                  >
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF6FC] text-[#00629B]">
+                      <span className="text-sm font-bold">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-bold text-[#10243A] sm:text-base">
+                        {committee.name}
+                      </span>
+                      <span className="mt-1 block text-xs text-slate-500">
+                        {members.length} {members.length === 1 ? "member" : "members"}
+                      </span>
+                    </span>
+                    <ChevronDown
+                      size={19}
+                      aria-hidden="true"
+                      className={`shrink-0 text-[#00629B] transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                    />
+                  </button>
 
-                    <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-[#00629B]/70" />
-                  </Pop>
-
-                  {/* Committee members */}
-                  {(committee.members || []).length > 0 ? (
-                    <PopGroup
-                      className="
-                        -mx-6 flex flex-nowrap gap-4 overflow-x-auto
-                        px-6 pb-5
-                        snap-x snap-mandatory
-                        [scrollbar-width:none]
-                        [&::-webkit-scrollbar]:hidden
-                        sm:mx-0 sm:flex-wrap sm:justify-center sm:gap-5
-                        sm:overflow-visible sm:px-0 sm:pb-0
-                      "
-                    >
-                      {committee.members.map((member) => (
-                        <PopItem
-                          key={member.id || member.name}
-                          className="
-                            w-[145px] shrink-0 snap-start
-                            sm:w-[calc(33.333%-14px)]
-                            md:w-[calc(25%-15px)]
-                            lg:w-[calc(20%-16px)]
-                            xl:w-[calc(16.666%-17px)]
-                            sm:shrink
-                          "
-                        >
-                          <PeekCard
-                            className="h-full rounded-[24px]"
-                            peekData={{
-                              type: "SAC Member",
-                              badge: committee.name || "Student Activities",
-                              title: member.name,
-                              subtitle: `${committee.name} Team`,
-                              image: member.image || undefined,
-                              meta: [
-                                { icon: "user", label: "Team", value: committee.name },
-                                { icon: "shield", label: "Committee", value: "Student Activities Committee (SAC)" },
-                              ],
-                            }}
-                          >
-                          <motion.div whileHover={{ y: -4, boxShadow: "0 16px 32px rgba(0,98,155,0.16)" }} transition={{ duration: 0.3, ease: "easeOut" }} className="rounded-[24px]">
-                          <PhotoProfileCard
-                            name={member.name}
-                            image={member.image}
-                            size="sac"
-                          />
-                          </motion.div>
-                          </PeekCard>
-                        </PopItem>
-                      ))}
-                    </PopGroup>
-                  ) : (
-                    <p className="text-center text-sm text-slate-400">
-                      Members will be announced soon.
-                    </p>
+                  {isOpen && (
+                    <div id={panelId} className="border-t border-[#E7EEF4] px-4 py-5 sm:px-5">
+                      {members.length > 0 ? (
+                        <PopGroup className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                          {members.map((member) => (
+                            <PopItem
+                              key={member.id || member.name}
+                              className="mx-auto w-full max-w-[190px]"
+                            >
+                              <PeekCard
+                                className="h-full rounded-[24px]"
+                                peekData={{
+                                  type: "SAC Member",
+                                  badge: committee.name || "Student Activities",
+                                  title: member.name,
+                                  subtitle: `${committee.name} Team`,
+                                  image: member.image || undefined,
+                                  meta: [
+                                    { icon: "user", label: "Team", value: committee.name },
+                                    { icon: "shield", label: "Committee", value: "Student Activities Committee (SAC)" },
+                                  ],
+                                }}
+                              >
+                                <motion.div
+                                  whileHover={{ y: -4, boxShadow: "0 16px 32px rgba(0,98,155,0.16)" }}
+                                  transition={{ duration: 0.3, ease: "easeOut" }}
+                                  className="rounded-[24px]"
+                                >
+                                  <PhotoProfileCard
+                                    name={member.name}
+                                    image={member.image}
+                                    size="sac"
+                                  />
+                                </motion.div>
+                              </PeekCard>
+                            </PopItem>
+                          ))}
+                        </PopGroup>
+                      ) : (
+                        <p className="py-4 text-center text-sm text-slate-400">
+                          Members will be announced soon.
+                        </p>
+                      )}
+                    </div>
                   )}
                 </section>
-            ))}
+              );
+            })}
           </div>
         </section>
 
