@@ -1,5 +1,6 @@
 "use client";
 
+import { motion } from "framer-motion";
 import {
   Globe,
   BookOpen,
@@ -8,9 +9,9 @@ import {
   Award,
   Layers,
   Zap,
-  Sparkles,
 } from "lucide-react";
-import { useScrollReveal } from "../hooks/useScrollReveal";
+import Pop, { PopGroup, PopItem } from "../components/Pop";
+import PeekCard from "../components/PeekCard";
 
 const IEEE_BENEFITS = [
   {
@@ -34,7 +35,7 @@ const IEEE_BENEFITS = [
     title: "Exclusive @ieee.org Email Alias",
     description:
       "Receive an official Google Workspace @ieee.org email alias, adding recognized professional credibility to your resumes, academic profiles, and published papers.",
-    color: "from-emerald-600 to-teal-500",
+    color: "from-blue-600 to-cyan-500",
     badge: "Google Workspace",
   },
   {
@@ -42,7 +43,7 @@ const IEEE_BENEFITS = [
     title: "Competitions, Hackathons & Scholarships",
     description:
       "Compete exclusively in IEEEXtreme — the world-renowned 24-hour virtual competitive programming challenge — with eligibility for IEEE Foundation travel grants and student awards.",
-    color: "from-[#F26522] to-amber-500",
+    color: "from-[#00629B] to-[#29A9E0]",
     badge: "Global Competitions",
   },
   {
@@ -64,41 +65,42 @@ const IEEE_BENEFITS = [
 ];
 
 function Join() {
-  const revealRef = useScrollReveal();
-
   return (
-    <section ref={revealRef} className="relative min-h-screen overflow-hidden bg-transparent px-6 pt-28 pb-20 sm:px-8 sm:pt-32 lg:px-12">
-      {/* Background glowing decorations with delicate color combinations */}
+    <section className="relative min-h-screen overflow-hidden bg-transparent px-6 pt-28 pb-20 sm:px-8 sm:pt-32 lg:px-12">
+      {/* Subtle blue background glows */}
       <div className="pointer-events-none absolute -left-40 top-20 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.38)_0%,rgba(2,132,199,0.24)_40%,transparent_70%)] blur-[75px]" />
-      <div className="pointer-events-none absolute -right-40 bottom-20 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(251,146,60,0.32)_0%,rgba(249,115,22,0.2)_40%,transparent_70%)] blur-[75px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-20 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.3)_0%,rgba(0,98,155,0.18)_40%,transparent_70%)] blur-[75px]" />
 
       <div className="relative mx-auto max-w-7xl">
         {/* =========================
             HEADER
         ========================== */}
-        <div className="reveal mx-auto max-w-3xl text-center">
+        <div className="mx-auto max-w-3xl text-center">
+          <Pop delay={0}>
           <h1 className="text-4xl font-bold tracking-tight text-[#10243A] sm:text-5xl lg:text-6xl">
             Join the IEEE{" "}
             <span className="bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] bg-clip-text text-transparent">
               Global Community
             </span>
           </h1>
+          </Pop>
 
+          <Pop delay={0.1}>
           <p className="mt-5 text-lg leading-8 text-[#526477]">
             Step into the world&apos;s largest technical professional organization. Gain access to
             IEEE Xplore, distinguished lecture series, flagship student hackathons, international
             scholarships, and career networks.
           </p>
+          </Pop>
         </div>
 
         {/* =========================
             OFFICIAL PORTALS ACTION CARD
         ========================== */}
-        <div className="reveal mt-12 overflow-hidden rounded-3xl border border-[#00629B]/25 bg-gradient-to-br from-[#10243A] via-[#0B3A60] to-[#00629B] p-6 text-white shadow-xl sm:p-10" style={{ "--reveal-delay": "80ms" }}>
+        <Pop delay={0.15} className="mt-12 overflow-hidden rounded-3xl border border-[#00629B]/25 bg-gradient-to-br from-[#10243A] via-[#0B3A60] to-[#00629B] p-6 text-white shadow-xl sm:p-10">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-md">
-                <Sparkles size={13} className="text-[#38BDF8]" />
                 <span>Official Global IEEE Registration</span>
               </span>
               <h2 className="mt-3 text-2xl font-extrabold sm:text-3xl">
@@ -116,7 +118,7 @@ function Join() {
                 href="https://www.ieee.org/membership/join/index.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-animate inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#F26522] via-[#FF7A38] to-[#F26522] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-orange-500/30 transition hover:brightness-110"
+                className="btn-animate inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-500/30 transition hover:brightness-110"
               >
                 <span>Join IEEE (ieee.org)</span>
                 <ExternalLink size={16} />
@@ -133,13 +135,13 @@ function Join() {
               </a>
             </div>
           </div>
-        </div>
+        </Pop>
 
         {/* =========================
             BENEFITS GRID
         ========================== */}
-        <div className="reveal mt-16" style={{ "--reveal-delay": "120ms" }}>
-          <div className="text-center">
+        <div className="mt-16">
+          <Pop className="text-center">
             <span className="text-xs font-bold uppercase tracking-wider text-[#00629B]">
               Member Privileges
             </span>
@@ -150,15 +152,34 @@ function Join() {
               From research papers to worldwide competitions and industry recognition, explore what
               IEEE membership offers you.
             </p>
-          </div>
+          </Pop>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <PopGroup className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {IEEE_BENEFITS.map((benefit) => {
               const Icon = benefit.icon;
               return (
-                <div
-                  key={benefit.title}
-                  className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:border-[#00629B]/40 hover:shadow-lg hover:shadow-[#00629B]/10"
+                <PopItem key={benefit.title}>
+                <PeekCard
+                  className="h-full rounded-2xl"
+                  peekData={{
+                    type: "IEEE Membership Benefit",
+                    badge: benefit.badge,
+                    title: benefit.title,
+                    subtitle: "Global IEEE Privilege",
+                    description: benefit.description,
+                    meta: [
+                      { icon: "shield", label: "Benefit Category", value: benefit.badge },
+                      { icon: "globe", label: "Scope", value: "Worldwide IEEE Membership" },
+                    ],
+                    links: [
+                      { label: "Join IEEE Portal", href: "https://www.ieee.org/membership/join/index.html", external: true },
+                    ],
+                  }}
+                >
+                <motion.div
+                  whileHover={{ y: -4, boxShadow: "0 18px 36px rgba(0,98,155,0.11)" }}
+                  transition={{ duration: 0.3, ease: "easeOut" }}
+                  className="group flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-[border-color] duration-300 hover:border-[#00629B]/40"
                 >
                   <div>
                     <div className="flex items-center justify-between">
@@ -185,16 +206,18 @@ function Join() {
                       Official IEEE Benefit
                     </span>
                   </div>
-                </div>
+                </motion.div>
+                </PeekCard>
+                </PopItem>
               );
             })}
-          </div>
+          </PopGroup>
         </div>
 
         {/* =========================
             QUESTIONS / CONTACT FOOTER
         ========================== */}
-        <div className="mt-16 text-center">
+        <Pop className="mt-16 text-center">
           <p className="text-sm text-[#526477]">
             Have questions about joining or getting involved with IEEE SB RNSIT?{" "}
             <a
@@ -206,7 +229,7 @@ function Join() {
               Email us at ieeestudentbranchrnsit@gmail.com
             </a>
           </p>
-        </div>
+        </Pop>
       </div>
     </section>
   );
