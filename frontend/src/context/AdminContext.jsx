@@ -208,12 +208,29 @@ export function AdminProvider({ children }) {
     try {
       const errors = [];
 
-      // 1. Events and their gallery metadata
-      const [{ data: eventsData, error: eventsError }, { data: photoRows, error: photosError }] =
-        await Promise.all([
-          supabase.from("events").select("*").order("created_at", { ascending: false }),
-          supabase.from("event_photos").select("*").order("display_order", { ascending: true }),
-        ]);
+      const [
+        { data: eventsData, error: eventsError },
+        { data: photoRows, error: photosError },
+        { data: execomData, error: execomError },
+        { data: counsellorData, error: counsellorError },
+        { data: committeesData, error: committeesError },
+        { data: membersData, error: membersError },
+        { data: domainsData, error: domainsError },
+        { data: regsData, error: regsError },
+      ] = await Promise.all([
+        supabase.from("events").select("*").order("created_at", { ascending: false }),
+        supabase.from("event_photos").select("*").order("display_order", { ascending: true }),
+        supabase
+          .from("executive_committee")
+          .select("*")
+          .order("display_order", { ascending: true })
+          .order("created_at", { ascending: true }),
+        supabase.from("branch_counsellor").select("*").eq("id", 1).maybeSingle(),
+        supabase.from("student_committees").select("*").order("display_order", { ascending: true }),
+        supabase.from("student_committee_members").select("*").order("created_at", { ascending: true }),
+        supabase.from("domains").select("*").order("number", { ascending: true }),
+        supabase.from("registrations").select("*").order("created_at", { ascending: false }),
+      ]);
 
       if (eventsError) {
         errors.push(`Events: ${eventsError.message}`);
@@ -234,49 +251,29 @@ export function AdminProvider({ children }) {
       }
       if (photosError) errors.push(`Event photos: ${photosError.message}`);
 
-      // 2. Executive Committee
-      const { data: execomData, error: execomError } = await supabase
-        .from("executive_committee")
-        .select("*")
-        .order("display_order", { ascending: true })
-        .order("created_at", { ascending: true });
-
       if (execomError) {
         errors.push(`Executive Committee: ${execomError.message}`);
       } else if (execomData) {
         setExecutiveCommittee(execomData);
       }
 
-      // 2A. Branch Counsellor, SAC committees and members (public-readable tables)
-      const [counsellorResult, committeesResult, membersResult] = await Promise.all([
-        supabase.from("branch_counsellor").select("*").eq("id", 1).maybeSingle(),
-        supabase.from("student_committees").select("*").order("display_order", { ascending: true }),
-        supabase.from("student_committee_members").select("*").order("created_at", { ascending: true }),
-      ]);
+      if (counsellorError) errors.push(`Branch Counsellor: ${counsellorError.message}`);
+      else if (counsellorData) setBranchCounsellor(counsellorData);
 
-      if (counsellorResult.error) errors.push(`Branch Counsellor: ${counsellorResult.error.message}`);
-      else if (counsellorResult.data) setBranchCounsellor(counsellorResult.data);
-
-      if (committeesResult.error) errors.push(`SAC Committees: ${committeesResult.error.message}`);
-      else if (committeesResult.data) {
+      if (committeesError) errors.push(`SAC Committees: ${committeesError.message}`);
+      else if (committeesData) {
         const membersByCommittee = new Map();
-        (membersResult.data || []).forEach((member) => {
+        (membersData || []).forEach((member) => {
           const list = membersByCommittee.get(member.committee_id) || [];
           list.push(member);
           membersByCommittee.set(member.committee_id, list);
         });
-        setStudentCommittees(committeesResult.data.map((committee) => ({
+        setStudentCommittees(committeesData.map((committee) => ({
           ...committee,
           members: membersByCommittee.get(committee.id) || [],
         })));
       }
-      if (membersResult.error) errors.push(`SAC Members: ${membersResult.error.message}`);
-
-      // 3. Domains
-      const { data: domainsData, error: domainsError } = await supabase
-        .from("domains")
-        .select("*")
-        .order("number", { ascending: true });
+      if (membersError) errors.push(`SAC Members: ${membersError.message}`);
 
       if (domainsError) {
         errors.push(`Domains: ${domainsError.message}`);
@@ -289,12 +286,6 @@ export function AdminProvider({ children }) {
           }))
         );
       }
-
-      // 4. Registrations
-      const { data: regsData, error: regsError } = await supabase
-        .from("registrations")
-        .select("*")
-        .order("created_at", { ascending: false });
 
       if (regsError) {
         // Exclude expected RLS permission errors for roles not permitted to read registrations (e.g. editor)
