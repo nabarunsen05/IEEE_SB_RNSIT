@@ -66,8 +66,8 @@ function PhotoProfileCard({
           decoding="async"
           onError={() => setImageFailed(true)}
           className={[
-            "absolute inset-0 h-full w-full",
-            isCounsellor ? "object-cover transition-transform duration-300 group-hover:scale-[1.02]" : "object-contain",
+            "absolute inset-0 h-full w-full object-cover",
+            isCounsellor ? "transition-transform duration-300 group-hover:scale-[1.02]" : "",
           ].join(" ")}
         />
       ) : (
