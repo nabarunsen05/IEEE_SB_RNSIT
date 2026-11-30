@@ -66,7 +66,7 @@ function compressImage(file) {
   });
 }
 
-function ImageCropModal({ source, onCancel, onCrop }) {
+function ImageCropModal({ source, aspectRatio, onCancel, onCrop }) {
   const [imageBox, setImageBox] = useState(null);
   const [imageSize, setImageSize] = useState(null);
   const [cropRect, setCropRect] = useState(null);
@@ -92,14 +92,16 @@ function ImageCropModal({ source, onCancel, onCrop }) {
       width,
       height,
     };
-    const size = Math.min(width, height) * 0.72;
+    const selectionWidth = Math.min(width, height * aspectRatio) * 0.72;
+    const selectionHeight = selectionWidth / aspectRatio;
 
     setImageSize({ width: image.naturalWidth, height: image.naturalHeight });
     setImageBox(nextImageBox);
     setCropRect({
-      x: nextImageBox.x + (width - size) / 2,
-      y: nextImageBox.y + (height - size) / 2,
-      size,
+      x: nextImageBox.x + (width - selectionWidth) / 2,
+      y: nextImageBox.y + (height - selectionHeight) / 2,
+      width: selectionWidth,
+      height: selectionHeight,
     });
   };
 
@@ -108,12 +110,18 @@ function ImageCropModal({ source, onCancel, onCrop }) {
     const frameBounds = cropFrameRef.current.getBoundingClientRect();
     const x = event.clientX - frameBounds.left;
     const y = event.clientY - frameBounds.top;
+    if (
+      x < imageBox.x ||
+      x > imageBox.x + imageBox.width ||
+      y < imageBox.y ||
+      y > imageBox.y + imageBox.height
+    ) return;
     const isResize = event.target.closest("[data-crop-resize]");
     const isInsideCrop =
       x >= cropRect.x &&
-      x <= cropRect.x + cropRect.size &&
+      x <= cropRect.x + cropRect.width &&
       y >= cropRect.y &&
-      y <= cropRect.y + cropRect.size;
+      y <= cropRect.y + cropRect.height;
 
     event.currentTarget.setPointerCapture(event.pointerId);
     dragRef.current = {
@@ -133,50 +141,61 @@ function ImageCropModal({ source, onCancel, onCrop }) {
     const pointerY = event.clientY - frameBounds.top;
     const deltaX = event.clientX - startX;
     const deltaY = event.clientY - startY;
-    const maxSize = Math.min(imageBox.width, imageBox.height);
-    const minSize = Math.min(48, maxSize);
+    const maxWidth = Math.min(imageBox.width, imageBox.height * aspectRatio);
+    const minWidth = Math.min(48, maxWidth);
 
     if (mode === "move") {
       setCropRect({
         ...initialRect,
         x: Math.max(
           imageBox.x,
-          Math.min(imageBox.x + imageBox.width - initialRect.size, initialRect.x + deltaX)
+          Math.min(imageBox.x + imageBox.width - initialRect.width, initialRect.x + deltaX)
         ),
         y: Math.max(
           imageBox.y,
-          Math.min(imageBox.y + imageBox.height - initialRect.size, initialRect.y + deltaY)
+          Math.min(imageBox.y + imageBox.height - initialRect.height, initialRect.y + deltaY)
         ),
       });
       return;
     }
 
     if (mode === "resize") {
-      const size = Math.max(
-        minSize,
-        Math.min(maxSize, initialRect.size + Math.max(deltaX, deltaY))
+      const availableWidth = Math.min(
+        imageBox.x + imageBox.width - initialRect.x,
+        (imageBox.y + imageBox.height - initialRect.y) * aspectRatio
+      );
+      const resizeMinWidth = Math.min(minWidth, availableWidth);
+      const width = Math.max(
+        resizeMinWidth,
+        Math.min(availableWidth, initialRect.width + Math.max(deltaX, deltaY * aspectRatio))
       );
       setCropRect({
         ...initialRect,
-        size: Math.min(
-          size,
-          imageBox.x + imageBox.width - initialRect.x,
-          imageBox.y + imageBox.height - initialRect.y
-        ),
+        width,
+        height: width / aspectRatio,
       });
       return;
     }
 
     const startXInFrame = startX - frameBounds.left;
     const startYInFrame = startY - frameBounds.top;
-    const rawSize = Math.max(Math.abs(pointerX - startXInFrame), Math.abs(pointerY - startYInFrame));
-    const size = Math.max(minSize, Math.min(maxSize, rawSize));
-    const x = pointerX < startXInFrame ? startXInFrame - size : startXInFrame;
-    const y = pointerY < startYInFrame ? startYInFrame - size : startYInFrame;
+    const maxWidthFromStart = Math.min(
+      pointerX < startXInFrame ? startXInFrame - imageBox.x : imageBox.x + imageBox.width - startXInFrame,
+      (pointerY < startYInFrame ? startYInFrame - imageBox.y : imageBox.y + imageBox.height - startYInFrame) * aspectRatio
+    );
+    const rawWidth = Math.max(
+      Math.abs(pointerX - startXInFrame),
+      Math.abs(pointerY - startYInFrame) * aspectRatio
+    );
+    const width = Math.max(minWidth, Math.min(maxWidthFromStart, rawWidth));
+    const height = width / aspectRatio;
+    const x = pointerX < startXInFrame ? startXInFrame - width : startXInFrame;
+    const y = pointerY < startYInFrame ? startYInFrame - height : startYInFrame;
     setCropRect({
-      x: Math.max(imageBox.x, Math.min(imageBox.x + imageBox.width - size, x)),
-      y: Math.max(imageBox.y, Math.min(imageBox.y + imageBox.height - size, y)),
-      size,
+      x: Math.max(imageBox.x, Math.min(imageBox.x + imageBox.width - width, x)),
+      y: Math.max(imageBox.y, Math.min(imageBox.y + imageBox.height - height, y)),
+      width,
+      height,
     });
   };
 
@@ -191,11 +210,11 @@ function ImageCropModal({ source, onCancel, onCrop }) {
     const scaleY = imageSize.height / imageBox.height;
     const sourceX = (cropRect.x - imageBox.x) * scaleX;
     const sourceY = (cropRect.y - imageBox.y) * scaleY;
-    const sourceWidth = cropRect.size * scaleX;
-    const sourceHeight = cropRect.size * scaleY;
+    const sourceWidth = cropRect.width * scaleX;
+    const sourceHeight = cropRect.height * scaleY;
     const canvas = document.createElement("canvas");
     canvas.width = 600;
-    canvas.height = 600;
+    canvas.height = Math.round(canvas.width / aspectRatio);
     const context = canvas.getContext("2d");
     if (!context) return;
 
@@ -249,8 +268,8 @@ function ImageCropModal({ source, onCancel, onCrop }) {
               style={{
                 left: cropRect.x,
                 top: cropRect.y,
-                width: cropRect.size,
-                height: cropRect.size,
+                width: cropRect.width,
+                height: cropRect.height,
               }}
             >
               <span
@@ -274,7 +293,7 @@ function ImageCropModal({ source, onCancel, onCrop }) {
   );
 }
 
-function PhotoPicker({ value, onChange, inputRef, cropEnabled = false }) {
+function PhotoPicker({ value, onChange, inputRef, cropEnabled = false, cropAspect = 1 }) {
   const [cropSource, setCropSource] = useState("");
 
   return (
@@ -310,6 +329,7 @@ function PhotoPicker({ value, onChange, inputRef, cropEnabled = false }) {
       {cropSource && (
         <ImageCropModal
           source={cropSource}
+          aspectRatio={cropAspect}
           onCancel={() => setCropSource("")}
           onCrop={(croppedImage) => {
             onChange(croppedImage);
@@ -323,7 +343,7 @@ function PhotoPicker({ value, onChange, inputRef, cropEnabled = false }) {
           <img
             src={value}
             alt="Selected profile"
-            className="h-12 w-12 shrink-0 rounded-full border border-[#DCE6EF] object-cover"
+            className="h-12 w-12 shrink-0 rounded-lg border border-[#DCE6EF] bg-white object-contain"
           />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-[#10243A]">Photo selected</p>
@@ -393,7 +413,7 @@ function ProfileAvatar({ image, name, size = "md" }) {
   return (
     <div className={`${dimensions} shrink-0 overflow-hidden rounded-full border border-[#DCE6EF] bg-[#F1F6FA]`}>
       {image ? (
-        <img src={image} alt={name || "Profile"} className="h-full w-full object-cover" />
+        <img src={image} alt={name || "Profile"} className="h-full w-full object-contain" />
       ) : (
         <div className="flex h-full w-full items-center justify-center text-[#7A91A5]">
           <UserRound size={size === "lg" ? 26 : 19} />
@@ -698,7 +718,7 @@ export default function TeamManagement() {
           }}
         >
           <form onSubmit={submitOfficeBearerEdit} className="space-y-4">
-            <PhotoPicker value={officeForm.image} onChange={(image) => setOfficeForm((prev) => ({ ...prev, image }))} inputRef={officePhotoRef} cropEnabled />
+            <PhotoPicker value={officeForm.image} onChange={(image) => setOfficeForm((prev) => ({ ...prev, image }))} inputRef={officePhotoRef} cropEnabled cropAspect={1.55} />
             <div>
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-600">Full name *</label>
               <input className={inputClass} value={officeForm.name} onChange={(event) => setOfficeForm((prev) => ({ ...prev, name: event.target.value }))} required />
@@ -731,7 +751,7 @@ export default function TeamManagement() {
           }}
         >
           <form onSubmit={submitSacMember} className="space-y-4">
-            <PhotoPicker value={sacMember.image} onChange={(image) => setSacMember((prev) => ({ ...prev, image }))} inputRef={sacPhotoRef} cropEnabled />
+            <PhotoPicker value={sacMember.image} onChange={(image) => setSacMember((prev) => ({ ...prev, image }))} inputRef={sacPhotoRef} cropEnabled cropAspect={4 / 5} />
             <div>
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-600">Member name *</label>
               <input className={inputClass} value={sacMember.name} onChange={(event) => setSacMember((prev) => ({ ...prev, name: event.target.value }))} required />
@@ -803,6 +823,7 @@ export default function TeamManagement() {
               onChange={(image) => setOfficeForm((prev) => ({ ...prev, image }))}
               inputRef={officePhotoRef}
               cropEnabled
+              cropAspect={1.55}
             />
             <div>
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-600">
@@ -928,6 +949,7 @@ export default function TeamManagement() {
               onChange={(image) => setSacMember((prev) => ({ ...prev, image }))}
               inputRef={sacPhotoRef}
               cropEnabled
+              cropAspect={4 / 5}
             />
             <div>
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-600">

@@ -64,7 +64,10 @@ function PhotoProfileCard({
           loading="lazy"
           decoding="async"
           onError={() => setImageFailed(true)}
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+          className={[
+            "absolute inset-0 h-full w-full",
+            isSac ? "object-contain" : "object-cover transition-transform duration-300 group-hover:scale-[1.02]",
+          ].join(" ")}
         />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#B9DCEC] via-[#DCEEF6] to-[#8CBFD9]">
@@ -148,8 +151,8 @@ function MosaicProfileCard({
         "transition-all duration-300",
         "hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(0,98,155,0.16)]",
         featured
-          ? "aspect-[1.65/1] rounded-[999px] sm:aspect-[2.35/1]"
-          : "aspect-[1/1.03] rounded-[999px] sm:aspect-[1.55/1]",
+          ? "aspect-[1.55/1] rounded-[999px]"
+          : "aspect-[1.55/1] rounded-[999px]",
       ].join(" ")}
     >
       {normalizedImage && !imageFailed ? (
@@ -159,7 +162,7 @@ function MosaicProfileCard({
           loading="lazy"
           decoding="async"
           onError={() => setImageFailed(true)}
-          className="absolute inset-0 h-full w-full object-cover object-[center_18%] transition-transform duration-500 group-hover:scale-[1.025]"
+          className="absolute inset-0 h-full w-full object-contain"
         />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#C9DFEA] via-[#EDF6FA] to-[#A8CFE0]">
