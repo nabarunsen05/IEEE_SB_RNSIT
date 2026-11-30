@@ -718,7 +718,7 @@ export default function TeamManagement() {
           }}
         >
           <form onSubmit={submitOfficeBearerEdit} className="space-y-4">
-            <PhotoPicker value={officeForm.image} onChange={(image) => setOfficeForm((prev) => ({ ...prev, image }))} inputRef={officePhotoRef} cropEnabled cropAspect={1.55} />
+            <PhotoPicker value={officeForm.image} onChange={(image) => setOfficeForm((prev) => ({ ...prev, image }))} inputRef={officePhotoRef} cropEnabled cropAspect={4 / 5} />
             <div>
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-600">Full name *</label>
               <input className={inputClass} value={officeForm.name} onChange={(event) => setOfficeForm((prev) => ({ ...prev, name: event.target.value }))} required />
@@ -823,7 +823,7 @@ export default function TeamManagement() {
               onChange={(image) => setOfficeForm((prev) => ({ ...prev, image }))}
               inputRef={officePhotoRef}
               cropEnabled
-              cropAspect={1.55}
+              cropAspect={4 / 5}
             />
             <div>
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-600">
