@@ -41,11 +41,7 @@ export default function Pop({ children, delay = 0, className = "" }) {
   );
 }
 
-<<<<<<< HEAD
-export function PopGroup({ children, className = "", amount = 0.08 }) {
-=======
-export function PopGroup({ children, className = "", amount = "some", style }) {
->>>>>>> main
+export function PopGroup({ children, className = "", amount = 0.08, style }) {
   const shouldReduce = useReducedMotion();
 
   if (shouldReduce) {
