@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -6,309 +7,263 @@ import {
   Mail,
   MapPin,
   Clock,
-  ArrowRight,
+  Home,
+  Info,
+  CalendarDays,
+  Users,
   ExternalLink,
+  Cpu,
+  Send,
 } from "lucide-react";
 
-// Standard Inline SVG Icons for Instagram and LinkedIn (Lucide removed them in newer builds)
-function InstagramIcon({ size = 20, className = "" }) {
+function InstagramIcon({ size = 21 }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"
+      strokeLinejoin="round" aria-hidden="true">
+      <rect width="20" height="20" x="2" y="2" rx="5" />
       <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-      <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+      <path d="M17.5 6.5h.01" />
     </svg>
   );
 }
 
-function LinkedinIcon({ size = 20, className = "" }) {
+function LinkedinIcon({ size = 21 }) {
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-    >
-      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"
+      strokeLinejoin="round" aria-hidden="true">
+      <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z" />
       <rect width="4" height="12" x="2" y="9" />
       <circle cx="4" cy="4" r="2" />
     </svg>
   );
 }
 
+const exploreLinks = [
+  { label: "Home", href: "/", Icon: Home },
+  { label: "About SB", href: "/about", Icon: Info },
+  { label: "Events", href: "/events", Icon: CalendarDays },
+  { label: "Team", href: "/team", Icon: Users },
+];
+
+function SocialLink({ href, label, children }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      aria-label={label}
+      title={label}
+      className="flex h-12 w-12 items-center justify-center rounded-xl border border-white/70 bg-white/10 text-white transition-all duration-200 hover:-translate-y-1 hover:border-cyan-300 hover:bg-white/20 hover:text-cyan-300"
+    >
+      {children}
+    </a>
+  );
+}
+
+function FooterLink({ href, Icon, children }) {
+  return (
+    <li>
+      <Link
+        href={href}
+        className="group inline-flex items-center gap-3 py-2 text-base font-medium text-[#102B48] transition-colors hover:text-[#007DB8]"
+      >
+        <Icon
+          size={21}
+          strokeWidth={1.9}
+          className="shrink-0 text-[#087BB8] transition-transform group-hover:translate-x-1"
+        />
+        {children}
+      </Link>
+    </li>
+  );
+}
+
+function ContactItem({ Icon, title, children }) {
+  return (
+    <div className="flex items-start gap-4">
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/40 bg-white/20 text-[#003B68] shadow-sm">
+        <Icon size={21} strokeWidth={1.9} />
+      </span>
+
+      <div className="min-w-0 pt-0.5">
+        <p className="text-base font-bold text-[#071B36]">{title}</p>
+        <div className="mt-0.5 text-sm leading-6 text-[#102E4D] sm:text-base">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Footer() {
   return (
-    <footer className="relative z-10 isolate overflow-hidden border-t border-slate-200 bg-[#071A2B] text-slate-300">
-      {/* Background ambient lighting */}
-      <div className="pointer-events-none absolute left-1/4 top-0 h-96 w-96 -translate-y-1/2 rounded-full bg-[#00629B]/15 blur-3xl" />
-      <div className="pointer-events-none absolute right-10 bottom-0 h-80 w-80 rounded-full bg-[#29A9E0]/10 blur-3xl" />
+    <footer className="relative isolate overflow-hidden border-t border-[#D5EAF6] bg-[linear-gradient(180deg,#FFFFFF_0%,#EAF7FF_24%,#1688CC_57%,#064B88_76%,#00142F_100%)] text-[#071B36]">
 
-      {/* Main Footer Container */}
-      <div className="relative z-10 mx-auto max-w-7xl px-4 pt-8 pb-6 sm:px-8 sm:pt-14 sm:pb-10 lg:px-12">
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 sm:gap-10 lg:grid-cols-4 lg:gap-8">
+      {/* Background accents */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-32 -top-40 h-80 w-96 rounded-full border-[22px] border-[#D9F0FC]/60"
+      />
 
-          {/* =========================================
-              COLUMN 1: BRANDING & SOCIAL MEDIA
-          ========================================== */}
-          <div className="space-y-3 sm:space-y-5">
-            <Link href="/" className="inline-block transition-transform duration-300 hover:scale-[1.01]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute right-0 top-20 h-80 w-96 rounded-full bg-[#BDEAFF]/30 blur-3xl"
+      />
+
+      <div className="relative mx-auto max-w-[1600px] px-6 pb-0 pt-12 sm:px-10 sm:pt-14 lg:px-16">
+
+        {/* Main footer content */}
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[1.25fr_0.8fr_1.15fr] lg:gap-14">
+
+          {/* Brand */}
+          <div className="min-w-0 lg:pr-4">
+            <Link href="/" aria-label="IEEE RNSIT Student Branch home">
               <img
-                src="/assets/ieee-bangalore-section.png"
-                alt="IEEE Bangalore Section - RNSIT SB"
-                className="h-9 sm:h-12 w-auto filter drop-shadow-[0_2px_10px_rgba(41,169,224,0.3)]"
+                src="/assets/ieee-rnsit-sb-logo-black.png"
+                alt="IEEE RNSIT Student Branch"
+                className="h-auto w-[250px] max-w-full object-contain object-left"
               />
             </Link>
 
-            <div>
-              <h3 className="text-base sm:text-lg font-bold text-white tracking-tight">
-                IEEE Student Branch
-              </h3>
-              <p className="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-[#29A9E0]">
-                RNS Institute of Technology
-              </p>
-            </div>
+            <div className="mt-6 h-1.5 w-28 rounded-full bg-[#13D5F2]" />
 
-            <p className="max-w-sm text-xs sm:text-sm leading-5 sm:leading-6 text-slate-400 line-clamp-2 sm:line-clamp-none">
-              Fostering technical innovation, engineering excellence, and academic collaboration. Connecting passionate students with IEEE&apos;s global network of 420,000+ professionals.
+            <h3 className="mt-6 text-xl font-bold tracking-tight text-[#071B36]">
+              IEEE Student Branch, RNSIT
+            </h3>
+
+            <p className="mt-3 max-w-lg text-base leading-7 text-[#102E4D]">
+              Fostering technical innovation, engineering excellence, and
+              academic collaboration through IEEE&apos;s global network of
+              420,000+ professionals.
             </p>
 
-            {/* Social Media Links */}
-            <div>
-              <p className="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-slate-300 mb-2 sm:mb-3">
-                Connect With Us
-              </p>
-              <div className="flex items-center gap-2 sm:gap-2.5">
-                {/* Instagram */}
-                <a
-                  href="https://www.instagram.com/ieee_rnsit_sb/"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="IEEE RNSIT SB Instagram"
-                  className="group flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg sm:rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 transition-all duration-300 hover:border-[#29A9E0]/50 hover:bg-gradient-to-tr hover:from-[#00629B]/20 hover:via-[#0284C7]/20 hover:to-[#29A9E0]/20 hover:text-[#8DD7F5] hover:shadow-[0_0_20px_rgba(41,169,224,0.3)] hover:scale-[1.02]"
-                  title="Follow IEEE RNSIT SB on Instagram"
-                >
-                  <InstagramIcon size={16} className="transition-transform group-hover:scale-[1.04]" />
-                </a>
+            <div className="mt-7 flex items-center gap-3">
+              <SocialLink
+                href="https://www.instagram.com/ieee_rnsit_sb/"
+                label="Instagram"
+              >
+                <InstagramIcon />
+              </SocialLink>
 
-                {/* LinkedIn */}
-                <a
-                  href="https://www.linkedin.com/company/ieee-rnsit-sb/"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="IEEE RNSIT SB LinkedIn"
-                  className="group flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg sm:rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 transition-all duration-300 hover:border-[#29A9E0]/50 hover:bg-[#00629B]/30 hover:text-[#29A9E0] hover:shadow-[0_0_20px_rgba(41,169,224,0.35)] hover:scale-[1.02]"
-                  title="Connect with IEEE RNSIT SB on LinkedIn"
-                >
-                  <LinkedinIcon size={16} className="transition-transform group-hover:scale-[1.04]" />
-                </a>
+              <SocialLink
+                href="https://www.linkedin.com/company/ieee-rnsit-sb/"
+                label="LinkedIn"
+              >
+                <LinkedinIcon />
+              </SocialLink>
 
-                {/* Official Email */}
-                <a
-                  href="https://mail.google.com/mail/?view=cm&fs=1&to=ieeestudentbranchrnsit@gmail.com"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Email IEEE SB RNSIT"
-                  className="group flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg sm:rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 transition-all duration-300 hover:border-cyan-400/50 hover:bg-[#00629B]/30 hover:text-cyan-300 hover:shadow-[0_0_20px_rgba(41,169,224,0.35)] hover:scale-[1.02]"
-                  title="Compose email to ieeestudentbranchrnsit@gmail.com"
-                >
-                  <Mail size={16} className="transition-transform group-hover:scale-[1.04]" />
-                </a>
+              <SocialLink
+                href="mailto:ieeestudentbranchrnsit@gmail.com"
+                label="Email"
+              >
+                <Mail size={21} />
+              </SocialLink>
 
-                {/* College Website */}
-                <a
-                  href="https://www.rnsit.ac.in/"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="RNSIT College Website"
-                  className="group flex h-8 w-8 sm:h-10 sm:w-10 items-center justify-center rounded-lg sm:rounded-xl border border-white/10 bg-white/[0.05] text-slate-300 transition-all duration-300 hover:border-white/30 hover:bg-white/[0.08] hover:text-white hover:scale-[1.02]"
-                  title="RNSIT Official Portal"
-                >
-                  <ExternalLink size={15} className="transition-transform group-hover:scale-[1.04]" />
-                </a>
-              </div>
+              <SocialLink
+                href="https://www.rnsit.ac.in/"
+                label="RNSIT website"
+              >
+                <ExternalLink size={21} />
+              </SocialLink>
             </div>
           </div>
 
-
-          {/* =========================================
-              COLUMNS 2 & 3: EXPLORE & SOCIETIES (Sub-grid on mobile, standalone on desktop)
-          ========================================== */}
-          <div className="grid grid-cols-2 gap-4 sm:contents">
-            {/* COLUMN 2: EXPLORE PART (QUICK LINKS) */}
-            <div className="space-y-2.5 sm:space-y-4">
-              <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white flex items-center gap-1.5 sm:gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#29A9E0]" />
+          {/* Explore */}
+          <div className="pt-1">
+            <div className="flex items-center gap-3">
+              <Cpu size={27} className="text-[#087BB8]" strokeWidth={1.9} />
+              <h4 className="text-2xl font-bold tracking-tight text-[#071B36]">
                 Explore
               </h4>
-
-              <ul className="space-y-2 sm:space-y-3 text-xs sm:text-sm">
-                <li>
-                  <Link
-                    href="/"
-                    className="group inline-flex items-center gap-1.5 transition-colors hover:text-[#29A9E0]"
-                  >
-                    <span className="h-1 w-1 rounded-full bg-slate-600 transition-all group-hover:scale-125 group-hover:bg-[#29A9E0]" />
-                    <span className="transition-transform group-hover:translate-x-0.5">Home</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/about"
-                    className="group inline-flex items-center gap-1.5 transition-colors hover:text-[#29A9E0]"
-                  >
-                    <span className="h-1 w-1 rounded-full bg-slate-600 transition-all group-hover:scale-125 group-hover:bg-[#29A9E0]" />
-                    <span className="transition-transform group-hover:translate-x-0.5">About SB</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/events"
-                    className="group inline-flex items-center gap-1.5 transition-colors hover:text-[#29A9E0]"
-                  >
-                    <span className="h-1 w-1 rounded-full bg-slate-600 transition-all group-hover:scale-125 group-hover:bg-[#29A9E0]" />
-                    <span className="transition-transform group-hover:translate-x-0.5">Events</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/team"
-                    className="group inline-flex items-center gap-1.5 transition-colors hover:text-[#29A9E0]"
-                  >
-                    <span className="h-1 w-1 rounded-full bg-slate-600 transition-all group-hover:scale-125 group-hover:bg-[#29A9E0]" />
-                    <span className="transition-transform group-hover:translate-x-0.5">ExeCom</span>
-                  </Link>
-                </li>
-              </ul>
             </div>
 
+            <div className="mt-4 h-1.5 w-20 rounded-full bg-[#13D5F2]" />
 
-            {/* COLUMN 3: IEEE SOCIETIES */}
-            <div className="space-y-2.5 sm:space-y-4">
-              <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white flex items-center gap-1.5 sm:gap-2">
-                <span className="h-1.5 w-1.5 rounded-full bg-[#29A9E0]" />
-                Societies
-              </h4>
-
-              <ul className="space-y-2 sm:space-y-3 text-xs sm:text-sm">
-                <li>
-                  <Link
-                    href="/societies"
-                    className="group flex items-center justify-between rounded-lg py-1 transition hover:text-[#29A9E0]"
-                  >
-                    <span>All Societies</span>
-                    <ArrowRight size={12} className="opacity-0 transition-opacity group-hover:opacity-100 hidden sm:inline" />
-                  </Link>
-                </li>
-              </ul>
-            </div>
+            <ul className="mt-5 space-y-1">
+              {exploreLinks.map(({ label, href, Icon }) => (
+                <FooterLink key={label} href={href} Icon={Icon}>
+                  {label}
+                </FooterLink>
+              ))}
+            </ul>
           </div>
 
+          {/* Contact */}
+          <div className="pt-1">
+            <div className="flex items-center gap-3">
+              <Send size={27} className="text-[#087BB8]" strokeWidth={1.9} />
+              <h4 className="text-2xl font-bold tracking-tight text-[#071B36]">
+                Contact &amp; Campus
+              </h4>
+            </div>
 
-          {/* =========================================
-              COLUMN 4: CONTACT & CAMPUS LOCATION
-          ========================================== */}
-          <div className="space-y-2.5 sm:space-y-4">
-            <h4 className="text-xs sm:text-sm font-bold uppercase tracking-wider text-white flex items-center gap-1.5 sm:gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#29A9E0]" />
-              Contact & Campus
-            </h4>
+            <div className="mt-4 h-1.5 w-20 rounded-full bg-[#13D5F2]" />
 
-            <div className="space-y-2 sm:space-y-3 text-xs sm:text-sm text-slate-400">
-              {/* Phone Numbers */}
-              <div className="flex items-start gap-2">
+            <div className="mt-5 grid grid-cols-1 gap-4">
+              <ContactItem Icon={Phone} title="SB Chair">
                 <a
                   href="tel:+919606592647"
-                  className="mt-0.5 flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.04] text-[#29A9E0] transition-all hover:bg-[#00629B]/30 hover:border-cyan-400/50 hover:text-cyan-300"
-                  title="Call SB Chair"
-                  aria-label="Call SB Chair"
+                  className="font-semibold text-[#007FC1] hover:text-[#005A91]"
                 >
-                  <Phone size={12} />
+                  +91 96065 92647
                 </a>
-                <div>
-                  <p className="font-semibold text-slate-300 text-[11px] sm:text-xs">SB Chair</p>
-                  <p>
-                    <a href="tel:+919606592647" className="ui-link-underline hover:text-[#29A9E0] transition-colors text-cyan-300">
-                      +91 96065 92647
-                    </a>
-                  </p>
-                </div>
-              </div>
+              </ContactItem>
 
-              {/* Email */}
-              <div className="flex items-start gap-2">
-                <div className="mt-0.5 flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.04] text-[#29A9E0]">
-                  <Mail size={12} />
-                </div>
-                <div>
-                  <p className="font-semibold text-slate-300 text-[11px] sm:text-xs">Email</p>
-                  <p>
-                    <a
-                      href="https://mail.google.com/mail/?view=cm&fs=1&to=ieeestudentbranchrnsit@gmail.com"
-                      target="_blank"
-                      rel="noreferrer"
-                      className="ui-link-underline hover:text-[#29A9E0] transition-colors break-all"
-                    >
-                      ieeestudentbranchrnsit@gmail.com
-                    </a>
-                  </p>
-                </div>
-              </div>
+              <ContactItem Icon={Mail} title="Email">
+                <a
+                  href="mailto:ieeestudentbranchrnsit@gmail.com"
+                  className="break-all hover:text-[#007FC1]"
+                >
+                  ieeestudentbranchrnsit@gmail.com
+                </a>
+              </ContactItem>
 
-              {/* Address */}
-              <div className="flex items-start gap-2">
-                <div className="mt-0.5 flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.04] text-[#29A9E0]">
-                  <MapPin size={12} />
-                </div>
-                <div>
-                  <p className="font-semibold text-slate-300 text-[11px] sm:text-xs">Campus Location</p>
-                  <p className="mt-0.5 leading-snug sm:leading-relaxed text-slate-400">
-                    RNSIT Campus, RR Nagar, Bengaluru - 560098<span className="hidden sm:inline">, Karnataka, India</span>
-                  </p>
-                </div>
-              </div>
+              <ContactItem Icon={MapPin} title="Campus Location">
+                RNSIT Campus, RR Nagar, Bengaluru – 560098, Karnataka, India
+              </ContactItem>
 
-              {/* Timings */}
-              <div className="flex items-start gap-2">
-                <div className="mt-0.5 flex h-6 w-6 sm:h-7 sm:w-7 shrink-0 items-center justify-center rounded-md border border-white/10 bg-white/[0.04] text-[#29A9E0]">
-                  <Clock size={12} />
-                </div>
-                <div>
-                  <p className="font-semibold text-slate-300 text-[11px] sm:text-xs">SB Lab Hours</p>
-                  <p className="mt-0.5 text-slate-400">Mon – Sat: 9:00 AM – 5:00 PM</p>
-                </div>
-              </div>
+              <ContactItem Icon={Clock} title="SB Lab Hours">
+                Mon – Sat: 9:00 AM – 5:00 PM
+              </ContactItem>
             </div>
           </div>
-
         </div>
 
-        {/* =========================================
-            BOTTOM COPYRIGHT BAR
-        ========================================== */}
-        <div className="mt-6 pt-4 sm:mt-10 sm:pt-6 flex flex-col items-center justify-between gap-2 sm:gap-4 border-t border-white/10 text-[11px] sm:text-xs text-slate-500 sm:flex-row text-center sm:text-left">
-          <p className="flex items-center gap-1.5">
-            <span>© 2026 IEEE Student Branch, RNSIT. Advancing Technology for Humanity.</span>
+        {/* Copyright */}
+        <div className="relative z-10 mt-10 flex flex-col items-center justify-between gap-3 border-t border-white/60 py-5 text-center sm:flex-row sm:text-left">
+          <p className="text-xs leading-5 text-white sm:text-sm">
+            © 2026 IEEE Student Branch, RNSIT. Advancing Technology for Humanity.
           </p>
 
-          <div className="flex items-center gap-4">
-            <span className="text-slate-400">
-              Built by IEEE SB RNSIT Tech Team
+          <p className="text-xs text-white sm:text-sm">
+            <span className="mr-3 font-mono text-xl font-bold text-[#13D5F2]">
+              {"</>"}
             </span>
+            Built by{" "}
+            <span className="font-bold text-[#13D5F2]">
+              IEEE SB RNSIT Tech Team
+            </span>
+          </p>
+        </div>
+
+        {/* Continuous IEEE watermark */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none relative -mt-1 h-[190px] overflow-hidden sm:h-[230px] lg:h-[250px]"
+        >
+          <div
+            className="absolute left-1/2 top-0 whitespace-nowrap font-black italic leading-[0.8] text-white/[0.12]"
+            style={{
+              fontFamily: "Arial Black, Arial, sans-serif",
+              fontSize: "clamp(190px, 31vw, 440px)",
+              letterSpacing: "-0.065em",
+              transform: "translateX(-50%) skewX(-12deg) scaleX(1.04)",
+              transformOrigin: "top center",
+            }}
+          >
+            IEEE
           </div>
         </div>
       </div>

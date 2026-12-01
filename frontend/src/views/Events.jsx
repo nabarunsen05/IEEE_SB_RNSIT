@@ -8,10 +8,9 @@ import {
   Layers, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { useAdmin } from "../context/AdminContext";
-import Pop, { PopGroup, PopItem } from "../components/Pop";
+import Pop from "../components/Pop";
 import TiltCard from "../components/TiltCard";
 import PeekCard from "../components/PeekCard";
-import ScrollDepth3D from "../components/ScrollDepth3D";
 
 function EventCardSlideshow({ images, title }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -137,15 +136,19 @@ function Events() {
   );
 
   const categories = useMemo(() => {
-    const unique = new Set(sortedMainEvents.map((event) => event.category).filter(Boolean));
-    return ["ALL", ...Array.from(unique)];
+    const unique = new Map();
+    sortedMainEvents.forEach((event) => {
+      const label = String(event.category || "").trim();
+      if (label && !unique.has(label.toUpperCase())) unique.set(label.toUpperCase(), label);
+    });
+    return ["ALL", ...Array.from(unique.values())];
   }, [sortedMainEvents]);
 
   const filteredEvents = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
     return sortedMainEvents.filter((event) => {
       const matchesCategory = selectedCategory === "ALL" ||
-        event.category?.toUpperCase() === selectedCategory.toUpperCase();
+        String(event.category || "").trim().toUpperCase() === String(selectedCategory).trim().toUpperCase();
       const searchableText = getSearchableTreeText(events, event);
       return matchesCategory && (!query || searchableText.includes(query));
     });
@@ -186,7 +189,7 @@ function Events() {
   };
 
   return (
-    <section id="events" className="relative min-h-screen overflow-hidden bg-transparent pt-28 pb-24 sm:pt-32 sm:pb-28">
+    <section id="events" className="relative min-h-screen overflow-hidden bg-transparent pt-36 pb-24 sm:pt-40 sm:pb-28">
       <div className="pointer-events-none absolute -left-40 top-20 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.15)_0%,rgba(2,132,199,0.08)_40%,transparent_70%)] blur-[75px]" />
       <div className="pointer-events-none absolute -right-40 bottom-20 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.12)_0%,rgba(0,98,155,0.06)_40%,transparent_70%)] blur-[75px]" />
 
@@ -207,38 +210,112 @@ function Events() {
           </div>
         </div>
 
-        <ScrollDepth3D intensity={0.65}>
-          <Pop delay={0.1} className="frosted-block mt-12 flex flex-col gap-4 rounded-2xl border border-[#DCE5EC] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="mr-1 hidden items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#647588] sm:inline-flex"><Filter size={14} className="text-[#00629B]" /> Filter:</span>
-              {categories.map((cat) => {
-                const count = cat === "ALL" ? mainEvents.length : mainEvents.filter((event) => event.category?.toUpperCase() === cat.toUpperCase()).length;
-                const isSelected = selectedCategory.toUpperCase() === cat.toUpperCase();
-                return (
-                  <button key={cat} type="button" onClick={() => setSelectedCategory(cat)} className={`relative rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${isSelected ? "text-white" : "border border-slate-200/80 bg-slate-50/80 text-[#526477] hover:border-blue-200 hover:bg-sky-50/60 hover:text-[#10243A]"}`}>
-                    {isSelected && (
-                      <motion.span
-                        layoutId={shouldReduce ? undefined : "events-filter-liquid-pill"}
-                        transition={{ type: "spring", stiffness: 360, damping: 28 }}
-                        className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#00629B] via-[#0074B5] to-[#0086CE] shadow-md shadow-[#00629B]/20"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="relative z-10">{cat}</span>
-                    <span className={`relative z-10 ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] ${isSelected ? "bg-white/20 text-white" : "bg-[#E6F4FB] text-[#00629B]"}`}>{count}</span>
-                  </button>
-                );
-              })}
-            </div>
-            <div className="relative w-full sm:w-64">
-              <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#647588]" />
-              <input type="text" placeholder="Search events..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full rounded-xl border border-[#DCE5EC] bg-white py-2 pl-9 pr-8 text-xs text-[#10243A] placeholder-[#8190A0] focus:border-[#00629B] focus:outline-none focus:ring-2 focus:ring-[#00629B]/10" />
-              {searchQuery && <button type="button" onClick={() => setSearchQuery("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#647588] hover:text-[#10243A]" aria-label="Clear search"><X size={14} /></button>}
-            </div>
-          </Pop>
-        </ScrollDepth3D>
+        <Pop delay={0.1} className="mt-10 sm:mt-12">
+          <section aria-label="Find events" className="relative border-y border-[#BFD8E6]/80 py-5 sm:py-6">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#00629B]">
+                  <Filter size={13} strokeWidth={2.2} />
+                  <span>Explore events</span>
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h3 className="text-xl font-bold tracking-tight text-[#10243A] sm:text-2xl">
+                    Find your next event
+                  </h3>
+                  <span className="text-xs font-medium text-[#718397]">
+                    {filteredEvents.length} of {mainEvents.length} events
+                  </span>
+                </div>
+                <p className="mt-1 text-sm text-[#647588]">
+                  Browse by category or search by name, topic, or venue.
+                </p>
+              </div>
 
-        <div id="events-grid">
+              <div className="relative w-full lg:max-w-[340px] lg:shrink-0">
+                <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#718397]" />
+                <input
+                  type="text"
+                  placeholder="Search events..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label="Search events"
+                  className="w-full rounded-full border border-[#CFE0E9] bg-white/80 py-3 pl-11 pr-11 text-sm text-[#10243A] shadow-[0_3px_12px_rgba(16,36,58,0.035)] outline-none transition duration-200 placeholder:text-[#91A0AE] hover:border-[#9CC7DC] focus:border-[#1683B8] focus:bg-white focus:ring-4 focus:ring-[#00629B]/[0.08]"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-[#718397] transition hover:bg-[#EAF3F8] hover:text-[#10243A]"
+                    aria-label="Clear search"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-5 border-t border-[#DCE8EF]/80 pt-4">
+              <div
+                role="group"
+                aria-label="Filter events by category"
+                className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/80 bg-white/55 p-1.5 shadow-[inset_0_1px_3px_rgba(16,36,58,0.045),0_5px_18px_rgba(16,36,58,0.035)] backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {categories.map((cat) => {
+                  const count =
+                    cat === "ALL"
+                      ? mainEvents.length
+                      : mainEvents.filter(
+                          (event) =>
+                            String(event.category || "").trim().toUpperCase() ===
+                            String(cat).trim().toUpperCase()
+                        ).length;
+                  const isSelected =
+                    String(selectedCategory).trim().toUpperCase() ===
+                    String(cat).trim().toUpperCase();
+
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat)}
+                      aria-pressed={isSelected}
+                      className={`relative isolate inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00629B] focus-visible:ring-offset-2 sm:px-5 sm:text-sm ${
+                        isSelected
+                          ? "text-white"
+                          : "text-[#607487] hover:text-[#00629B]"
+                      }`}
+                    >
+                      {isSelected && (
+                        <motion.span
+                          layoutId="event-category-active-pill"
+                          transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                          className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-[#00629B] to-[#087FB8] shadow-[0_4px_13px_rgba(0,98,155,0.22)]"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="whitespace-nowrap">
+                        {cat === "ALL"
+                          ? "All events"
+                          : String(cat).toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase())}
+                      </span>
+                      <span
+                        className={`inline-flex min-w-[19px] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums transition-colors duration-200 ${
+                          isSelected
+                            ? "bg-white/20 text-white"
+                            : "bg-[#EAF1F5] text-[#8293A2]"
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
+        </Pop>
+
+        <div id="events-grid" className="scroll-mt-32">
           {isEventsLoading ? (
             <Pop className="mt-12 rounded-3xl border border-[#DCE5EC] bg-white p-12 text-center shadow-sm">
               <p className="text-sm font-medium text-[#526477]">Loading events...</p>
@@ -251,7 +328,7 @@ function Events() {
               {(searchQuery || selectedCategory !== "ALL") && <button type="button" onClick={handleViewAll} className="ui-btn-liquid mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#00629B] to-[#0074B5] px-5 py-2.5 text-xs font-semibold text-white shadow-md">Reset Filters & View All</button>}
             </Pop>
           ) : (
-            <PopGroup className="mt-8 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-8 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
               {filteredEvents.map((event) => {
                 const isPast = isPastEvent(event);
                 const coverImage = event.cover_image_url || event.image_url;
@@ -271,7 +348,7 @@ function Events() {
                   ...(!isPast && event.venue ? [{ icon: "pin", label: "Venue", value: event.venue }] : []),
                 ];
                 return (
-                  <PopItem key={event.id}>
+                  <div key={event.id}>
                     <PeekCard
                       className="h-full rounded-3xl"
                       peekData={{
@@ -360,10 +437,10 @@ function Events() {
                         </article>
                       </TiltCard>
                     </PeekCard>
-                  </PopItem>
+                  </div>
                 );
               })}
-            </PopGroup>
+            </div>
           )}
         </div>
 
