@@ -35,7 +35,9 @@ function Field({ label, value, onChange, type = "text", ...props }) {
 }
 
 export default function EventRegistrationForm({ event, onClose }) {
-  const isTeam = event.registration_type === "team";
+  const isTeam =
+    (event.registration_type || event.registration_mode) === "team" ||
+    Number(event.max_team_size || 1) > 1;
   const min = isTeam ? Number(event.min_team_size || 2) : 1;
   const max = isTeam ? Number(event.max_team_size || 2) : 1;
 
@@ -66,6 +68,11 @@ export default function EventRegistrationForm({ event, onClose }) {
 
   async function handleSubmit(e) {
     e.preventDefault();
+    if (isTeam && !teamName.trim()) {
+      setError("Please enter your team name.");
+      return;
+    }
+
     setSubmitting(true);
     setError("");
 
