@@ -128,6 +128,37 @@ function PhotoProfileCard({
   );
 }
 
+function OfficeBearerProfile({ member }) {
+  return (
+    <PeekCard
+      className="h-full rounded-[24px]"
+      peekData={{
+        type: "Executive Committee (ExeCom)",
+        badge: "Office Bearer",
+        title: member.name,
+        subtitle: member.role || "Executive Leader",
+        image: member.image || undefined,
+        meta: [
+          { icon: "shield", label: "Designation", value: member.role || "ExeCom Member" },
+          ...(member.email ? [{ icon: "user", label: "Email", value: member.email }] : []),
+        ],
+        links: [
+          ...(member.linkedin ? [{ label: "LinkedIn Profile", href: member.linkedin, external: true }] : []),
+          ...(member.email ? [{ label: "Send Email", href: `mailto:${member.email}`, external: true }] : []),
+        ],
+      }}
+    >
+      <PhotoProfileCard
+        name={member.name}
+        role={member.role}
+        image={member.image}
+        linkedin={member.linkedin}
+        email={member.email}
+      />
+    </PeekCard>
+  );
+}
+
 export default function Team() {
   const [activeCommitteeId, setActiveCommitteeId] = useState(null);
   const {
@@ -142,9 +173,9 @@ export default function Team() {
   const chairMember = executiveCommittee.find(
     (member) => member.role?.trim().toLowerCase() === "student chair"
   );
-  const officeBearers = chairMember
-    ? [chairMember, ...executiveCommittee.filter((member) => member !== chairMember)]
-    : executiveCommittee;
+  const otherOfficeBearers = executiveCommittee.filter(
+    (member) => member !== chairMember
+  );
 
   return (
     <section
@@ -214,41 +245,25 @@ export default function Team() {
           <Pop><SectionHeading>OFFICE BEARERS</SectionHeading></Pop>
 
           {executiveCommittee.length > 0 ? (
-            <PopGroup className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
-              {officeBearers.map((member) => (
-                <PopItem
-                  key={member.id || member.role || member.name}
-                  className={`${member === chairMember ? "col-span-full " : ""}mx-auto w-full max-w-[230px]`}
-                >
-                  <PeekCard
-                    className="h-full rounded-[24px]"
-                    peekData={{
-                      type: "Executive Committee (ExeCom)",
-                      badge: "Office Bearer",
-                      title: member.name,
-                      subtitle: member.role || "Executive Leader",
-                      image: member.image || undefined,
-                      meta: [
-                        { icon: "shield", label: "Designation", value: member.role || "ExeCom Member" },
-                        ...(member.email ? [{ icon: "user", label: "Email", value: member.email }] : []),
-                      ],
-                      links: [
-                        ...(member.linkedin ? [{ label: "LinkedIn Profile", href: member.linkedin, external: true }] : []),
-                        ...(member.email ? [{ label: "Send Email", href: `mailto:${member.email}`, external: true }] : []),
-                      ],
-                    }}
+            <>
+              {chairMember && (
+                <PopGroup className="mb-4 flex justify-center sm:mb-5">
+                  <PopItem className="w-full max-w-[230px]">
+                    <OfficeBearerProfile member={chairMember} />
+                  </PopItem>
+                </PopGroup>
+              )}
+              <PopGroup className="grid grid-cols-2 justify-center gap-4 sm:grid-cols-[repeat(auto-fit,minmax(230px,230px))] sm:gap-5">
+                {otherOfficeBearers.map((member) => (
+                  <PopItem
+                    key={member.id || member.role || member.name}
+                    className="mx-auto w-full max-w-[230px]"
                   >
-                    <PhotoProfileCard
-                      name={member.name}
-                      role={member.role}
-                      image={member.image}
-                      linkedin={member.linkedin}
-                      email={member.email}
-                    />
-                  </PeekCard>
-                </PopItem>
-              ))}
-            </PopGroup>
+                    <OfficeBearerProfile member={member} />
+                  </PopItem>
+                ))}
+              </PopGroup>
+            </>
           ) : (
             <Pop>
               <p className="rounded-2xl border border-dashed border-[#DCE5EC] bg-white/80 p-8 text-center text-sm text-slate-500">
