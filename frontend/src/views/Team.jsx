@@ -139,6 +139,12 @@ export default function Team() {
     studentCommittees.find(
       (committee, index) => String(committee.id ?? index) === activeCommitteeId
     ) || studentCommittees[0];
+  const chairMember = executiveCommittee.find(
+    (member) => member.role?.trim().toLowerCase() === "student chair"
+  );
+  const officeBearers = chairMember
+    ? [chairMember, ...executiveCommittee.filter((member) => member !== chairMember)]
+    : executiveCommittee;
 
   return (
     <section
@@ -209,10 +215,10 @@ export default function Team() {
 
           {executiveCommittee.length > 0 ? (
             <PopGroup className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
-              {executiveCommittee.map((member) => (
+              {officeBearers.map((member) => (
                 <PopItem
                   key={member.id || member.role || member.name}
-                  className="mx-auto w-full max-w-[230px]"
+                  className={`${member === chairMember ? "col-span-full " : ""}mx-auto w-full max-w-[230px]`}
                 >
                   <PeekCard
                     className="h-full rounded-[24px]"
