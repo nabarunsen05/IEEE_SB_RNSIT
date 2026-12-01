@@ -33,6 +33,8 @@ export default function Login({ initialError, initialEmail }) {
   const [isSigningIn, setIsSigningIn] = useState(false);
 
   const handleGoogleSignIn = async () => {
+    if (isSigningIn) return;
+
     setError("");
     setIsSigningIn(true);
 
@@ -40,20 +42,23 @@ export default function Login({ initialError, initialEmail }) {
       const res = await signInWithGoogle("/admin");
 
       if (!res?.success) {
-        const msg = res?.message || "";
-        const lower = msg.toLowerCase();
-        if (lower.includes("unsupported provider") || lower.includes("provider is not enabled")) {
-          setError("Google OAuth provider is not enabled in your Supabase project. In Supabase Dashboard, go to Authentication → Providers → Google and enable it with your Google Cloud Client ID and Client Secret.");
-        } else {
-          setError(msg || "Failed to connect to Google sign-in.");
-        }
+        setError(res?.message || "Failed to connect to Google sign-in.");
         setIsSigningIn(false);
-      } else if (res?.url) {
-        window.location.href = res.url;
+        return;
       }
+
+      if (!res.url) {
+        setError("Google sign-in URL was not generated.");
+        setIsSigningIn(false);
+        return;
+      }
+
+      window.location.assign(res.url);
     } catch (err) {
-      console.error("Google sign in error:", err);
-      setError("An unexpected error occurred during sign in. Please try again.");
+      console.error("Google sign-in error:", err);
+      setError(
+        err.message || "An unexpected error occurred during sign in."
+      );
       setIsSigningIn(false);
     }
   };

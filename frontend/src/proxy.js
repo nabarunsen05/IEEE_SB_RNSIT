@@ -13,7 +13,7 @@ function sanitizeEnv(val) {
   return clean;
 }
 
-export async function middleware(request) {
+export async function proxy(request) {
   let supabaseResponse = NextResponse.next({
     request,
   });
@@ -57,6 +57,8 @@ export async function middleware(request) {
 
   return supabaseResponse;
 }
+
+export default proxy;
 
 export const config = {
   matcher: [

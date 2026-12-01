@@ -6,8 +6,13 @@ import Login from "../views/Login";
 export default function ProtectedRoute({ children, initialUser }) {
   const { isAuthenticated, isLoading } = useAdmin();
 
+  // If user was verified by the server component, allow rendering children directly
+  if (initialUser) {
+    return children;
+  }
+
   // Loading state during client session verification
-  if (isLoading && !initialUser) {
+  if (isLoading && !isAuthenticated) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#F3F7FA]">
         <div className="flex flex-col items-center gap-3">

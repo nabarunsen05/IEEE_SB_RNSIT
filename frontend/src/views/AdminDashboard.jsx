@@ -54,7 +54,7 @@ const MONTHS = [
 
 
 
-export default function AdminDashboard() {
+export default function AdminDashboard({ initialUser, initialProfile } = {}) {
   const {
     logout,
     adminProfile,
@@ -73,6 +73,9 @@ export default function AdminDashboard() {
     removeExecomMember,
     isLoading,
   } = useAdmin();
+
+  const effectiveProfile = adminProfile || initialProfile;
+  const isAuthed = isAuthenticated || Boolean(initialUser && initialProfile);
 
   const [activeTab, setActiveTab] = useState("events"); // "events" | "team" | "administrators"
   const [notification, setNotification] = useState(null);
@@ -692,7 +695,17 @@ export default function AdminDashboard() {
   };
 
 
-  if (!isAuthenticated && !isLoading) {
+  if (!isAuthed) {
+    if (isLoading) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-[#F3F7FA]">
+          <div className="flex flex-col items-center gap-3">
+            <div className="h-8 w-8 animate-spin rounded-full border-3 border-[#00629B] border-t-transparent" />
+            <p className="text-sm font-medium text-slate-600">Verifying administrator authorization...</p>
+          </div>
+        </div>
+      );
+    }
     return null;
   }
 
@@ -771,8 +784,8 @@ export default function AdminDashboard() {
                     </button>
                     <div className="my-1 border-t border-slate-100" />
                     {event.status !== "completed" &&
-                      isAuthenticated &&
-                      adminProfile?.is_active === true && (
+                      isAuthed &&
+                      effectiveProfile?.is_active === true && (
                         <button
                           type="button"
                           role="menuitem"
@@ -868,31 +881,35 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          {/* Quick Metrics */}
-          <div className="mt-8 grid grid-cols-2 gap-4 border-t border-[#DCE6EF] pt-6 sm:grid-cols-2">
-            <div className="flex items-center gap-4 rounded-2xl border border-[#E6EDF3] bg-[#F8FAFC] p-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#B8DCEC] bg-[#E6F4FB] text-[#00629B]">
-                <Calendar size={24} />
+          {/* Signed-in administrator details */}
+          <div className="mt-8 grid grid-cols-1 gap-4 border-t border-[#DCE6EF] pt-6 sm:grid-cols-2">
+            <div className="flex min-w-0 items-center gap-4 rounded-2xl border border-[#E6EDF3] bg-[#F8FAFC] p-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#B8DCEC] bg-[#E6F4FB] text-[#00629B]">
+                <Mail size={23} />
               </div>
-              <div>
-                <p className="text-xs uppercase tracking-wider text-slate-500">Events</p>
-                <p className="text-2xl font-bold text-[#10243A]">{rootEvents.length}</p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-4 rounded-2xl border border-[#E6EDF3] bg-[#F8FAFC] p-4">
-              <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-[#B8DCEC] bg-[#E6F4FB] text-[#00629B]">
-                <Users size={24} />
-              </div>
-              <div>
-                <p className="text-xs uppercase tracking-wider text-slate-500">ExeCom</p>
-                <p className="text-2xl font-bold text-[#10243A]">{executiveCommittee.length}</p>
+              <div className="min-w-0">
+                <p className="text-xs uppercase tracking-wider text-slate-500">Admin User</p>
+                <p className="mt-1 break-all text-sm font-semibold text-[#10243A]">
+                  {effectiveProfile?.email || initialUser?.email || "Email unavailable"}
+                </p>
               </div>
             </div>
 
-
-
-
+            <div className="flex min-w-0 items-center gap-4 rounded-2xl border border-[#E6EDF3] bg-[#F8FAFC] p-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#B8DCEC] bg-[#E6F4FB] text-[#00629B]">
+                <ShieldCheck size={24} />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs uppercase tracking-wider text-slate-500">Access Type</p>
+                <p className="mt-1 text-lg font-bold text-[#10243A]">
+                  {{
+                    super_admin: "Super Admin",
+                    admin: "Admin",
+                    editor: "Editor",
+                  }[effectiveProfile?.role] || "Unknown"}
+                </p>
+              </div>
+            </div>
           </div>
         </Pop>
 
@@ -912,7 +929,7 @@ export default function AdminDashboard() {
             <span>Manage Events ({rootEvents.length})</span>
           </button>
 
-          {adminProfile?.role === "super_admin" && adminProfile?.is_active === true && (
+          {effectiveProfile?.role === "super_admin" && effectiveProfile?.is_active === true && (
             <button
               onClick={() => setActiveTab("team")}
               className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
@@ -926,8 +943,8 @@ export default function AdminDashboard() {
             </button>
           )}
 
-          {adminProfile?.role === "super_admin" &&
-            adminProfile?.is_active === true && (
+          {effectiveProfile?.role === "super_admin" &&
+            effectiveProfile?.is_active === true && (
               <button
                 onClick={() => setActiveTab("administrators")}
                 className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
@@ -1202,7 +1219,7 @@ export default function AdminDashboard() {
         {/* =========================================
             TAB 2: EXECUTIVE COMMITTEE MEMBERS
         ========================================== */}
-        {activeTab === "committee" && adminProfile?.role === "super_admin" && adminProfile?.is_active === true && (
+        {activeTab === "committee" && effectiveProfile?.role === "super_admin" && effectiveProfile?.is_active === true && (
           <div className="mt-8 grid gap-8 lg:grid-cols-12">
             {/* Left: Add ExeCom Member Form */}
             <div className="lg:col-span-5">
@@ -1674,13 +1691,13 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {activeTab === "team" && adminProfile?.role === "super_admin" && adminProfile?.is_active === true && (
+        {activeTab === "team" && effectiveProfile?.role === "super_admin" && effectiveProfile?.is_active === true && (
           <TeamManagement />
         )}
 
         {activeTab === "administrators" &&
-              adminProfile?.role === "super_admin" &&
-              adminProfile?.is_active === true && (
+              effectiveProfile?.role === "super_admin" &&
+              effectiveProfile?.is_active === true && (
                 <AdminManagement />
               )}
           </div>
