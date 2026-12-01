@@ -12,6 +12,7 @@ import { societies, departmentsInfo } from "../data/societiesData";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
 import TiltCard from "../components/TiltCard";
 import PeekCard from "../components/PeekCard";
+import ScrollDepth3D from "../components/ScrollDepth3D";
 
 export default function Societies() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -66,8 +67,8 @@ export default function Societies() {
   return (
     <section className="relative min-h-screen overflow-hidden bg-transparent px-4 pb-24 pt-32 sm:px-6 sm:pt-36 lg:px-12">
       {/* Background ambient glow */}
-      <div className="pointer-events-none absolute -right-32 top-10 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.35)_0%,rgba(2,132,199,0.20)_40%,transparent_70%)] blur-[75px]" />
-      <div className="pointer-events-none absolute -left-40 bottom-10 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.28)_0%,rgba(0,98,155,0.16)_40%,transparent_70%)] blur-[75px]" />
+      <div className="pointer-events-none absolute -right-32 top-10 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.14)_0%,rgba(2,132,199,0.07)_40%,transparent_70%)] blur-[75px]" />
+      <div className="pointer-events-none absolute -left-40 bottom-10 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.11)_0%,rgba(0,98,155,0.06)_40%,transparent_70%)] blur-[75px]" />
 
       <div className="relative mx-auto max-w-7xl">
         {/* Header and hero description */}
@@ -78,7 +79,7 @@ export default function Societies() {
           </div>
           <h1 className="text-4xl font-bold leading-tight tracking-tight text-[#10243A] sm:text-5xl lg:text-6xl">
             IEEE Societies at{" "}
-            <span className="bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] bg-clip-text text-transparent">
+            <span className="text-liquid-shimmer bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] bg-clip-text text-transparent">
               RNSIT
             </span>
           </h1>
@@ -93,7 +94,8 @@ export default function Societies() {
         </div>
 
         {/* Search controls */}
-        <Pop delay={0.15} className="mt-8 rounded-2xl border border-[#DCE5EC] bg-white/90 p-4 shadow-2xs backdrop-blur-sm sm:p-5">
+        <ScrollDepth3D intensity={0.65}>
+        <Pop delay={0.15} className="frosted-block mt-8 rounded-2xl border border-[#DCE5EC] bg-white/90 p-4 shadow-2xs backdrop-blur-sm sm:p-5">
           <div className="relative">
             <Search
               size={18}
@@ -119,6 +121,7 @@ export default function Societies() {
             )}
           </div>
         </Pop>
+        </ScrollDepth3D>
 
         {/* Department blocks */}
         <div className="mt-10">
@@ -140,7 +143,7 @@ export default function Societies() {
               <button
                 type="button"
                 onClick={() => setSearchQuery("")}
-                className="mt-5 rounded-full bg-[#00629B] px-5 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-[#004F7D]"
+                className="ui-btn-liquid mt-5 rounded-full bg-[#00629B] px-5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-[#004F7D]"
               >
                 Reset Search
               </button>
@@ -169,11 +172,11 @@ export default function Societies() {
                 <TiltCard className="h-full rounded-3xl">
                 <Link
                   href={`/societies/${dept.code.toLowerCase()}`}
-                  className="relative flex h-full flex-col justify-between rounded-3xl border border-[#DCE5EC] bg-white p-6 shadow-xs transition-[border-color] duration-300 group-hover:border-[#00629B]/40"
+                  className="frosted-block relative flex h-full flex-col justify-between rounded-3xl border border-[#DCE5EC] bg-white p-6 shadow-xs transition-[border-color] duration-300 group-hover:border-[#00629B]/40"
                 >
                   <div>
                     <div className="flex items-center justify-between gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#00629B] to-[#0284C7] font-bold text-white shadow-sm shadow-[#00629B]/30 transition-transform duration-300 group-hover:scale-[1.02]">
+                      <div className="ui-icon-lift flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#00629B] to-[#0284C7] font-bold text-white shadow-sm shadow-[#00629B]/30">
                         <span className="text-base font-extrabold tracking-wide">
                           {dept.code}
                         </span>

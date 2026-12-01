@@ -12,6 +12,9 @@ import {
 } from "lucide-react";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
 import PeekCard from "../components/PeekCard";
+import ScrollDepth3D from "../components/ScrollDepth3D";
+import LiquidSurface from "../components/LiquidSurface";
+import MagneticWrap from "../components/MagneticWrap";
 
 const IEEE_BENEFITS = [
   {
@@ -68,8 +71,8 @@ function Join() {
   return (
     <section className="relative min-h-screen overflow-hidden bg-transparent px-6 pt-28 pb-20 sm:px-8 sm:pt-32 lg:px-12">
       {/* Subtle blue background glows */}
-      <div className="pointer-events-none absolute -left-40 top-20 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.38)_0%,rgba(2,132,199,0.24)_40%,transparent_70%)] blur-[75px]" />
-      <div className="pointer-events-none absolute -right-40 bottom-20 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.3)_0%,rgba(0,98,155,0.18)_40%,transparent_70%)] blur-[75px]" />
+      <div className="pointer-events-none absolute -left-40 top-20 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.15)_0%,rgba(2,132,199,0.08)_40%,transparent_70%)] blur-[75px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-20 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.12)_0%,rgba(0,98,155,0.06)_40%,transparent_70%)] blur-[75px]" />
 
       <div className="relative mx-auto max-w-7xl">
         {/* =========================
@@ -79,7 +82,7 @@ function Join() {
           <Pop delay={0}>
           <h1 className="text-4xl font-bold tracking-tight text-[#10243A] sm:text-5xl lg:text-6xl">
             Join the IEEE{" "}
-            <span className="bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] bg-clip-text text-transparent">
+            <span className="text-liquid-shimmer bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] bg-clip-text text-transparent">
               Global Community
             </span>
           </h1>
@@ -97,7 +100,9 @@ function Join() {
         {/* =========================
             OFFICIAL PORTALS ACTION CARD
         ========================== */}
-        <Pop delay={0.15} className="mt-12 overflow-hidden rounded-3xl border border-[#00629B]/25 bg-gradient-to-br from-[#10243A] via-[#0B3A60] to-[#00629B] p-6 text-white shadow-xl sm:p-10">
+        <ScrollDepth3D className="mt-12" intensity={0.85}>
+        <LiquidSurface lift={false} className="rounded-3xl">
+        <Pop delay={0.15} className="overflow-hidden rounded-3xl border border-[#00629B]/25 bg-gradient-to-br from-[#10243A] via-[#0B3A60] to-[#00629B] p-6 text-white shadow-xl sm:p-10">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold backdrop-blur-md">
@@ -114,28 +119,34 @@ function Join() {
             </div>
 
             <div className="flex flex-col gap-3 sm:flex-row shrink-0">
+              <MagneticWrap>
               <a
                 href="https://www.ieee.org/membership/join/index.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-animate inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-500/30 transition hover:brightness-110"
+                className="ui-btn-liquid inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] px-6 py-3.5 text-sm font-bold text-white shadow-lg shadow-blue-500/30 hover:brightness-110"
               >
                 <span>Join IEEE (ieee.org)</span>
                 <ExternalLink size={16} />
               </a>
+              </MagneticWrap>
 
+              <MagneticWrap>
               <a
                 href="https://ieeebangalore.org/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="btn-animate inline-flex items-center justify-center gap-2 rounded-2xl border border-white/30 bg-white/10 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition hover:bg-white/20"
+                className="ui-btn-secondary inline-flex items-center justify-center gap-2 rounded-2xl border border-white/30 bg-white/10 px-5 py-3.5 text-sm font-semibold text-white backdrop-blur-md hover:bg-white/20"
               >
                 <span>IEEE Bangalore Section</span>
                 <ExternalLink size={15} />
               </a>
+              </MagneticWrap>
             </div>
           </div>
         </Pop>
+        </LiquidSurface>
+        </ScrollDepth3D>
 
         {/* =========================
             BENEFITS GRID
@@ -154,6 +165,7 @@ function Join() {
             </p>
           </Pop>
 
+          <ScrollDepth3D intensity={0.55}>
           <PopGroup className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {IEEE_BENEFITS.map((benefit) => {
               const Icon = benefit.icon;
@@ -176,15 +188,14 @@ function Join() {
                     ],
                   }}
                 >
-                <motion.div
-                  whileHover={{ y: -4, boxShadow: "0 18px 36px rgba(0,98,155,0.11)" }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="group flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-[border-color] duration-300 hover:border-[#00629B]/40"
+                <LiquidSurface className="h-full rounded-2xl">
+                <div
+                  className="frosted-block flex h-full flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-colors duration-300 group-hover:border-[#00629B]/40"
                 >
                   <div>
                     <div className="flex items-center justify-between">
                       <div
-                        className={`flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${benefit.color} text-white shadow-md transition-transform duration-300 group-hover:scale-[1.02]`}
+                        className={`ui-icon-lift flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br ${benefit.color} text-white shadow-md`}
                       >
                         <Icon size={22} />
                       </div>
@@ -206,12 +217,14 @@ function Join() {
                       Official IEEE Benefit
                     </span>
                   </div>
-                </motion.div>
+                </div>
+                </LiquidSurface>
                 </PeekCard>
                 </PopItem>
               );
             })}
           </PopGroup>
+          </ScrollDepth3D>
         </div>
 
         {/* =========================
@@ -224,7 +237,7 @@ function Join() {
               href="https://mail.google.com/mail/?view=cm&fs=1&to=ieeestudentbranchrnsit@gmail.com"
               target="_blank"
               rel="noreferrer"
-              className="font-semibold text-[#00629B] hover:underline"
+              className="ui-link-underline font-semibold text-[#00629B]"
             >
               Email us at ieeestudentbranchrnsit@gmail.com
             </a>
