@@ -437,6 +437,8 @@ export function AdminProvider({ children }) {
     if (typeof window === "undefined") return;
 
     let mounted = true;
+    let isVerifying = false;
+    let lastVerifiedUserId = null;
 
     const verifyAdminSession = async (session) => {
       if (!mounted) return;
@@ -449,31 +451,25 @@ export function AdminProvider({ children }) {
         setAdminUsersError(null);
         setRegistrations([]);
         setIsLoading(false);
+        lastVerifiedUserId = null;
         return;
       }
 
+      if (isVerifying && session.user.id === lastVerifiedUserId) {
+        return;
+      }
+
+      isVerifying = true;
+      lastVerifiedUserId = session.user.id;
+      setAuthUser(session.user);
+
       try {
-        const { data: isAdmin, error } = await supabase.rpc("is_admin");
-
-        if (!mounted) return;
-
-        if (error || isAdmin !== true) {
-          setIsAuthenticated(false);
-          setAuthUser(session.user);
-          setAdminProfile(null);
-          setAdminUsers([]);
-          setAdminUsersError(null);
-          setRegistrations([]);
-          setIsLoading(false);
-          return;
-        }
-
-        setAuthUser(session.user);
-
-        // Verify the administrator profile
+        // Verify the administrator profile directly via RPC
         const { data: profileData, error: profileError } = await supabase
           .rpc("get_current_admin_profile")
           .maybeSingle();
+
+        if (!mounted) return;
 
         if (
           profileError ||
@@ -512,6 +508,7 @@ export function AdminProvider({ children }) {
           setRegistrations([]);
         }
       } finally {
+        isVerifying = false;
         if (mounted) setIsLoading(false);
       }
     };
@@ -611,21 +608,35 @@ export function AdminProvider({ children }) {
     }
   }, [events, executiveCommittee, domains, isInitialized]);
 
+  
   // Google OAuth Sign-In
   const signInWithGoogle = async (redirectTo = "/admin") => {
     if (!supabase || !isSupabaseConfigured()) {
       return {
         success: false,
-        message: configStatus.error || "Supabase is not configured. Check the frontend .env.local values and restart the development server.",
+        message:
+          configStatus.error ||
+          "Supabase is not configured. Check your environment variables.",
       };
     }
 
     try {
-      const targetUrl = `${window.location.origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`;
+      // Build environment-specific callback URL
+      const callbackPath =
+        redirectTo && redirectTo !== "/admin"
+          ? `/auth/callback?next=${encodeURIComponent(redirectTo)}`
+          : "/auth/callback";
+
+      const targetUrl = new URL(
+        callbackPath,
+        window.location.origin
+      ).toString();
+
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
           redirectTo: targetUrl,
+          skipBrowserRedirect: true,
           queryParams: {
             access_type: "offline",
             prompt: "consent",
@@ -634,15 +645,31 @@ export function AdminProvider({ children }) {
       });
 
       if (error) {
-        return { success: false, message: error.message };
+        console.error("Supabase OAuth error:", error.message || error);
+        return {
+          success: false,
+          message: error.message || "Failed to initialize Google sign-in.",
+        };
       }
 
-      return { success: true, url: data?.url };
+      if (!data?.url) {
+        return {
+          success: false,
+          message: "Google sign-in URL was not generated.",
+        };
+      }
+
+      return {
+        success: true,
+        url: data.url,
+      };
     } catch (err) {
-      console.error("Google sign in failed:", err);
+      console.error("Google sign-in failed:", err);
+
       return {
         success: false,
-        message: "Failed to connect to Google OAuth service. Please check your network.",
+        message:
+          err.message || "Failed to connect to Google OAuth service.",
       };
     }
   };

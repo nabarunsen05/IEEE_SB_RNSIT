@@ -40,6 +40,7 @@ export default function EventRegistrationForm({ event, onClose }) {
   const max = isTeam ? Number(event.max_team_size || 2) : 1;
 
   const [group, setGroup] = useState(emptyGroup);
+  const [teamName, setTeamName] = useState("");
   const [leader, setLeader] = useState(emptyLeader);
   const [members, setMembers] = useState(() =>
     Array.from({ length: Math.max(0, min - 1) }, emptyMember)
@@ -76,6 +77,8 @@ export default function EventRegistrationForm({ event, onClose }) {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             group,
+            ...group,
+            team_name: isTeam ? teamName.trim() : "",
             leader: {
               ...leader,
               ieee_membership_number: leader.is_ieee_member
@@ -177,6 +180,15 @@ export default function EventRegistrationForm({ event, onClose }) {
         </h3>
 
         <div className="grid gap-3 sm:grid-cols-2">
+          {isTeam && (
+            <Field
+              label="Team name"
+              value={teamName}
+              onChange={setTeamName}
+              placeholder="Enter your team name"
+            />
+          )}
+
           <Field
             label="Department"
             value={group.department}

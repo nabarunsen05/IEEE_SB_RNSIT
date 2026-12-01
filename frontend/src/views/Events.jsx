@@ -300,11 +300,7 @@ function Events() {
                           : undefined,
                       photos: Array.isArray(event.photos) && event.photos.length > 0 ? event.photos : undefined,
                       href: `/events/${encodeURIComponent(event.id)}`,
-                      openLabel: "Open full page",
-                      links:
-                        !isPast && event.registration_url
-                          ? [{ label: "Register", href: event.registration_url, external: true }]
-                          : undefined,
+                      openLabel: isPast ? "View Event Details" : "Register for Event",
                     }}
                   >
                   <TiltCard className="h-full rounded-3xl">
@@ -350,13 +346,22 @@ function Events() {
                       </div>
 
                       <div className="mt-4 flex flex-col gap-2">
+<<<<<<< HEAD
                         <button type="button" onClick={() => handleExplore(event)} className="ui-btn-liquid flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#10243A] via-[#1A3856] to-[#10243A] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:from-[#00629B] hover:via-[#0074B5] hover:to-[#0086CE]">
                           View Event Details <ArrowRight size={16} />
                         </button>
                         {!isPast && event.registration_url && (
                           <a href={event.registration_url} target="_blank" rel="noopener noreferrer" className="ui-btn-secondary flex w-full items-center justify-center gap-2 rounded-xl border border-[#B8DCEC] bg-[#E6F4FB] px-4 py-2.5 text-sm font-semibold text-[#00629B] hover:bg-[#D6EFFB]">
+=======
+                        {isPast ? (
+                          <button type="button" onClick={() => handleExplore(event)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#10243A] via-[#1A3856] to-[#10243A] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-[#00629B] hover:via-[#0074B5] hover:to-[#0086CE]">
+                            View Event Details <ArrowRight size={16} />
+                          </button>
+                        ) : (
+                          <button type="button" onClick={() => handleExplore(event)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00629B] via-[#0074B5] to-[#0086CE] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110">
+>>>>>>> main
                             Register for Event <ArrowRight size={16} />
-                          </a>
+                          </button>
                         )}
                         {isPast && <p className="text-center text-[11px] font-medium uppercase tracking-wider text-slate-400">Event completed</p>}
                       </div>

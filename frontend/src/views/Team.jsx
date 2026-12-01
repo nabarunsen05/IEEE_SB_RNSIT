@@ -2,8 +2,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+<<<<<<< HEAD
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, ExternalLink, Mail, UserRound } from "lucide-react";
+=======
+import { motion } from "framer-motion";
+import { ExternalLink, Mail, UserRound } from "lucide-react";
+>>>>>>> main
 import { useAdmin } from "../context/AdminContext";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
 import PeekCard from "../components/PeekCard";
@@ -127,14 +132,59 @@ function PhotoProfileCard({
   );
 }
 
+function OfficeBearerProfile({ member }) {
+  return (
+    <PeekCard
+      className="h-full rounded-[24px]"
+      peekData={{
+        type: "Executive Committee (ExeCom)",
+        badge: "Office Bearer",
+        title: member.name,
+        subtitle: member.role || "Executive Leader",
+        image: member.image || undefined,
+        meta: [
+          { icon: "shield", label: "Designation", value: member.role || "ExeCom Member" },
+          ...(member.email ? [{ icon: "user", label: "Email", value: member.email }] : []),
+        ],
+        links: [
+          ...(member.linkedin ? [{ label: "LinkedIn Profile", href: member.linkedin, external: true }] : []),
+          ...(member.email ? [{ label: "Send Email", href: `mailto:${member.email}`, external: true }] : []),
+        ],
+      }}
+    >
+      <PhotoProfileCard
+        name={member.name}
+        role={member.role}
+        image={member.image}
+        linkedin={member.linkedin}
+        email={member.email}
+      />
+    </PeekCard>
+  );
+}
+
 export default function Team() {
+<<<<<<< HEAD
   const [openCommitteeId, setOpenCommitteeId] = useState(null);
   const shouldReduce = useReducedMotion();
+=======
+  const [activeCommitteeId, setActiveCommitteeId] = useState(null);
+>>>>>>> main
   const {
     executiveCommittee = [],
     branchCounsellor,
     studentCommittees = [],
   } = useAdmin();
+  const activeCommittee =
+    studentCommittees.find(
+      (committee, index) => String(committee.id ?? index) === activeCommitteeId
+    ) || studentCommittees[0];
+  const chairMember = executiveCommittee.find(
+    (member) => member.role?.trim().toLowerCase() === "student chair"
+  );
+  const otherOfficeBearers = executiveCommittee.filter(
+    (member) => member !== chairMember
+  );
 
   return (
     <section
@@ -208,30 +258,21 @@ export default function Team() {
           <Pop><SectionHeading>OFFICE BEARERS</SectionHeading></Pop>
 
           {executiveCommittee.length > 0 ? (
-            <PopGroup className="grid grid-cols-2 gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5">
-              {executiveCommittee.map((member) => (
-                <PopItem
-                  key={member.id || member.role || member.name}
-                  className="mx-auto w-full max-w-[230px]"
-                >
-                  <PeekCard
-                    className="h-full rounded-[24px]"
-                    peekData={{
-                      type: "Executive Committee (ExeCom)",
-                      badge: "Office Bearer",
-                      title: member.name,
-                      subtitle: member.role || "Executive Leader",
-                      image: member.image || undefined,
-                      meta: [
-                        { icon: "shield", label: "Designation", value: member.role || "ExeCom Member" },
-                        ...(member.email ? [{ icon: "user", label: "Email", value: member.email }] : []),
-                      ],
-                      links: [
-                        ...(member.linkedin ? [{ label: "LinkedIn Profile", href: member.linkedin, external: true }] : []),
-                        ...(member.email ? [{ label: "Send Email", href: `mailto:${member.email}`, external: true }] : []),
-                      ],
-                    }}
+            <>
+              {chairMember && (
+                <PopGroup className="mb-4 flex justify-center sm:mb-5">
+                  <PopItem className="w-full max-w-[230px]">
+                    <OfficeBearerProfile member={chairMember} />
+                  </PopItem>
+                </PopGroup>
+              )}
+              <PopGroup className="grid grid-cols-2 justify-center gap-4 sm:grid-cols-[repeat(auto-fit,minmax(230px,230px))] sm:gap-5">
+                {otherOfficeBearers.map((member) => (
+                  <PopItem
+                    key={member.id || member.role || member.name}
+                    className="mx-auto w-full max-w-[230px]"
                   >
+<<<<<<< HEAD
                     <LiquidSurface className="h-full rounded-[24px]">
                     <PhotoProfileCard
                       name={member.name}
@@ -245,6 +286,13 @@ export default function Team() {
                 </PopItem>
               ))}
             </PopGroup>
+=======
+                    <OfficeBearerProfile member={member} />
+                  </PopItem>
+                ))}
+              </PopGroup>
+            </>
+>>>>>>> main
           ) : (
             <Pop>
               <p className="rounded-2xl border border-dashed border-[#DCE5EC] bg-white/80 p-8 text-center text-sm text-slate-500">
@@ -258,6 +306,7 @@ export default function Team() {
         <section className="mt-24">
           <Pop><SectionHeading>STUDENT ACTIVITIES COMMITTEE (SAC)</SectionHeading></Pop>
 
+<<<<<<< HEAD
           <div className="space-y-3">
             {studentCommittees.map((committee, index) => {
               const committeeKey = String(committee.id ?? index);
@@ -269,34 +318,22 @@ export default function Team() {
                 <Pop key={committee.id || committee.name} delay={Math.min(index * 0.05, 0.25)}>
                 <section
                   className="frosted-block overflow-hidden rounded-2xl border border-[#DCE5EC] bg-white/90 shadow-[0_8px_24px_rgba(16,36,58,0.045)]"
+=======
+          {studentCommittees.length > 0 ? (
+            <>
+              <div className="mb-8 flex justify-center">
+                <div
+                  role="group"
+                  aria-label="Choose an SAC committee"
+                  className="flex max-w-full gap-1.5 overflow-x-auto rounded-2xl border border-[#DCE5EC] bg-[#EDF3F7] p-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+>>>>>>> main
                 >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    aria-controls={panelId}
-                    onClick={() => setOpenCommitteeId(isOpen ? null : committeeKey)}
-                    className="flex w-full items-center gap-4 px-4 py-4 text-left transition hover:bg-[#F5FAFD] sm:px-5"
-                  >
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#EAF6FC] text-[#00629B]">
-                      <span className="text-sm font-bold">
-                        {String(index + 1).padStart(2, "0")}
-                      </span>
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-bold text-[#10243A] sm:text-base">
-                        {committee.name}
-                      </span>
-                      <span className="mt-1 block text-xs text-slate-500">
-                        {members.length} {members.length === 1 ? "member" : "members"}
-                      </span>
-                    </span>
-                    <ChevronDown
-                      size={19}
-                      aria-hidden="true"
-                      className={`shrink-0 text-[#00629B] transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                    />
-                  </button>
+                  {studentCommittees.map((committee, index) => {
+                    const committeeKey = String(committee.id ?? index);
+                    const isActive =
+                      String(activeCommittee?.id ?? studentCommittees.indexOf(activeCommittee)) === committeeKey;
 
+<<<<<<< HEAD
                   <AnimatePresence initial={false}>
                   {isOpen && (
                     <motion.div
@@ -314,21 +351,72 @@ export default function Team() {
                             <PopItem
                               key={member.id || member.name}
                               className="mx-auto w-full max-w-[190px]"
+=======
+                    return (
+                      <button
+                        key={committee.id || committee.name}
+                        type="button"
+                        aria-pressed={isActive}
+                        onClick={() => setActiveCommitteeId(committeeKey)}
+                        className={[
+                          "shrink-0 rounded-xl px-5 py-3 text-sm font-semibold transition-colors",
+                          isActive
+                            ? "bg-[#10243A] text-white shadow-sm"
+                            : "text-[#526477] hover:bg-white hover:text-[#00629B]",
+                        ].join(" ")}
+                      >
+                        {committee.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {activeCommittee && (() => {
+                const members = activeCommittee.members || [];
+
+                return (
+                  <section key={activeCommittee.id || activeCommittee.name}>
+                    <Pop className="mb-7 text-center">
+                      <h4 className="text-xl font-bold tracking-wide text-[#10243A] sm:text-2xl">
+                        {activeCommittee.name}
+                      </h4>
+                      <p className="mt-2 text-sm text-[#526477]">
+                        {members.length} {members.length === 1 ? "member" : "members"}
+                      </p>
+                      <div className="mx-auto mt-3 h-1 w-12 rounded-full bg-[#00629B]/70" />
+                    </Pop>
+
+                    {members.length > 0 ? (
+                      <PopGroup
+                        className="grid grid-cols-2 justify-center gap-4 sm:grid-cols-[repeat(auto-fit,minmax(190px,190px))] sm:gap-5"
+                      >
+                        {members.map((member) => (
+                          <PopItem
+                            key={member.id || member.name}
+                            className="mx-auto w-full max-w-[190px]"
+                          >
+                            <PeekCard
+                              className="h-full rounded-[24px]"
+                              peekData={{
+                                type: "SAC Member",
+                                badge: activeCommittee.name || "Student Activities",
+                                title: member.name,
+                                subtitle: `${activeCommittee.name} Team`,
+                                image: member.image || undefined,
+                                meta: [
+                                  { icon: "user", label: "Team", value: activeCommittee.name },
+                                  { icon: "shield", label: "Committee", value: "Student Activities Committee (SAC)" },
+                                ],
+                              }}
+>>>>>>> main
                             >
-                              <PeekCard
-                                className="h-full rounded-[24px]"
-                                peekData={{
-                                  type: "SAC Member",
-                                  badge: committee.name || "Student Activities",
-                                  title: member.name,
-                                  subtitle: `${committee.name} Team`,
-                                  image: member.image || undefined,
-                                  meta: [
-                                    { icon: "user", label: "Team", value: committee.name },
-                                    { icon: "shield", label: "Committee", value: "Student Activities Committee (SAC)" },
-                                  ],
-                                }}
+                              <motion.div
+                                whileHover={{ y: -4, boxShadow: "0 16px 32px rgba(0,98,155,0.16)" }}
+                                transition={{ duration: 0.3, ease: "easeOut" }}
+                                className="rounded-[24px]"
                               >
+<<<<<<< HEAD
                                 <LiquidSurface className="h-full rounded-[24px]">
                                   <PhotoProfileCard
                                     name={member.name}
@@ -354,6 +442,32 @@ export default function Team() {
               );
             })}
           </div>
+=======
+                                <PhotoProfileCard
+                                  name={member.name}
+                                  image={member.image}
+                                  size="sac"
+                                />
+                              </motion.div>
+                            </PeekCard>
+                          </PopItem>
+                        ))}
+                      </PopGroup>
+                    ) : (
+                      <p className="rounded-2xl border border-dashed border-[#DCE5EC] bg-white/80 p-8 text-center text-sm text-slate-500">
+                        Members will be announced soon.
+                      </p>
+                    )}
+                  </section>
+                );
+              })()}
+            </>
+          ) : (
+            <p className="rounded-2xl border border-dashed border-[#DCE5EC] bg-white/80 p-8 text-center text-sm text-slate-500">
+              SAC committees will be announced soon.
+            </p>
+          )}
+>>>>>>> main
         </section>
 
       </div>
