@@ -312,7 +312,7 @@ export default function Team() {
 
                     {members.length > 0 ? (
                       <PopGroup
-                        className="grid grid-cols-2 justify-center gap-4 sm:grid-cols-3 sm:gap-5 lg:grid-cols-4 xl:grid-cols-5"
+                        className="grid grid-cols-2 justify-center gap-4 sm:grid-cols-[repeat(auto-fit,minmax(190px,190px))] sm:gap-5"
                       >
                         {members.map((member) => (
                           <PopItem
