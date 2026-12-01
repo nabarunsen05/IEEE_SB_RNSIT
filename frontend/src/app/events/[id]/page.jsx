@@ -258,10 +258,10 @@ export default function EventDetailsPage() {
 
           <div className="p-6 sm:p-9">
             {!isCompleted && (
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 <div className="rounded-2xl bg-[#F4F8FB] p-4"><CalendarDays size={18} className="text-[#00629B]" /><p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#8190A0]">Date</p><p className="mt-1 text-sm font-semibold text-[#10243A]">{getDateRangeLabel(event.date)} {event.month} {event.year}</p></div>
                 <div className="rounded-2xl bg-[#F4F8FB] p-4"><Clock size={18} className="text-[#00629B]" /><p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#8190A0]">Time</p><p className="mt-1 text-sm font-semibold text-[#10243A]">{event.time || "To be announced"}</p></div>
-                <div className="rounded-2xl bg-[#F4F8FB] p-4"><MapPin size={18} className="text-[#00629B]" /><p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#8190A0]">Venue</p><p className="mt-1 text-sm font-semibold text-[#10243A]">{event.venue || "To be announced"}</p></div>
+                <div className="col-span-2 rounded-2xl bg-[#F4F8FB] p-4 sm:col-span-1"><MapPin size={18} className="text-[#00629B]" /><p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#8190A0]">Venue</p><p className="mt-1 text-sm font-semibold text-[#10243A]">{event.venue || "To be announced"}</p></div>
               </div>
             )}
 
