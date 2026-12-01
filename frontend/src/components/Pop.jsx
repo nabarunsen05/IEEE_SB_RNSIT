@@ -41,11 +41,15 @@ export default function Pop({ children, delay = 0, className = "" }) {
   );
 }
 
-export function PopGroup({ children, className = "", amount = "some" }) {
+export function PopGroup({ children, className = "", amount = "some", style }) {
   const shouldReduce = useReducedMotion();
 
   if (shouldReduce) {
-    return <div className={className || undefined}>{children}</div>;
+    return (
+      <div className={className || undefined} style={style}>
+        {children}
+      </div>
+    );
   }
 
   return (
@@ -55,6 +59,7 @@ export function PopGroup({ children, className = "", amount = "some" }) {
       whileInView="visible"
       viewport={{ once: false, amount }}
       className={className}
+      style={style}
     >
       {children}
     </motion.div>

@@ -1,8 +1,21 @@
 import "./globals.css";
+import { Inter, Space_Grotesk } from "next/font/google";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import ScrollProgress from "../components/ScrollProgress";
 import { Providers } from "./providers";
+
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ["latin"],
+  variable: "--font-space-grotesk",
+  display: "swap",
+});
 
 export const metadata = {
   title: "IEEE Student Branch | RNSIT",
@@ -16,7 +29,11 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth">
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${spaceGrotesk.variable}`}
+    >
       <body className="relative min-h-screen bg-[#F0F9FF] text-[#10243A] antialiased selection:bg-[#00629B] selection:text-white flex flex-col justify-between">
         {/* =========================================================
             STATIC LIGHT-THEME BLUE BACKGROUND FLAIRS
