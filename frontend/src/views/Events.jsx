@@ -11,6 +11,7 @@ import { useAdmin } from "../context/AdminContext";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
 import TiltCard from "../components/TiltCard";
 import PeekCard from "../components/PeekCard";
+import ScrollDepth3D from "../components/ScrollDepth3D";
 
 function EventCardSlideshow({ images, title }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -124,6 +125,7 @@ function Events() {
   const [galleryEvent, setGalleryEvent] = useState(null);
   const [currentPhotoIdx, setCurrentPhotoIdx] = useState(0);
   const router = useRouter();
+  const shouldReduce = useReducedMotion();
 
   const mainEvents = useMemo(
     () => events.filter((event) => !event.parent_event_id),
@@ -186,8 +188,8 @@ function Events() {
 
   return (
     <section id="events" className="relative min-h-screen overflow-hidden bg-transparent pt-28 pb-24 sm:pt-32 sm:pb-28">
-      <div className="pointer-events-none absolute -left-40 top-20 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.38)_0%,rgba(2,132,199,0.22)_40%,transparent_70%)] blur-[75px]" />
-      <div className="pointer-events-none absolute -right-40 bottom-20 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.3)_0%,rgba(0,98,155,0.18)_40%,transparent_70%)] blur-[75px]" />
+      <div className="pointer-events-none absolute -left-40 top-20 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.15)_0%,rgba(2,132,199,0.08)_40%,transparent_70%)] blur-[75px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-20 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.12)_0%,rgba(0,98,155,0.06)_40%,transparent_70%)] blur-[75px]" />
 
       <div className="relative mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
@@ -195,7 +197,7 @@ function Events() {
             <Pop delay={0}>
             <h2 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight text-[#10243A] sm:text-5xl">
               Learn. Connect.
-              <span className="bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] bg-clip-text text-transparent"> Experience at RNSIT.</span>
+              <span className="text-liquid-shimmer bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] bg-clip-text text-transparent"> Experience at RNSIT.</span>
             </h2>
             </Pop>
             <Pop delay={0.1}>
@@ -206,16 +208,25 @@ function Events() {
           </div>
         </div>
 
-        <Pop delay={0.1} className="mt-12 flex flex-col gap-4 rounded-2xl border border-[#DCE5EC] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+        <ScrollDepth3D intensity={0.65}>
+        <Pop delay={0.1} className="frosted-block mt-12 flex flex-col gap-4 rounded-2xl border border-[#DCE5EC] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <span className="mr-1 hidden items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#647588] sm:inline-flex"><Filter size={14} className="text-[#00629B]" /> Filter:</span>
             {categories.map((cat) => {
               const count = cat === "ALL" ? mainEvents.length : mainEvents.filter((event) => event.category?.toUpperCase() === cat.toUpperCase()).length;
               const isSelected = selectedCategory.toUpperCase() === cat.toUpperCase();
               return (
-                <button key={cat} type="button" onClick={() => setSelectedCategory(cat)} className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${isSelected ? "bg-gradient-to-r from-[#00629B] via-[#0074B5] to-[#0086CE] text-white shadow-md shadow-[#00629B]/20" : "border border-slate-200/80 bg-slate-50/80 text-[#526477] hover:border-blue-200 hover:bg-sky-50/60 hover:text-[#10243A]"}`}>
-                  <span>{cat}</span>
-                  <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] ${isSelected ? "bg-white/20 text-white" : "bg-[#E6F4FB] text-[#00629B]"}`}>{count}</span>
+                <button key={cat} type="button" onClick={() => setSelectedCategory(cat)} className={`relative rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${isSelected ? "text-white" : "border border-slate-200/80 bg-slate-50/80 text-[#526477] hover:border-blue-200 hover:bg-sky-50/60 hover:text-[#10243A]"}`}>
+                  {isSelected && (
+                    <motion.span
+                      layoutId={shouldReduce ? undefined : "events-filter-liquid-pill"}
+                      transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                      className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-r from-[#00629B] via-[#0074B5] to-[#0086CE] shadow-md shadow-[#00629B]/20"
+                      aria-hidden="true"
+                    />
+                  )}
+                  <span className="relative z-10">{cat}</span>
+                  <span className={`relative z-10 ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] ${isSelected ? "bg-white/20 text-white" : "bg-[#E6F4FB] text-[#00629B]"}`}>{count}</span>
                 </button>
               );
             })}
@@ -226,6 +237,7 @@ function Events() {
             {searchQuery && <button type="button" onClick={() => setSearchQuery("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#647588] hover:text-[#10243A]" aria-label="Clear search"><X size={14} /></button>}
           </div>
         </Pop>
+        </ScrollDepth3D>
 
         <div id="events-grid">
           {isEventsLoading ? (
@@ -237,7 +249,7 @@ function Events() {
               <Layers className="mx-auto text-[#00629B]" size={44} />
               <h3 className="mt-4 text-xl font-bold text-[#10243A]">No Matching Events Found</h3>
               <p className="mt-2 text-sm text-[#526477]">{searchQuery || selectedCategory !== "ALL" ? "No events match the selected filter or search keyword." : "Check back soon for new workshops, technical competitions, and hackathons."}</p>
-              {(searchQuery || selectedCategory !== "ALL") && <button type="button" onClick={handleViewAll} className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#00629B] to-[#0074B5] px-5 py-2.5 text-xs font-semibold text-white shadow-md transition hover:scale-105">Reset Filters & View All</button>}
+              {(searchQuery || selectedCategory !== "ALL") && <button type="button" onClick={handleViewAll} className="ui-btn-liquid mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#00629B] to-[#0074B5] px-5 py-2.5 text-xs font-semibold text-white shadow-md">Reset Filters & View All</button>}
             </Pop>
           ) : (
             <PopGroup className="mt-8 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
@@ -297,7 +309,7 @@ function Events() {
                   >
                   <TiltCard className="h-full rounded-3xl">
                   <article
-                    className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-[#DCE5EC] bg-white shadow-[0_8px_24px_rgba(16,36,58,0.06)] transition-[border-color] duration-300 group-hover:border-[#00629B]/35"
+                    className="frosted-block relative flex h-full flex-col overflow-hidden rounded-3xl border border-[#DCE5EC] bg-white shadow-[0_8px_24px_rgba(16,36,58,0.06)] transition-[border-color] duration-300 group-hover:border-[#00629B]/35"
                   >
                     <div className={`relative h-40 shrink-0 overflow-hidden bg-gradient-to-br ${getEventHeaderGradient(event.category)} p-5`}>
                       <EventCardSlideshow images={slideshowImages} title={event.title} />
@@ -338,11 +350,11 @@ function Events() {
                       </div>
 
                       <div className="mt-4 flex flex-col gap-2">
-                        <button type="button" onClick={() => handleExplore(event)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#10243A] via-[#1A3856] to-[#10243A] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-[#00629B] hover:via-[#0074B5] hover:to-[#0086CE]">
+                        <button type="button" onClick={() => handleExplore(event)} className="ui-btn-liquid flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#10243A] via-[#1A3856] to-[#10243A] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:from-[#00629B] hover:via-[#0074B5] hover:to-[#0086CE]">
                           View Event Details <ArrowRight size={16} />
                         </button>
                         {!isPast && event.registration_url && (
-                          <a href={event.registration_url} target="_blank" rel="noopener noreferrer" className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#B8DCEC] bg-[#E6F4FB] px-4 py-2.5 text-sm font-semibold text-[#00629B] transition hover:bg-[#D6EFFB]">
+                          <a href={event.registration_url} target="_blank" rel="noopener noreferrer" className="ui-btn-secondary flex w-full items-center justify-center gap-2 rounded-xl border border-[#B8DCEC] bg-[#E6F4FB] px-4 py-2.5 text-sm font-semibold text-[#00629B] hover:bg-[#D6EFFB]">
                             Register for Event <ArrowRight size={16} />
                           </a>
                         )}
@@ -360,8 +372,8 @@ function Events() {
         </div>
 
         {galleryEvent?.photos?.length > 0 && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md sm:p-6" onClick={handleCloseGallery}>
-            <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0F172A] text-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="ui-modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md sm:p-6" onClick={handleCloseGallery}>
+            <div className="ui-modal-panel relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0F172A] text-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
                 <div className="min-w-0 pr-4">
                   <div className="flex items-center gap-2">

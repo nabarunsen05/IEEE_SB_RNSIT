@@ -2,11 +2,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ChevronDown, ExternalLink, Mail, UserRound } from "lucide-react";
 import { useAdmin } from "../context/AdminContext";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
 import PeekCard from "../components/PeekCard";
+import ScrollDepth3D from "../components/ScrollDepth3D";
+import LiquidSurface from "../components/LiquidSurface";
 
 function SectionHeading({ children }) {
   return (
@@ -65,10 +67,7 @@ function PhotoProfileCard({
           loading="lazy"
           decoding="async"
           onError={() => setImageFailed(true)}
-          className={[
-            "absolute inset-0 h-full w-full object-cover",
-            isCounsellor ? "transition-transform duration-300 group-hover:scale-[1.02]" : "",
-          ].join(" ")}
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-[1.04]"
         />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-[#B9DCEC] via-[#DCEEF6] to-[#8CBFD9]">
@@ -130,6 +129,7 @@ function PhotoProfileCard({
 
 export default function Team() {
   const [openCommitteeId, setOpenCommitteeId] = useState(null);
+  const shouldReduce = useReducedMotion();
   const {
     executiveCommittee = [],
     branchCounsellor,
@@ -142,9 +142,9 @@ export default function Team() {
       className="relative min-h-screen overflow-hidden bg-transparent pt-28 pb-24 sm:pt-32 sm:pb-28"
     >
       {/* Background accents */}
-      <div className="pointer-events-none absolute -left-40 top-40 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.25)_0%,rgba(2,132,199,0.14)_40%,transparent_70%)] blur-[75px]" />
+      <div className="pointer-events-none absolute -left-40 top-40 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.11)_0%,rgba(2,132,199,0.06)_40%,transparent_70%)] blur-[75px]" />
 
-      <div className="pointer-events-none absolute -right-40 bottom-40 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.2)_0%,rgba(0,98,155,0.12)_40%,transparent_70%)] blur-[75px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-40 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.09)_0%,rgba(0,98,155,0.05)_40%,transparent_70%)] blur-[75px]" />
 
       <div className="relative mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
         {/* Page heading */}
@@ -152,7 +152,7 @@ export default function Team() {
           <Pop delay={0}>
           <h2 className="text-4xl font-bold leading-tight tracking-tight text-[#10243A] sm:text-5xl lg:text-[clamp(3rem,4.6vw,4.25rem)]">
             Meet our{" "}
-            <span className="bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] bg-clip-text text-transparent">
+            <span className="text-liquid-shimmer bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] bg-clip-text text-transparent">
               Team
             </span>
           </h2>
@@ -170,6 +170,7 @@ export default function Team() {
           <section className="mt-16">
             <Pop><SectionHeading>BRANCH COUNSELLOR</SectionHeading></Pop>
 
+            <ScrollDepth3D intensity={0.75}>
             <Pop delay={0.1} className="flex justify-center">
               <div className="w-full max-w-[230px]">
                 <PeekCard
@@ -187,15 +188,18 @@ export default function Team() {
                     ],
                   }}
                 >
+                  <LiquidSurface className="w-full rounded-[24px]">
                   <PhotoProfileCard
                     name={branchCounsellor.name}
                     role="Branch Counsellor"
                     image={branchCounsellor.image}
                     size="counsellor"
                   />
+                  </LiquidSurface>
                 </PeekCard>
               </div>
             </Pop>
+            </ScrollDepth3D>
           </section>
         )}
 
@@ -228,6 +232,7 @@ export default function Team() {
                       ],
                     }}
                   >
+                    <LiquidSurface className="h-full rounded-[24px]">
                     <PhotoProfileCard
                       name={member.name}
                       role={member.role}
@@ -235,6 +240,7 @@ export default function Team() {
                       linkedin={member.linkedin}
                       email={member.email}
                     />
+                    </LiquidSurface>
                   </PeekCard>
                 </PopItem>
               ))}
@@ -260,9 +266,9 @@ export default function Team() {
               const members = committee.members || [];
 
               return (
+                <Pop key={committee.id || committee.name} delay={Math.min(index * 0.05, 0.25)}>
                 <section
-                  key={committee.id || committee.name}
-                  className="overflow-hidden rounded-2xl border border-[#DCE5EC] bg-white/90 shadow-[0_8px_24px_rgba(16,36,58,0.045)]"
+                  className="frosted-block overflow-hidden rounded-2xl border border-[#DCE5EC] bg-white/90 shadow-[0_8px_24px_rgba(16,36,58,0.045)]"
                 >
                   <button
                     type="button"
@@ -291,8 +297,17 @@ export default function Team() {
                     />
                   </button>
 
+                  <AnimatePresence initial={false}>
                   {isOpen && (
-                    <div id={panelId} className="border-t border-[#E7EEF4] px-4 py-5 sm:px-5">
+                    <motion.div
+                      id={panelId}
+                      initial={shouldReduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                      animate={shouldReduce ? { opacity: 1 } : { opacity: 1, height: "auto" }}
+                      exit={shouldReduce ? { opacity: 0 } : { opacity: 0, height: 0 }}
+                      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                      className="overflow-hidden border-t border-[#E7EEF4]"
+                    >
+                      <div className="px-4 py-5 sm:px-5">
                       {members.length > 0 ? (
                         <PopGroup className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                           {members.map((member) => (
@@ -314,17 +329,13 @@ export default function Team() {
                                   ],
                                 }}
                               >
-                                <motion.div
-                                  whileHover={{ y: -4, boxShadow: "0 16px 32px rgba(0,98,155,0.16)" }}
-                                  transition={{ duration: 0.3, ease: "easeOut" }}
-                                  className="rounded-[24px]"
-                                >
+                                <LiquidSurface className="h-full rounded-[24px]">
                                   <PhotoProfileCard
                                     name={member.name}
                                     image={member.image}
                                     size="sac"
                                   />
-                                </motion.div>
+                                </LiquidSurface>
                               </PeekCard>
                             </PopItem>
                           ))}
@@ -334,9 +345,12 @@ export default function Team() {
                           Members will be announced soon.
                         </p>
                       )}
-                    </div>
+                      </div>
+                    </motion.div>
                   )}
+                  </AnimatePresence>
                 </section>
+                </Pop>
               );
             })}
           </div>

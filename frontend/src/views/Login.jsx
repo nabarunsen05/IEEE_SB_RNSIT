@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useAdmin } from "../context/AdminContext";
 import Pop from "../components/Pop";
+import LiquidSurface from "../components/LiquidSurface";
 
 export default function Login({ initialError, initialEmail }) {
   const { isAuthenticated, signInWithGoogle, logout } = useAdmin();
@@ -59,14 +60,15 @@ export default function Login({ initialError, initialEmail }) {
   };
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#F3F7FA] px-4 py-24 sm:px-6 lg:px-8">
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-[#F3F7FA]/75 px-4 py-24 sm:px-6 lg:px-8">
       {/* Background glowing orbs */}
       <div className="pointer-events-none absolute -left-32 top-1/4 h-96 w-96 rounded-full bg-[#E6F4FB] blur-3xl" />
       <div className="pointer-events-none absolute -right-32 bottom-1/4 h-96 w-96 rounded-full bg-[#E6F4FB] blur-3xl" />
 
       <Pop className="relative w-full max-w-md">
+        <LiquidSurface lift={false} className="rounded-3xl">
         {isAuthenticated ? (
-          <div className="rounded-3xl border border-[#DCE6EF] bg-white p-8 shadow-[0_18px_55px_rgba(16,36,58,0.10)] text-center">
+          <div className="frosted-block rounded-3xl border border-[#DCE6EF] bg-white p-8 shadow-[0_18px_55px_rgba(16,36,58,0.10)] text-center">
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl border border-[#A8D8EF] bg-[#E6F4FB] text-[#00629B]">
               <ShieldCheck size={36} />
             </div>
@@ -83,7 +85,7 @@ export default function Login({ initialError, initialEmail }) {
               <button
                 type="button"
                 onClick={() => router.push("/admin")}
-                className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00629B] to-[#0077B8] px-5 py-3 font-semibold text-white shadow-lg shadow-[#00629B]/25 transition hover:scale-[1.02] active:scale-[0.98]"
+                className="ui-btn-liquid flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00629B] to-[#0077B8] px-5 py-3 font-semibold text-white shadow-lg shadow-[#00629B]/25"
               >
                 <span>Go to Admin Dashboard</span>
                 <ArrowRight size={18} />
@@ -94,7 +96,7 @@ export default function Login({ initialError, initialEmail }) {
                 onClick={async () => {
                   await logout();
                 }}
-                className="flex items-center justify-center gap-2 rounded-xl border border-[#DCE6EF] bg-white px-5 py-3 font-medium text-slate-600 transition hover:bg-[#F1F5F9]"
+                className="ui-btn-secondary flex items-center justify-center gap-2 rounded-xl border border-[#DCE6EF] bg-white px-5 py-3 font-medium text-slate-600 hover:bg-[#F1F5F9]"
               >
                 <LogOut size={16} />
                 <span>Sign Out</span>
@@ -102,7 +104,7 @@ export default function Login({ initialError, initialEmail }) {
             </div>
           </div>
         ) : (
-          <div className="rounded-3xl border border-[#DCE6EF] bg-white p-8 shadow-[0_18px_55px_rgba(16,36,58,0.10)]">
+          <div className="frosted-block rounded-3xl border border-[#DCE6EF] bg-white p-8 shadow-[0_18px_55px_rgba(16,36,58,0.10)]">
             {/* Header */}
             <div className="text-center">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#B8DCEC] bg-[#E6F4FB] text-[#00629B] shadow-sm">
@@ -111,7 +113,7 @@ export default function Login({ initialError, initialEmail }) {
 
               <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#10243A] sm:text-3xl">
                 Admin{" "}
-                <span className="bg-gradient-to-r from-[#00629B] to-[#29A9E0] bg-clip-text text-transparent">
+                <span className="text-liquid-shimmer bg-gradient-to-r from-[#00629B] to-[#29A9E0] bg-clip-text text-transparent">
                   Portal
                 </span>
               </h1>
@@ -143,7 +145,7 @@ export default function Login({ initialError, initialEmail }) {
                 type="button"
                 onClick={handleGoogleSignIn}
                 disabled={isSigningIn}
-                className="group flex w-full items-center justify-center gap-3 rounded-xl border border-[#DCE6EF] bg-white px-5 py-3.5 text-sm font-semibold text-[#10243A] shadow-sm transition hover:border-[#29A9E0] hover:bg-[#F8FAFC] hover:shadow-md active:scale-[0.99] disabled:opacity-60"
+                className="ui-btn-secondary group flex w-full items-center justify-center gap-3 rounded-xl border border-[#DCE6EF] bg-white px-5 py-3.5 text-sm font-semibold text-[#10243A] shadow-sm hover:border-[#29A9E0] hover:bg-[#F8FAFC] disabled:opacity-60"
               >
                 {isSigningIn ? (
                   <>
@@ -187,13 +189,14 @@ export default function Login({ initialError, initialEmail }) {
             <div className="mt-6 text-center">
               <Link
                 href="/"
-                className="text-xs text-slate-500 transition hover:text-[#00629B]"
+                className="ui-link-underline text-xs text-slate-500 transition hover:text-[#00629B]"
               >
                 ← Return to Public Website
               </Link>
             </div>
           </div>
         )}
+        </LiquidSurface>
       </Pop>
     </div>
   );

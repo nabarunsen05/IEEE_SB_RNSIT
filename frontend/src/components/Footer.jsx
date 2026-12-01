@@ -162,8 +162,8 @@ export default function Footer() {
                     href="/"
                     className="group inline-flex items-center gap-1.5 transition-colors hover:text-[#29A9E0]"
                   >
-                    <span className="h-1 w-1 rounded-full bg-slate-600 transition-colors group-hover:bg-[#29A9E0]" />
-                    <span>Home</span>
+                    <span className="h-1 w-1 rounded-full bg-slate-600 transition-all group-hover:scale-125 group-hover:bg-[#29A9E0]" />
+                    <span className="transition-transform group-hover:translate-x-0.5">Home</span>
                   </Link>
                 </li>
                 <li>
@@ -171,8 +171,8 @@ export default function Footer() {
                     href="/about"
                     className="group inline-flex items-center gap-1.5 transition-colors hover:text-[#29A9E0]"
                   >
-                    <span className="h-1 w-1 rounded-full bg-slate-600 transition-colors group-hover:bg-[#29A9E0]" />
-                    <span>About SB</span>
+                    <span className="h-1 w-1 rounded-full bg-slate-600 transition-all group-hover:scale-125 group-hover:bg-[#29A9E0]" />
+                    <span className="transition-transform group-hover:translate-x-0.5">About SB</span>
                   </Link>
                 </li>
                 <li>
@@ -180,8 +180,8 @@ export default function Footer() {
                     href="/events"
                     className="group inline-flex items-center gap-1.5 transition-colors hover:text-[#29A9E0]"
                   >
-                    <span className="h-1 w-1 rounded-full bg-slate-600 transition-colors group-hover:bg-[#29A9E0]" />
-                    <span>Events</span>
+                    <span className="h-1 w-1 rounded-full bg-slate-600 transition-all group-hover:scale-125 group-hover:bg-[#29A9E0]" />
+                    <span className="transition-transform group-hover:translate-x-0.5">Events</span>
                   </Link>
                 </li>
                 <li>
@@ -189,8 +189,8 @@ export default function Footer() {
                     href="/team"
                     className="group inline-flex items-center gap-1.5 transition-colors hover:text-[#29A9E0]"
                   >
-                    <span className="h-1 w-1 rounded-full bg-slate-600 transition-colors group-hover:bg-[#29A9E0]" />
-                    <span>ExeCom</span>
+                    <span className="h-1 w-1 rounded-full bg-slate-600 transition-all group-hover:scale-125 group-hover:bg-[#29A9E0]" />
+                    <span className="transition-transform group-hover:translate-x-0.5">ExeCom</span>
                   </Link>
                 </li>
               </ul>
@@ -242,7 +242,7 @@ export default function Footer() {
                 <div>
                   <p className="font-semibold text-slate-300 text-[11px] sm:text-xs">SB Chair</p>
                   <p>
-                    <a href="tel:+919606592647" className="hover:text-[#29A9E0] transition-colors text-cyan-300">
+                    <a href="tel:+919606592647" className="ui-link-underline hover:text-[#29A9E0] transition-colors text-cyan-300">
                       +91 96065 92647
                     </a>
                   </p>
@@ -261,7 +261,7 @@ export default function Footer() {
                       href="https://mail.google.com/mail/?view=cm&fs=1&to=ieeestudentbranchrnsit@gmail.com"
                       target="_blank"
                       rel="noreferrer"
-                      className="hover:text-[#29A9E0] transition-colors break-all"
+                      className="ui-link-underline hover:text-[#29A9E0] transition-colors break-all"
                     >
                       ieeestudentbranchrnsit@gmail.com
                     </a>

@@ -32,6 +32,8 @@ import {
 import { departmentsInfo, societies } from "../data/societiesData";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
 import PeekCard from "../components/PeekCard";
+import ScrollDepth3D from "../components/ScrollDepth3D";
+import LiquidSurface from "../components/LiquidSurface";
 
 // Map icon string names to actual Lucide components
 const iconMap = {
@@ -90,8 +92,8 @@ export default function SocietyDetail({ deptCode, societySlug }) {
   return (
     <section className="relative min-h-screen overflow-hidden bg-transparent px-4 pb-24 pt-32 sm:px-6 sm:pt-36 lg:px-12">
       {/* Background ambient glow */}
-      <div className="pointer-events-none absolute -right-32 top-10 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.35)_0%,rgba(2,132,199,0.20)_40%,transparent_70%)] blur-[75px]" />
-      <div className="pointer-events-none absolute -left-40 bottom-10 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.28)_0%,rgba(0,98,155,0.16)_40%,transparent_70%)] blur-[75px]" />
+      <div className="pointer-events-none absolute -right-32 top-10 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.14)_0%,rgba(2,132,199,0.07)_40%,transparent_70%)] blur-[75px]" />
+      <div className="pointer-events-none absolute -left-40 bottom-10 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.11)_0%,rgba(0,98,155,0.06)_40%,transparent_70%)] blur-[75px]" />
 
       <div className="relative mx-auto max-w-5xl">
         {/* =========================================
@@ -127,8 +129,10 @@ export default function SocietyDetail({ deptCode, societySlug }) {
         {/* =========================================
             SOCIETY HERO BANNER
         ========================================== */}
-        <Pop className="overflow-hidden rounded-3xl border border-[#DCE5EC] bg-white shadow-[0_12px_40px_rgba(16,36,58,0.07)]">
-          <div className="h-1.5 w-full bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0]" />
+        <ScrollDepth3D intensity={0.75}>
+        <LiquidSurface lift={false} className="rounded-3xl">
+        <Pop className="frosted-block overflow-hidden rounded-3xl border border-[#DCE5EC] bg-white shadow-[0_12px_40px_rgba(16,36,58,0.07)]">
+          <div className="ui-accent-bar h-1.5 w-full bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0]" />
 
           <div className="bg-gradient-to-r from-slate-50/90 via-white to-sky-50/50 p-6 sm:p-10">
             <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
@@ -173,6 +177,8 @@ export default function SocietyDetail({ deptCode, societySlug }) {
             </div>
           </div>
         </Pop>
+        </LiquidSurface>
+        </ScrollDepth3D>
 
         {/* =========================================
             ABOUT SECTION
@@ -194,9 +200,10 @@ export default function SocietyDetail({ deptCode, societySlug }) {
               tags: society.focusAreas,
             }}
           >
-          <div className="h-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs">
+          <LiquidSurface className="h-full rounded-2xl">
+          <div className="frosted-block h-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-8 shadow-xs">
             <div className="flex items-center gap-3 mb-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#E6F4FB] to-sky-100 text-[#00629B]">
+              <div className="ui-icon-lift flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#E6F4FB] to-sky-100 text-[#00629B]">
                 <BookOpen size={20} />
               </div>
               <h2 className="text-xl font-bold text-[#10243A]">About</h2>
@@ -205,6 +212,7 @@ export default function SocietyDetail({ deptCode, societySlug }) {
               {society.about}
             </p>
           </div>
+          </LiquidSurface>
           </PeekCard>
           </PopItem>
 
@@ -223,9 +231,10 @@ export default function SocietyDetail({ deptCode, societySlug }) {
               ],
             }}
           >
-          <div className="h-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
+          <LiquidSurface className="h-full rounded-2xl">
+          <div className="frosted-block h-full overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
             <div className="flex items-center gap-3 mb-5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#E6F4FB] to-sky-100 text-[#00629B]">
+              <div className="ui-icon-lift flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#E6F4FB] to-sky-100 text-[#00629B]">
                 <GraduationCap size={20} />
               </div>
               <h2 className="text-lg font-bold text-[#10243A]">Faculty Advisor</h2>
@@ -245,6 +254,7 @@ export default function SocietyDetail({ deptCode, societySlug }) {
               </div>
             </div>
           </div>
+          </LiquidSurface>
           </PeekCard>
           </PopItem>
         </PopGroup>

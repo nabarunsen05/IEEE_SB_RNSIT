@@ -13,6 +13,8 @@ import { useAdmin } from "../../../context/AdminContext";
 import { supabase } from "../../../lib/supabase";
 import EventRegistrationForm from "../../../components/events/EventRegistrationForm";
 import Pop, { PopGroup, PopItem } from "../../../components/Pop";
+import ScrollDepth3D from "../../../components/ScrollDepth3D";
+import LiquidSurface from "../../../components/LiquidSurface";
 
 function getChildren(events, parentId) {
   if (!Array.isArray(events) || !parentId) return [];
@@ -70,7 +72,7 @@ function NestedEvent({ event, events, depth = 0, onOpenGallery }) {
   const children = getChildren(events, event.id);
   const isCompleted = event.status === "completed";
   return (
-    <details className={`group overflow-hidden rounded-2xl border border-[#DCE5EC] bg-white shadow-sm transition hover:border-[#B8DCEC] ${depth ? "ml-3 sm:ml-6" : ""}`}>
+    <details className={`frosted-block ui-accordion-item group overflow-hidden rounded-2xl border border-[#DCE5EC] bg-white shadow-sm hover:border-[#B8DCEC] ${depth ? "ml-3 sm:ml-6" : ""}`}>
       <summary className="flex cursor-pointer list-none items-center gap-4 px-4 py-4 marker:hidden sm:px-5">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E6F4FB] text-[#00629B]"><Layers size={18} /></span>
         <span className="min-w-0 flex-1">
@@ -253,7 +255,8 @@ export default function EventDetailsPage() {
           <ArrowLeft size={17} /> Back to all events
         </Link>
         </motion.div>
-        <article className="overflow-hidden rounded-[28px] border border-[#DCE5EC] bg-white shadow-[0_18px_55px_rgba(16,36,58,0.09)]">
+        <ScrollDepth3D intensity={0.65}>
+        <article className="frosted-block overflow-hidden rounded-[28px] border border-[#DCE5EC] bg-white shadow-[0_18px_55px_rgba(16,36,58,0.09)]">
           {cover ? (
             <div className="relative h-64 bg-[#10243A] sm:h-[390px]">
               <img src={cover} alt={`${event.title} cover`} className="h-full w-full object-cover" />
@@ -284,39 +287,33 @@ export default function EventDetailsPage() {
             {!isCompleted && (
               <PopGroup className="grid gap-3 sm:grid-cols-3">
                 <PopItem>
-                <motion.div
-                  whileHover={{ y: -4, boxShadow: "0 12px 24px rgba(0,98,155,0.08)" }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="h-full rounded-2xl bg-[#F4F8FB] p-4"
-                >
+                <LiquidSurface className="h-full rounded-2xl">
+                <div className="h-full rounded-2xl bg-[#F4F8FB] p-4">
                   <CalendarDays size={18} className="text-[#00629B]" />
                   <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#8190A0]">Date</p>
                   <p className="mt-1 text-sm font-semibold text-[#10243A]">
                     {getDateRangeLabel(event.date)} {event.month} {event.year}
                   </p>
-                </motion.div>
+                </div>
+                </LiquidSurface>
                 </PopItem>
                 <PopItem>
-                <motion.div
-                  whileHover={{ y: -4, boxShadow: "0 12px 24px rgba(0,98,155,0.08)" }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="h-full rounded-2xl bg-[#F4F8FB] p-4"
-                >
+                <LiquidSurface className="h-full rounded-2xl">
+                <div className="h-full rounded-2xl bg-[#F4F8FB] p-4">
                   <Clock size={18} className="text-[#00629B]" />
                   <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#8190A0]">Time</p>
                   <p className="mt-1 text-sm font-semibold text-[#10243A]">{event.time || "To be announced"}</p>
-                </motion.div>
+                </div>
+                </LiquidSurface>
                 </PopItem>
                 <PopItem>
-                <motion.div
-                  whileHover={{ y: -4, boxShadow: "0 12px 24px rgba(0,98,155,0.08)" }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="h-full rounded-2xl bg-[#F4F8FB] p-4"
-                >
+                <LiquidSurface className="h-full rounded-2xl">
+                <div className="h-full rounded-2xl bg-[#F4F8FB] p-4">
                   <MapPin size={18} className="text-[#00629B]" />
                   <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#8190A0]">Venue</p>
                   <p className="mt-1 text-sm font-semibold text-[#10243A]">{event.venue || "To be announced"}</p>
-                </motion.div>
+                </div>
+                </LiquidSurface>
                 </PopItem>
               </PopGroup>
             )}
@@ -349,7 +346,7 @@ export default function EventDetailsPage() {
                   <h2 className="mt-1 text-lg font-extrabold text-[#10243A]">Be part of {event.title}</h2>
                   <p className="mt-1 text-sm text-[#647588]">{event.registration_type === "team" ? `Team size: ${event.min_team_size}–${event.max_team_size}, including the team leader.` : "Individual registration is available."}</p>
                 </div>
-                <button type="button" onClick={() => setIsRegistrationOpen(true)} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#00629B] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#004F7D]">Register for Event <ArrowRight size={17} /></button>
+                <button type="button" onClick={() => setIsRegistrationOpen(true)} className="ui-btn-liquid inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#00629B] px-5 py-3 text-sm font-bold text-white shadow-sm hover:bg-[#004F7D]">Register for Event <ArrowRight size={17} /></button>
               </section>
               </Pop>
             )}
@@ -362,7 +359,7 @@ export default function EventDetailsPage() {
                 href={event.registration_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#00629B] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#004F7D]"
+                className="ui-btn-liquid mt-7 inline-flex items-center gap-2 rounded-xl bg-[#00629B] px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#004F7D]"
               >
                 Register for Event <ArrowRight size={17} />
               </motion.a>
@@ -390,18 +387,19 @@ export default function EventDetailsPage() {
             )}
           </div>
         </article>
+        </ScrollDepth3D>
       </div>
 
       {isRegistrationOpen && typeof document !== "undefined" && createPortal(
         <div
-          className="fixed inset-0 z-[2147483000] flex items-center justify-center overflow-hidden bg-[#10243A]/75 p-2 backdrop-blur-md sm:p-5"
+          className="ui-modal-backdrop fixed inset-0 z-[2147483000] flex items-center justify-center overflow-hidden bg-[#10243A]/75 p-2 backdrop-blur-md sm:p-5"
           onMouseDown={(e) => { if (e.target === e.currentTarget) setIsRegistrationOpen(false); }}
         >
           <section
             role="dialog"
             aria-modal="true"
             aria-labelledby="registration-modal-title"
-            className="relative flex max-h-[calc(100dvh-1rem)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#DCE5EC] bg-white shadow-2xl sm:max-h-[calc(100dvh-2.5rem)]"
+            className="ui-modal-panel relative flex max-h-[calc(100dvh-1rem)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#DCE5EC] bg-white shadow-2xl sm:max-h-[calc(100dvh-2.5rem)]"
           >
             <header className="z-10 flex shrink-0 items-center justify-between gap-4 border-b border-[#E8EEF3] bg-white px-4 py-3 sm:px-6 sm:py-4">
               <div className="min-w-0">
@@ -419,8 +417,8 @@ export default function EventDetailsPage() {
       )}
 
       {galleryEvent?.photos?.length > 0 && (
-        <div className="fixed inset-0 z-[2147482000] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm" onClick={closeGallery}>
-          <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0F172A] text-white" onClick={(e) => e.stopPropagation()}>
+        <div className="ui-modal-backdrop fixed inset-0 z-[2147482000] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm" onClick={closeGallery}>
+          <div className="ui-modal-panel flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0F172A] text-white" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between border-b border-white/10 px-5 py-4"><div className="min-w-0"><p className="text-xs text-slate-400">Photo {photoIndex + 1} of {galleryEvent.photos.length}</p><h2 className="truncate font-semibold">{galleryEvent.title}</h2></div><button type="button" onClick={closeGallery} aria-label="Close gallery" className="rounded-full p-2 text-slate-300 hover:bg-white/10"><X size={20} /></button></div>
             <div className="relative flex min-h-[280px] flex-1 items-center justify-center bg-black/40 p-4"><img src={galleryEvent.photos[photoIndex]} alt={`${galleryEvent.title} photo ${photoIndex + 1}`} className="max-h-[65vh] max-w-full rounded-lg object-contain" />
               {galleryEvent.photos.length > 1 && <><button type="button" onClick={previousPhoto} aria-label="Previous photo" className="absolute left-3 rounded-full bg-black/60 p-3 hover:bg-white/20"><ChevronLeft size={22} /></button><button type="button" onClick={nextPhoto} aria-label="Next photo" className="absolute right-3 rounded-full bg-black/60 p-3 hover:bg-white/20"><ChevronRight size={22} /></button></>}
