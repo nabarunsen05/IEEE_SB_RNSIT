@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import {
   Plus, Pencil, Trash2, Save, X, Camera, UserRound, Users,
   UserCheck, CheckCircle2, AlertCircle, ShieldCheck, Layers3,
-  Image as ImageIcon, GripVertical,
+  Image as ImageIcon, GripVertical, ChevronDown, Check,
 } from "lucide-react";
 import { useAdmin } from "../../context/AdminContext";
 
@@ -31,6 +31,84 @@ const emptyMember = {
   linkedin: "",
   image: "",
 };
+
+function CommitteeDropdown({
+  committees,
+  value,
+  onChange,
+  label = "Choose committee",
+  className = "",
+}) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const selected = committees.find((item) => String(item.id) === String(value));
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (event) => {
+      if (!rootRef.current?.contains(event.target)) setOpen(false);
+    };
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className={`relative min-w-0 ${className}`}>
+      <button
+        type="button"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-label={label}
+        onClick={() => setOpen((current) => !current)}
+        className={`${inputClass} flex items-center justify-between gap-3 text-left hover:border-[#A8D8EF] focus:border-[#29A9E0] focus:ring-2 focus:ring-[#29A9E0]/15`}
+      >
+        <span className={`min-w-0 truncate ${selected ? "text-[#10243A]" : "text-slate-400"}`}>
+          {selected?.name || label}
+        </span>
+        <ChevronDown size={16} className={`shrink-0 text-[#087BB8] transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label={label}
+          className="absolute left-0 right-0 top-[calc(100%+8px)] z-40 max-h-64 overflow-y-auto rounded-xl border border-[#CDE7F4] bg-white p-1.5 shadow-[0_14px_35px_rgba(16,36,58,0.16)] ring-1 ring-[#DCEEF7]"
+        >
+          {committees.map((committee) => {
+            const active = String(committee.id) === String(value);
+            return (
+              <button
+                key={committee.id}
+                type="button"
+                role="option"
+                aria-selected={active}
+                onClick={() => {
+                  onChange(String(committee.id));
+                  setOpen(false);
+                }}
+                className={`flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition ${
+                  active
+                    ? "bg-[#EAF6FC] font-semibold text-[#00629B]"
+                    : "text-[#243B53] hover:bg-[#F1FAFE] hover:text-[#00629B]"
+                }`}
+              >
+                <span className="min-w-0 truncate">{committee.name}</span>
+                {active && <Check size={15} className="shrink-0 text-[#087BB8]" />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function compressImage(file) {
   return new Promise((resolve, reject) => {
@@ -233,8 +311,8 @@ function ImageCropModal({ source, aspectRatio, onCancel, onCrop }) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/55 p-4 backdrop-blur-[2px]" onMouseDown={(event) => event.target === event.currentTarget && onCancel()}>
-      <section role="dialog" aria-modal="true" aria-label="Crop profile picture" className="w-full max-w-md rounded-2xl border border-[#DCE6EF] bg-white p-5 shadow-2xl">
+    <div className="fixed inset-0 z-[1100] flex items-center justify-center overflow-y-auto bg-slate-950/60 p-4 backdrop-blur-[2px]" onMouseDown={(event) => event.target === event.currentTarget && onCancel()}>
+      <section role="dialog" aria-modal="true" aria-label="Crop profile picture" className="my-auto w-full max-w-md rounded-2xl border border-[#DCE6EF] bg-white p-5 shadow-2xl">
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-[#10243A]">Select the part to crop</h3>
@@ -256,6 +334,7 @@ function ImageCropModal({ source, aspectRatio, onCancel, onCrop }) {
           <img
             ref={cropImageRef}
             data-crop-image
+            crossOrigin="anonymous"
             src={source}
             alt="Image to crop"
             onLoad={handleImageLoad}
@@ -272,6 +351,15 @@ function ImageCropModal({ source, aspectRatio, onCancel, onCrop }) {
                 height: cropRect.height,
               }}
             >
+              {/* Rule-of-thirds guide grid */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  backgroundImage:
+                    "linear-gradient(to right, transparent calc(33.333% - 0.5px), rgba(255,255,255,0.9) 33.333%, transparent calc(33.333% + 0.5px), transparent calc(66.666% - 0.5px), rgba(255,255,255,0.9) 66.666%, transparent calc(66.666% + 0.5px)), linear-gradient(to bottom, transparent calc(33.333% - 0.5px), rgba(255,255,255,0.9) 33.333%, transparent calc(33.333% + 0.5px), transparent calc(66.666% - 0.5px), rgba(255,255,255,0.9) 66.666%, transparent calc(66.666% + 0.5px))",
+                }}
+              />
               <span
                 data-crop-resize
                 className="absolute -bottom-2 -right-2 h-5 w-5 cursor-nwse-resize rounded-full border-2 border-white bg-[#00629B] shadow"
@@ -295,6 +383,9 @@ function ImageCropModal({ source, aspectRatio, onCancel, onCrop }) {
 
 function PhotoPicker({ value, onChange, inputRef, cropEnabled = false, cropAspect = 1 }) {
   const [cropSource, setCropSource] = useState("");
+  // Keep the uncropped source separate from the preview value. Applying a crop
+  // updates `value`, but must never replace the source used by "Edit photo".
+  const [originalSource, setOriginalSource] = useState(value || "");
 
   return (
     <div>
@@ -314,7 +405,11 @@ function PhotoPicker({ value, onChange, inputRef, cropEnabled = false, cropAspec
             if (cropEnabled) {
               const reader = new FileReader();
               reader.onerror = () => window.alert("Could not read the selected image.");
-              reader.onload = () => setCropSource(String(reader.result));
+              reader.onload = () => {
+                const sourceImage = String(reader.result);
+                setOriginalSource(sourceImage);
+                setCropSource(sourceImage);
+              };
               reader.readAsDataURL(file);
             } else {
               onChange(await compressImage(file));
@@ -347,17 +442,32 @@ function PhotoPicker({ value, onChange, inputRef, cropEnabled = false, cropAspec
           />
           <div className="min-w-0 flex-1">
             <p className="text-xs font-semibold text-[#10243A]">Photo selected</p>
-            <button
-              type="button"
-              onClick={() => inputRef.current?.click()}
-              className="mt-1 text-xs font-medium text-[#00629B] hover:underline"
-            >
-              Change photo
-            </button>
+            <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+              {cropEnabled && (
+                <button
+                  type="button"
+                  onClick={() => setCropSource(originalSource || value)}
+                  className="text-xs font-semibold text-[#00629B] hover:underline"
+                >
+                  Edit photo
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => inputRef.current?.click()}
+                className="text-xs font-medium text-[#00629B] hover:underline"
+              >
+                Change photo
+              </button>
+            </div>
           </div>
           <button
             type="button"
-            onClick={() => onChange("")}
+            onClick={() => {
+              setOriginalSource("");
+              setCropSource("");
+              onChange("");
+            }}
             className="rounded-lg p-2 text-rose-600 hover:bg-rose-50"
             aria-label="Remove photo"
           >
@@ -446,16 +556,26 @@ function StatCard({ icon: Icon, label, value, tone = "blue" }) {
 
 function EditModal({ title, description, onClose, children }) {
   useEffect(() => {
+    // Keep the page from scrolling behind the dialog.
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
     const handleKeyDown = (event) => {
       if (event.key === "Escape") onClose();
     };
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", handleKeyDown);
+    };
   }, [onClose]);
 
-  return (
+  // Render at document level so parent containers/transforms cannot shift
+  // the fixed overlay toward the top of the Manage Team section.
+  return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-slate-950/45 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-[1000] grid place-items-center overflow-y-auto bg-slate-950/45 p-3 backdrop-blur-[2px] sm:p-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -464,10 +584,10 @@ function EditModal({ title, description, onClose, children }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="team-edit-modal-title"
-        className="my-auto max-h-[min(90dvh,760px)] w-full max-w-lg overflow-y-auto rounded-2xl border border-[#DCE6EF] bg-white shadow-2xl"
+        className="my-auto max-h-[calc(100dvh-1.5rem)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-[#DCE6EF] bg-white shadow-2xl sm:max-h-[min(90dvh,760px)]"
       >
         <header className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-[#E7EEF4] bg-white px-5 py-4">
-          <div>
+          <div className="min-w-0">
             <h3 id="team-edit-modal-title" className="text-base font-bold text-[#10243A]">{title}</h3>
             <p className="mt-1 text-xs text-slate-500">{description}</p>
           </div>
@@ -477,7 +597,8 @@ function EditModal({ title, description, onClose, children }) {
         </header>
         <div className="p-5">{children}</div>
       </section>
-    </div>
+    </div>,
+    document.body
   );
 }
 
@@ -509,6 +630,7 @@ export default function TeamManagement() {
 
   const [notice, setNotice] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [showForms, setShowForms] = useState(false);
   const [officeForm, setOfficeForm] = useState(emptyMember);
   const [editingOfficeId, setEditingOfficeId] = useState(null);
   const [officeEditOpen, setOfficeEditOpen] = useState(false);
@@ -705,7 +827,7 @@ export default function TeamManagement() {
   };
 
   return (
-    <section className="mt-7 space-y-6">
+    <section className="mt-4 space-y-4 sm:mt-7 sm:space-y-6">
       {officeEditOpen && (
         <EditModal
           title="Edit Office Bearer"
@@ -805,13 +927,29 @@ export default function TeamManagement() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-3">
         <StatCard icon={UserCheck} label="Office Bearers" value={executiveCommittee.length} />
         <StatCard icon={Layers3} label="SAC Committees" value={studentCommittees.length} tone="orange" />
         <StatCard icon={Users} label="SAC Members" value={totalMembers} />
       </div>
 
-      <div className="grid items-stretch gap-4 xl:grid-cols-3">
+      <div className="flex items-center justify-between gap-3 sm:hidden">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-[#10243A]">Team details</p>
+          <p className="text-xs text-slate-500">Add or update people and committees</p>
+        </div>
+        <button
+          type="button"
+          className={secondaryButton}
+          aria-expanded={showForms}
+          onClick={() => setShowForms((value) => !value)}
+        >
+          {showForms ? <X size={15} /> : <Plus size={15} />}
+          {showForms ? "Close" : "Manage"}
+        </button>
+      </div>
+
+      <div className={`${showForms ? "grid" : "hidden"} items-stretch gap-4 sm:grid xl:grid-cols-3`}>
         <FormCard
           title="Add Office Bearer"
           description="Add a student leader with their photo, name and position."
@@ -928,21 +1066,16 @@ export default function TeamManagement() {
               <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-slate-600">
                 Select committee *
               </label>
-              <select
-                className={inputClass}
+              <CommitteeDropdown
+                committees={studentCommittees}
                 value={selectedCommittee}
-                onChange={(event) => {
-                  setSelectedCommittee(event.target.value);
+                label="Select a committee"
+                onChange={(value) => {
+                  setSelectedCommittee(value);
                   setEditingSacMember(null);
                   setSacMember({ name: "", image: "" });
                 }}
-                required
-              >
-                <option value="">Select a committee</option>
-                {studentCommittees.map((committee) => (
-                  <option key={committee.id} value={committee.id}>{committee.name}</option>
-                ))}
-              </select>
+              />
             </div>
             <PhotoPicker
               value={sacMember.image}
@@ -988,13 +1121,13 @@ export default function TeamManagement() {
         </div>
 
         {executiveCommittee.length ? (
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-2 sm:grid-cols-2 sm:gap-3 xl:grid-cols-3">
             {executiveCommittee.map((member) => (
               <article
                 key={member.id}
                 onDragOver={(event) => event.preventDefault()}
                 onDrop={() => handleOfficeBearerDrop(member.id)}
-                className={`flex min-w-0 items-center gap-3 rounded-xl border bg-white p-3 transition hover:border-[#B8DCEC] hover:shadow-sm ${
+                className={`flex min-w-0 items-center gap-2.5 rounded-xl border bg-white p-2.5 transition hover:border-[#B8DCEC] hover:shadow-sm sm:gap-3 sm:p-3 ${
                   draggedOfficeId === member.id
                     ? "border-[#29A9E0] opacity-50"
                     : "border-[#E3ECF3]"
@@ -1070,7 +1203,17 @@ export default function TeamManagement() {
             <h3 className="text-base font-bold text-[#10243A]">SAC Committees and Members</h3>
             <p className="mt-1 text-xs text-slate-500">Create committees, rename them and manage their members.</p>
           </div>
-          <form onSubmit={submitCommittee} className="flex w-full gap-2 sm:w-auto">
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+            {studentCommittees.length > 0 && (
+              <CommitteeDropdown
+                committees={studentCommittees}
+                value={selectedCommittee}
+                label="Choose committee to manage"
+                className="w-full sm:w-48"
+                onChange={setSelectedCommittee}
+              />
+            )}
+            <form onSubmit={submitCommittee} className="flex w-full gap-2 sm:w-auto">
             <input
               className={`${inputClass} sm:w-64`}
               placeholder="New committee name"
@@ -1081,12 +1224,15 @@ export default function TeamManagement() {
             <button className={`${primaryButton} shrink-0`} disabled={busy}>
               <Plus size={15} /> Add Committee
             </button>
-          </form>
+            </form>
+          </div>
         </div>
 
         {studentCommittees.length ? (
-          <div className="grid gap-4 xl:grid-cols-2">
-            {studentCommittees.map((committee) => (
+          <div className="grid gap-4">
+            {studentCommittees
+              .filter((committee) => String(committee.id) === String(selectedCommittee))
+              .map((committee) => (
               <article
                 key={committee.id}
                 className="min-w-0 overflow-hidden rounded-xl border border-[#E3ECF3] bg-white"

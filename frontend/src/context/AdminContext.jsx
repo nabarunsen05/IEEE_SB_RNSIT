@@ -489,10 +489,13 @@
           setAdminProfile(profileData);
           setIsAuthenticated(true);
 
-          // Do not load the administrator allowlist during session verification.
-          // AdminManagement loads it when the Super Admin opens that section.
-          setAdminUsers([]);
-          setAdminUsersError(null);
+          // Preserve the loaded administrator list during routine auth-state
+          // verification. Clearing it here caused the list to disappear after
+          // token refreshes; AdminManagement fetches it when first opened.
+          if (profileData.role !== "super_admin") {
+            setAdminUsers([]);
+            setAdminUsersError(null);
+          }
 
         } catch (error) {
           console.error("Admin authorization check failed:", error);

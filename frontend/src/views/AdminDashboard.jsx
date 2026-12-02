@@ -1,8 +1,10 @@
 "use client";
 
 import AdminManagement from "../components/admin/AdminManagement";
+import StyledSelect from "../components/StyledSelect";
 import TeamManagement from "../components/admin/TeamManagement";
 import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import {
   CalendarDays,
   Plus,
@@ -31,6 +33,18 @@ import {
 import { useAdmin } from "../context/AdminContext";
 import EventRegistrationSettings from "../components/events/EventRegistrationSettings";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
+
+
+function ModalPortal({ children }) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) return null;
+  return createPortal(children, document.body);
+}
 
 const CATEGORIES = [
   "WORKSHOP",
@@ -916,13 +930,13 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
         {/* =========================================
             TABS NAVIGATION
         ========================================== */}
-        <Pop delay={0.05} className="mt-8 flex flex-wrap items-center gap-3 border-b border-[#DCE6EF] pb-4">
+        <Pop delay={0.05} className="mt-6 grid grid-cols-3 gap-1.5 rounded-2xl border border-[#DCE6EF] bg-[#F0F6FA] p-1.5 sm:mt-8 sm:flex sm:flex-wrap sm:items-center sm:gap-3 sm:rounded-none sm:border-0 sm:border-b sm:bg-transparent sm:p-0 sm:pb-4">
           <button
             onClick={() => setActiveTab("events")}
-            className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
+            className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-3 text-center text-[10px] font-semibold leading-tight transition sm:flex-row sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm ${
               activeTab === "events"
-                ? "border border-[#A8D8EF] bg-[#E6F4FB] text-[#00629B] shadow-[0_0_20px_rgba(41,169,224,0.25)]"
-                : "text-slate-500 hover:bg-white hover:text-[#10243A]"
+                ? "border border-[#A8D8EF] bg-white text-[#00629B] shadow-sm sm:bg-[#E6F4FB] sm:shadow-[0_0_20px_rgba(41,169,224,0.25)]"
+                : "border border-transparent text-slate-500 hover:bg-white hover:text-[#10243A]"
             }`}
           >
             <CalendarDays size={18} />
@@ -932,10 +946,10 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
           {effectiveProfile?.role === "super_admin" && effectiveProfile?.is_active === true && (
             <button
               onClick={() => setActiveTab("team")}
-              className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
+              className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-3 text-center text-[10px] font-semibold leading-tight transition sm:flex-row sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm ${
                 activeTab === "team"
-                  ? "border border-[#A8D8EF] bg-[#E6F4FB] text-[#00629B] shadow-[0_0_20px_rgba(41,169,224,0.25)]"
-                  : "text-slate-500 hover:bg-white hover:text-[#10243A]"
+                  ? "border border-[#A8D8EF] bg-white text-[#00629B] shadow-sm sm:bg-[#E6F4FB] sm:shadow-[0_0_20px_rgba(41,169,224,0.25)]"
+                  : "border border-transparent text-slate-500 hover:bg-white hover:text-[#10243A]"
               }`}
             >
               <Users size={18} />
@@ -947,10 +961,10 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
             effectiveProfile?.is_active === true && (
               <button
                 onClick={() => setActiveTab("administrators")}
-                className={`flex items-center gap-2 rounded-xl px-5 py-2.5 text-sm font-semibold transition ${
+                className={`flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-3 text-center text-[10px] font-semibold leading-tight transition sm:flex-row sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm ${
                   activeTab === "administrators"
-                    ? "border border-[#A8D8EF] bg-[#E6F4FB] text-[#00629B]"
-                    : "text-slate-500 hover:bg-white hover:text-[#10243A]"
+                    ? "border border-[#A8D8EF] bg-white text-[#00629B] shadow-sm sm:bg-[#E6F4FB]"
+                    : "border border-transparent text-slate-500 hover:bg-white hover:text-[#10243A]"
                 }`}
               >
                 <ShieldCheck size={18} />
@@ -991,24 +1005,26 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                   />
                 </div>
                 <div className="flex flex-col gap-3 sm:flex-row">
-                  <select
+                  <StyledSelect
                     value={eventCategoryFilter}
-                    onChange={(e) => { setEventCategoryFilter(e.target.value); setEventPage(1); }}
-                    className="rounded-xl border border-[#DCE6EF] bg-white px-3.5 py-2.5 text-sm text-[#10243A] outline-none focus:border-[#29A9E0]"
-                    aria-label="Filter events by category"
-                  >
-                    <option value="ALL">All categories</option>
-                    {CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
-                  </select>
-                  <select
+                    onChange={(value) => { setEventCategoryFilter(value); setEventPage(1); }}
+                    className="min-w-[190px] flex-1"
+                    ariaLabel="Filter events by category"
+                    options={[
+                      { value: "ALL", label: "All categories" },
+                      ...CATEGORIES.map((category) => ({ value: category, label: category })),
+                    ]}
+                  />
+                  <StyledSelect
                     value={eventSort}
-                    onChange={(e) => { setEventSort(e.target.value); setEventPage(1); }}
-                    className="rounded-xl border border-[#DCE6EF] bg-white px-3.5 py-2.5 text-sm text-[#10243A] outline-none focus:border-[#29A9E0]"
-                    aria-label="Sort events"
-                  >
-                    <option value="DATE_DESC">Date: newest first</option>
-                    <option value="TITLE_ASC">Title: A to Z</option>
-                  </select>
+                    onChange={(value) => { setEventSort(value); setEventPage(1); }}
+                    className="min-w-[190px] flex-1"
+                    ariaLabel="Sort events"
+                    options={[
+                      { value: "DATE_DESC", label: "Date: newest first" },
+                      { value: "TITLE_ASC", label: "Title: A to Z" },
+                    ]}
+                  />
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
@@ -1046,8 +1062,9 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
             )}
 
             {isEventModalOpen && (
-              <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-hidden bg-slate-950/45 px-3 pb-3 pt-[120px] backdrop-blur-sm sm:px-5 sm:pt-[122px]">
-                <div className="flex max-h-[calc(100dvh-132px)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#DCE6EF] bg-white shadow-2xl sm:max-h-[calc(100dvh-138px)]">
+              <ModalPortal>
+              <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-slate-950/45 p-3 backdrop-blur-sm sm:items-start sm:px-5 sm:pb-3 sm:pt-[122px]">
+                <div className="flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#DCE6EF] bg-white shadow-2xl sm:max-h-[calc(100dvh-138px)]">
                   <div className="flex shrink-0 items-start justify-between border-b border-[#E6EDF3] px-5 py-4">
                     <div>
                       <h3 className="text-lg font-bold text-[#10243A]">Create Event</h3>
@@ -1078,19 +1095,12 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                       <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
                         Category
                       </label>
-                      <select
+                      <StyledSelect
                         value={eventForm.category}
-                        onChange={(e) =>
-                          setEventForm({ ...eventForm, category: e.target.value })
-                        }
-                        className="w-full rounded-xl border border-[#DCE6EF] bg-white px-3 py-2.5 text-sm text-[#10243A] focus:border-[#29A9E0] focus:outline-none"
-                      >
-                        {CATEGORIES.map((cat) => (
-                          <option key={cat} value={cat}>
-                            {cat}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(value) => setEventForm({ ...eventForm, category: value })}
+                        className="w-full"
+                        options={CATEGORIES.map((cat) => ({ value: cat, label: cat }))}
+                      />
                     </div>
 
                     <div>
@@ -1132,19 +1142,12 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                       <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
                         Month
                       </label>
-                      <select
+                      <StyledSelect
                         value={eventForm.month}
-                        onChange={(e) =>
-                          setEventForm({ ...eventForm, month: e.target.value })
-                        }
-                        className="w-full rounded-xl border border-[#DCE6EF] bg-white px-2 py-2.5 text-sm text-[#10243A] text-center focus:border-[#29A9E0] focus:outline-none"
-                      >
-                        {MONTHS.map((m) => (
-                          <option key={m} value={m}>
-                            {m}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(value) => setEventForm({ ...eventForm, month: value })}
+                        className="w-full"
+                        options={MONTHS.map((month) => ({ value: month, label: month }))}
+                      />
                     </div>
 
                     <div>
@@ -1212,6 +1215,7 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                   </div>
                 </div>
               </div>
+              </ModalPortal>
             )}
           </section>
         )}
@@ -1496,8 +1500,9 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
         )}
 
         {editingEvent && editEventForm && (
-          <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-hidden bg-slate-950/45 px-3 pb-3 pt-[120px] backdrop-blur-sm sm:px-5 sm:pt-[122px]" onClick={() => { if (!isSavingEvent) { setEditingEvent(null); setEditEventForm(null); } }}>
-            <section className="flex max-h-[calc(100dvh-132px)] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#DCE6EF] bg-white shadow-2xl sm:max-h-[calc(100dvh-138px)]" onClick={(e) => e.stopPropagation()}>
+          <ModalPortal>
+          <div className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden bg-slate-950/45 p-3 backdrop-blur-sm sm:items-start sm:px-5 sm:pb-3 sm:pt-[122px]" onClick={() => { if (!isSavingEvent) { setEditingEvent(null); setEditEventForm(null); } }}>
+            <section className="flex max-h-[90dvh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-[#DCE6EF] bg-white shadow-2xl sm:max-h-[calc(100dvh-138px)]" onClick={(e) => e.stopPropagation()}>
               <header className="flex shrink-0 items-start justify-between gap-4 border-b border-[#E6EDF3] bg-white px-5 py-4 sm:px-6">
                 <div>
                   <h3 className="text-lg font-bold text-[#10243A]">Edit Event</h3>
@@ -1505,14 +1510,14 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                 </div>
                 <button type="button" onClick={() => { setEditingEvent(null); setEditEventForm(null); }} disabled={isSavingEvent} className="rounded-lg p-2 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 disabled:opacity-50" aria-label="Close edit event"><X size={19}/></button>
               </header>
-              <form onSubmit={handleSaveEditedEvent} className="min-h-0 overflow-y-auto">
-                <div className="space-y-3.5 bg-white p-5">
+              <form onSubmit={handleSaveEditedEvent} className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                <div className="min-h-0 flex-1 space-y-3.5 overflow-y-auto bg-white p-5">
                   <section>
                     <div className="mb-3 flex items-center gap-2"><span className="h-6 w-1 rounded-full bg-[#00A0D6]"/><h4 className="text-sm font-bold text-[#10243A]">Basic information</h4></div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <label className="sm:col-span-2"><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Event title *</span><input required value={editEventForm.title} onChange={(e)=>setEditEventForm({...editEventForm,title:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3.5 py-2.5 text-sm text-[#10243A] outline-none transition focus:border-[#0096CC] focus:ring-4 focus:ring-[#0096CC]/10" placeholder="Enter event title"/></label>
-                      <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Category</span><select value={editEventForm.category} onChange={(e)=>setEditEventForm({...editEventForm,category:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3.5 py-2.5 text-sm text-[#10243A] outline-none focus:border-[#0096CC]">{CATEGORIES.map((cat)=><option key={cat} value={cat}>{cat}</option>)}</select></label>
-                      <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Event status</span><select value={editEventForm.status} onChange={(e)=>setEditEventForm({...editEventForm,status:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3.5 py-2.5 text-sm text-[#10243A] outline-none focus:border-[#0096CC]"><option value="upcoming">Upcoming</option><option value="completed">Completed</option></select></label>
+                      <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Category</span><StyledSelect value={editEventForm.category} onChange={(value)=>setEditEventForm({...editEventForm,category:value})} className="w-full" options={CATEGORIES.map((cat)=>({value:cat,label:cat}))} /></label>
+                      <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Event status</span><StyledSelect value={editEventForm.status} onChange={(value)=>setEditEventForm({...editEventForm,status:value})} className="w-full" options={[{value:"upcoming",label:"Upcoming"},{value:"completed",label:"Completed"}]} /></label>
                     </div>
                   </section>
                   <section className="rounded-2xl border border-[#CDE5F1] bg-[#F3FAFE] p-4">
@@ -1537,10 +1542,10 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                       <div className="mt-4 space-y-3 rounded-xl border border-[#DCE6EF] bg-white p-3">
                         <label className="block"><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Child event title *</span><input required value={childEventForm.title} onChange={(e)=>setChildEventForm({...childEventForm,title:e.target.value})} placeholder="e.g. Web Development Competition" className="w-full rounded-xl border border-[#D6E2EA] px-3 py-2.5 text-sm text-[#10243A] outline-none focus:border-[#0096CC]"/></label>
                         <div className="grid grid-cols-2 gap-3">
-                          <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Category</span><select value={childEventForm.category} onChange={(e)=>setChildEventForm({...childEventForm,category:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3 py-2.5 text-sm text-[#10243A]">{CATEGORIES.map((category)=><option key={category} value={category}>{category}</option>)}</select></label>
+                          <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Category</span><StyledSelect value={childEventForm.category} onChange={(value)=>setChildEventForm({...childEventForm,category:value})} className="w-full" options={CATEGORIES.map((category)=>({value:category,label:category}))} /></label>
                           <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Time</span><input value={childEventForm.time} onChange={(e)=>setChildEventForm({...childEventForm,time:e.target.value})} placeholder="10:00 AM" className="w-full rounded-xl border border-[#D6E2EA] px-3 py-2.5 text-sm text-[#10243A]"/></label>
                           <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Date *</span><input required value={childEventForm.date} onChange={(e)=>setChildEventForm({...childEventForm,date:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] px-3 py-2.5 text-sm text-[#10243A]"/></label>
-                          <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Month *</span><select value={childEventForm.month} onChange={(e)=>setChildEventForm({...childEventForm,month:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3 py-2.5 text-sm text-[#10243A]">{MONTHS.map((month)=><option key={month} value={month}>{month}</option>)}</select></label>
+                          <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Month *</span><StyledSelect value={childEventForm.month} onChange={(value)=>setChildEventForm({...childEventForm,month:value})} className="w-full" options={MONTHS.map((month)=>({value:month,label:month}))} /></label>
                           <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Year *</span><input required type="number" min="2000" max="2100" value={childEventForm.year} onChange={(e)=>setChildEventForm({...childEventForm,year:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] px-3 py-2.5 text-sm text-[#10243A]"/></label>
                           <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Venue</span><input value={childEventForm.venue} onChange={(e)=>setChildEventForm({...childEventForm,venue:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] px-3 py-2.5 text-sm text-[#10243A]"/></label>
                         </div>
@@ -1557,7 +1562,7 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                     <div className="mb-3 flex items-center gap-2"><span className="h-6 w-1 rounded-full bg-[#00A0D6]"/><h4 className="text-sm font-bold text-[#10243A]">Date, time & venue</h4></div>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                       <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Date *</span><input required value={editEventForm.date} onChange={(e)=>setEditEventForm({...editEventForm,date:e.target.value})} placeholder="08-09" className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3 py-3 text-sm text-[#10243A] outline-none focus:border-[#0096CC]"/></label>
-                      <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Month *</span><select value={editEventForm.month} onChange={(e)=>setEditEventForm({...editEventForm,month:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] bg-white px-2 py-3 text-sm text-[#10243A] outline-none focus:border-[#0096CC]">{MONTHS.map((m)=><option key={m}>{m}</option>)}</select></label>
+                      <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Month *</span><StyledSelect value={editEventForm.month} onChange={(value)=>setEditEventForm({...editEventForm,month:value})} className="w-full" options={MONTHS.map((month)=>({value:month,label:month}))} /></label>
                       <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Year *</span><input required type="number" min="2000" max="2100" value={editEventForm.year} onChange={(e)=>setEditEventForm({...editEventForm,year:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3 py-3 text-sm text-[#10243A] outline-none focus:border-[#0096CC]"/></label>
                       <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Time</span><input value={editEventForm.time} onChange={(e)=>setEditEventForm({...editEventForm,time:e.target.value})} placeholder="10:00 AM" className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3 py-3 text-sm text-[#10243A] outline-none focus:border-[#0096CC]"/></label>
                       <label className="col-span-2 sm:col-span-4"><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Venue</span><input value={editEventForm.venue} onChange={(e)=>setEditEventForm({...editEventForm,venue:e.target.value})} placeholder="RNSIT Campus" className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3.5 py-2.5 text-sm text-[#10243A] outline-none focus:border-[#0096CC]"/></label>
@@ -1581,18 +1586,20 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                     </div>
                   </section>
                 </div>
-                <footer className="sticky bottom-0 flex shrink-0 flex-col-reverse gap-2 border-t border-[#DCE6EF] bg-white/95 px-4 py-3 backdrop-blur sm:flex-row sm:justify-end sm:px-5">
+                <footer className="flex shrink-0 flex-col-reverse gap-2 border-t border-[#DCE6EF] bg-white px-4 py-3 sm:flex-row sm:justify-end sm:px-5">
                   <button type="button" disabled={isSavingEvent} onClick={()=>{setEditingEvent(null);setEditEventForm(null);}} className="rounded-xl border border-[#D6E2EA] px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Cancel</button>
                   <button type="submit" disabled={isSavingEvent} className="inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00629B] to-[#008CCB] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[#00629B]/20 transition hover:brightness-105 disabled:cursor-wait disabled:opacity-60">{isSavingEvent ? "Saving changes..." : "Save event changes"}</button>
                 </footer>
               </form>
             </section>
           </div>
+          </ModalPortal>
         )}
 
         {photoManagerEvent && (
-          <div className="fixed inset-0 z-[110] flex items-start justify-center overflow-hidden bg-slate-950/60 px-3 pb-3 pt-[120px] backdrop-blur-sm sm:px-6 sm:pt-[122px]" onClick={() => setPhotoManagerEventId(null)}>
-            <section className="flex max-h-[calc(100dvh-132px)] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#DCE6EF] bg-white shadow-2xl sm:max-h-[calc(100dvh-138px)]" onClick={(e) => e.stopPropagation()}>
+          <ModalPortal>
+          <div className="fixed inset-0 z-[110] flex items-center justify-center overflow-hidden bg-slate-950/60 p-3 backdrop-blur-sm sm:items-start sm:px-6 sm:pb-3 sm:pt-[122px]" onClick={() => setPhotoManagerEventId(null)}>
+            <section className="flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl border border-[#DCE6EF] bg-white shadow-2xl sm:max-h-[calc(100dvh-138px)]" onClick={(e) => e.stopPropagation()}>
               <header className="flex items-start justify-between gap-4 border-b border-[#DCE6EF] px-5 py-4">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-[#00629B]">Event gallery</p>
@@ -1644,7 +1651,7 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                           className={`group relative overflow-hidden rounded-xl border bg-white transition ${draggedPhotoId === String(photo.id) ? "border-[#00629B] opacity-50" : "border-[#DCE6EF] hover:border-[#8CCDEB]"}`}
                         >
                           <div className="relative">
-                            <img src={photo.public_url} alt={photo.file_name || "Event photo"} className="h-36 w-full object-cover" />
+                            <img src={photo.public_url} alt={photo.file_name || "Event photo"} className="h-36 w-full object-cover max-sm:h-40 max-sm:object-contain max-sm:bg-[#F8FAFC]" />
                             <span className="absolute left-2 top-2 rounded-full bg-slate-950/65 p-1.5 text-white"><GripVertical size={14} /></span>
                             <button type="button" onClick={() => handleDeleteEventPhoto(photo)} title="Delete photo" aria-label={`Delete ${photo.file_name || "photo"}`} className="absolute right-2 top-2 rounded-full bg-white/95 p-1.5 text-rose-600 shadow transition hover:scale-105 hover:bg-rose-50">
                               <X size={15} />
@@ -1671,6 +1678,7 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
               </footer>
             </section>
           </div>
+          </ModalPortal>
         )}
 
         {confirmation && (
