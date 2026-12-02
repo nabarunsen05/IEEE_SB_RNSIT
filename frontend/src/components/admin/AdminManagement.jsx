@@ -86,7 +86,6 @@ export default function AdminManagement() {
     }
     // These functions are provided by AdminContext and are intentionally
     // triggered when the current user's Super Admin access becomes available.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isSuperAdmin]);
 
   useEffect(() => {

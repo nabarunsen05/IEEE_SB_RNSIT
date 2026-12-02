@@ -1,7 +1,6 @@
 "use client";
 
 import AdminManagement from "../components/admin/AdminManagement";
-import StyledSelect from "../components/StyledSelect";
 import TeamManagement from "../components/admin/TeamManagement";
 import { useState, useRef, useEffect } from "react";
 import { createPortal } from "react-dom";
@@ -67,6 +66,114 @@ const MONTHS = [
 
 
 
+
+
+function MarkdownDescriptionEditor({ value, onChange, rows = 10, placeholder, className = "" }) {
+  const textareaRef = useRef(null);
+  const [showMarkdownTools, setShowMarkdownTools] = useState(true);
+
+  const applyFormat = (type) => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+    const selected = value.slice(start, end);
+    let replacement = selected;
+    let selectionStart = start;
+    let selectionEnd = end;
+
+    if (type === "bold" || type === "italic" || type === "strike" || type === "link") {
+      const wrappers = { bold: ["**", "**"], italic: ["*", "*"], strike: ["~~", "~~"], link: ["[", "](https://example.com)"] };
+      const [before, after] = wrappers[type];
+      const content = selected || (type === "link" ? "link text" : "text");
+      replacement = `${before}${content}${after}`;
+      selectionStart = start + before.length;
+      selectionEnd = selectionStart + content.length;
+    } else {
+      const prefix = type === "bullet" ? "- " : "1. ";
+      const blockStart = value.lastIndexOf("\n", Math.max(0, start - 1)) + 1;
+      const blockEndIndex = value.indexOf("\n", end);
+      const blockEnd = blockEndIndex === -1 ? value.length : blockEndIndex;
+      const block = value.slice(blockStart, blockEnd);
+      replacement = block.split("\n").map((line) => `${prefix}${line}`).join("\n");
+      onChange(value.slice(0, blockStart) + replacement + value.slice(blockEnd));
+      requestAnimationFrame(() => {
+        textarea.focus();
+        textarea.setSelectionRange(blockStart, blockStart + replacement.length);
+      });
+      return;
+    }
+
+    const nextValue = value.slice(0, start) + replacement + value.slice(end);
+    onChange(nextValue);
+    requestAnimationFrame(() => {
+      textarea.focus();
+      textarea.setSelectionRange(selectionStart, selectionEnd);
+    });
+  };
+
+  const tools = [
+    ["bold", "B", "Bold"],
+    ["italic", "I", "Italic"],
+    ["strike", "S", "Strikethrough"],
+    ["bullet", "• List", "Bullet list"],
+    ["number", "1. List", "Numbered list"],
+    ["link", "Link", "Insert link"],
+  ];
+
+  return (
+    <div className={`overflow-hidden rounded-2xl border border-[#CDE5F1] bg-white shadow-sm ${className}`}>
+      <button
+        type="button"
+        onClick={() => setShowMarkdownTools((visible) => !visible)}
+        aria-expanded={showMarkdownTools}
+        className="flex w-full items-center justify-between gap-3 bg-[#F3FAFD] px-4 py-3 text-left transition hover:bg-[#EAF6FB]"
+      >
+        <span className="flex min-w-0 items-center gap-2">
+          <span className="h-5 w-1 shrink-0 rounded-full bg-[#00A0D6]" />
+          <span className="text-xs font-bold uppercase tracking-wider text-[#29465B]">Markdown formatting</span>
+          <span className="hidden text-[11px] font-normal normal-case tracking-normal text-slate-400 sm:inline">Bold, lists, links and more</span>
+        </span>
+        <span className="flex shrink-0 items-center gap-2 text-xs font-semibold text-[#00629B]">
+          {showMarkdownTools ? "Hide tools" : "Show tools"}
+          <ChevronDown size={16} className={`transition-transform duration-200 ${showMarkdownTools ? "rotate-180" : "rotate-0"}`} />
+        </span>
+      </button>
+
+      <div className="border-t border-[#DCEAF1]">
+        {showMarkdownTools && (
+          <div className="flex flex-wrap items-center gap-1 border-b border-[#E6EDF3] bg-[#FAFCFD] p-2.5">
+            {tools.map(([type, label, title]) => (
+              <button
+                key={type}
+                type="button"
+                title={title}
+                aria-label={title}
+                onClick={() => applyFormat(type)}
+                className="min-h-9 rounded-lg border border-transparent px-3 text-sm font-semibold text-[#526477] transition hover:border-[#D6E2EA] hover:bg-white hover:text-[#00629B]"
+              >
+                {label}
+              </button>
+            ))}
+            <span className="ml-auto px-2 text-[11px] text-slate-400">Select text to format</span>
+          </div>
+        )}
+          <textarea
+            ref={textareaRef}
+            rows={rows}
+            value={value || ""}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={placeholder}
+            className="min-h-[280px] w-full resize-y border-0 bg-white px-4 py-4 text-sm leading-7 text-[#10243A] outline-none focus:ring-0 sm:min-h-[320px]"
+          />
+          {showMarkdownTools && (
+            <p className="border-t border-[#EEF2F6] bg-[#FAFCFD] px-4 py-2.5 text-[11px] text-slate-500">Use **bold**, *italic*, ~~strikethrough~~, - bullet, 1. numbered list, or [link](URL).</p>
+          )}
+      </div>
+    </div>
+  );
+}
 
 export default function AdminDashboard({ initialUser, initialProfile } = {}) {
   const {
@@ -1005,26 +1112,24 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                   />
                 </div>
                 <div className="flex flex-col gap-3 sm:flex-row">
-                  <StyledSelect
+                  <select
                     value={eventCategoryFilter}
-                    onChange={(value) => { setEventCategoryFilter(value); setEventPage(1); }}
-                    className="min-w-[190px] flex-1"
-                    ariaLabel="Filter events by category"
-                    options={[
-                      { value: "ALL", label: "All categories" },
-                      ...CATEGORIES.map((category) => ({ value: category, label: category })),
-                    ]}
-                  />
-                  <StyledSelect
+                    onChange={(e) => { setEventCategoryFilter(e.target.value); setEventPage(1); }}
+                    className="rounded-xl border border-[#DCE6EF] bg-white px-3.5 py-2.5 text-sm text-[#10243A] outline-none focus:border-[#29A9E0]"
+                    aria-label="Filter events by category"
+                  >
+                    <option value="ALL">All categories</option>
+                    {CATEGORIES.map((category) => <option key={category} value={category}>{category}</option>)}
+                  </select>
+                  <select
                     value={eventSort}
-                    onChange={(value) => { setEventSort(value); setEventPage(1); }}
-                    className="min-w-[190px] flex-1"
-                    ariaLabel="Sort events"
-                    options={[
-                      { value: "DATE_DESC", label: "Date: newest first" },
-                      { value: "TITLE_ASC", label: "Title: A to Z" },
-                    ]}
-                  />
+                    onChange={(e) => { setEventSort(e.target.value); setEventPage(1); }}
+                    className="rounded-xl border border-[#DCE6EF] bg-white px-3.5 py-2.5 text-sm text-[#10243A] outline-none focus:border-[#29A9E0]"
+                    aria-label="Sort events"
+                  >
+                    <option value="DATE_DESC">Date: newest first</option>
+                    <option value="TITLE_ASC">Title: A to Z</option>
+                  </select>
                 </div>
               </div>
               <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
@@ -1095,12 +1200,19 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                       <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
                         Category
                       </label>
-                      <StyledSelect
+                      <select
                         value={eventForm.category}
-                        onChange={(value) => setEventForm({ ...eventForm, category: value })}
-                        className="w-full"
-                        options={CATEGORIES.map((cat) => ({ value: cat, label: cat }))}
-                      />
+                        onChange={(e) =>
+                          setEventForm({ ...eventForm, category: e.target.value })
+                        }
+                        className="w-full rounded-xl border border-[#DCE6EF] bg-white px-3 py-2.5 text-sm text-[#10243A] focus:border-[#29A9E0] focus:outline-none"
+                      >
+                        {CATEGORIES.map((cat) => (
+                          <option key={cat} value={cat}>
+                            {cat}
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
                     <div>
@@ -1142,12 +1254,19 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                       <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
                         Month
                       </label>
-                      <StyledSelect
+                      <select
                         value={eventForm.month}
-                        onChange={(value) => setEventForm({ ...eventForm, month: value })}
-                        className="w-full"
-                        options={MONTHS.map((month) => ({ value: month, label: month }))}
-                      />
+                        onChange={(e) =>
+                          setEventForm({ ...eventForm, month: e.target.value })
+                        }
+                        className="w-full rounded-xl border border-[#DCE6EF] bg-white px-2 py-2.5 text-sm text-[#10243A] text-center focus:border-[#29A9E0] focus:outline-none"
+                      >
+                        {MONTHS.map((m) => (
+                          <option key={m} value={m}>
+                            {m}
+                          </option>
+                        ))}
+                      </select>
                     </div>
 
                     <div>
@@ -1187,14 +1306,11 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                     <label className="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
                       Short Description (Optional)
                     </label>
-                    <textarea
-                      rows={3}
-                      placeholder="Provide brief details about the workshop or hackathon..."
+                    <MarkdownDescriptionEditor
+                      rows={10}
                       value={eventForm.description}
-                      onChange={(e) =>
-                        setEventForm({ ...eventForm, description: e.target.value })
-                      }
-                      className="w-full rounded-xl border border-[#DCE6EF] bg-white px-3.5 py-2.5 text-sm text-[#10243A] placeholder-slate-400 focus:border-[#29A9E0] focus:outline-none focus:ring-1 focus:ring-[#29A9E0]"
+                      onChange={(description) => setEventForm((current) => ({ ...current, description }))}
+                      placeholder="Provide brief details about the workshop or hackathon..."
                     />
                   </div>
                    
@@ -1516,8 +1632,8 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                     <div className="mb-3 flex items-center gap-2"><span className="h-6 w-1 rounded-full bg-[#00A0D6]"/><h4 className="text-sm font-bold text-[#10243A]">Basic information</h4></div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <label className="sm:col-span-2"><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Event title *</span><input required value={editEventForm.title} onChange={(e)=>setEditEventForm({...editEventForm,title:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3.5 py-2.5 text-sm text-[#10243A] outline-none transition focus:border-[#0096CC] focus:ring-4 focus:ring-[#0096CC]/10" placeholder="Enter event title"/></label>
-                      <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Category</span><StyledSelect value={editEventForm.category} onChange={(value)=>setEditEventForm({...editEventForm,category:value})} className="w-full" options={CATEGORIES.map((cat)=>({value:cat,label:cat}))} /></label>
-                      <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Event status</span><StyledSelect value={editEventForm.status} onChange={(value)=>setEditEventForm({...editEventForm,status:value})} className="w-full" options={[{value:"upcoming",label:"Upcoming"},{value:"completed",label:"Completed"}]} /></label>
+                      <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Category</span><select value={editEventForm.category} onChange={(e)=>setEditEventForm({...editEventForm,category:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3.5 py-2.5 text-sm text-[#10243A] outline-none focus:border-[#0096CC]">{CATEGORIES.map((cat)=><option key={cat} value={cat}>{cat}</option>)}</select></label>
+                      <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Event status</span><select value={editEventForm.status} onChange={(e)=>setEditEventForm({...editEventForm,status:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3.5 py-2.5 text-sm text-[#10243A] outline-none focus:border-[#0096CC]"><option value="upcoming">Upcoming</option><option value="completed">Completed</option></select></label>
                     </div>
                   </section>
                   <section className="rounded-2xl border border-[#CDE5F1] bg-[#F3FAFE] p-4">
@@ -1542,14 +1658,14 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                       <div className="mt-4 space-y-3 rounded-xl border border-[#DCE6EF] bg-white p-3">
                         <label className="block"><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Child event title *</span><input required value={childEventForm.title} onChange={(e)=>setChildEventForm({...childEventForm,title:e.target.value})} placeholder="e.g. Web Development Competition" className="w-full rounded-xl border border-[#D6E2EA] px-3 py-2.5 text-sm text-[#10243A] outline-none focus:border-[#0096CC]"/></label>
                         <div className="grid grid-cols-2 gap-3">
-                          <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Category</span><StyledSelect value={childEventForm.category} onChange={(value)=>setChildEventForm({...childEventForm,category:value})} className="w-full" options={CATEGORIES.map((category)=>({value:category,label:category}))} /></label>
+                          <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Category</span><select value={childEventForm.category} onChange={(e)=>setChildEventForm({...childEventForm,category:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3 py-2.5 text-sm text-[#10243A]">{CATEGORIES.map((category)=><option key={category} value={category}>{category}</option>)}</select></label>
                           <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Time</span><input value={childEventForm.time} onChange={(e)=>setChildEventForm({...childEventForm,time:e.target.value})} placeholder="10:00 AM" className="w-full rounded-xl border border-[#D6E2EA] px-3 py-2.5 text-sm text-[#10243A]"/></label>
                           <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Date *</span><input required value={childEventForm.date} onChange={(e)=>setChildEventForm({...childEventForm,date:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] px-3 py-2.5 text-sm text-[#10243A]"/></label>
-                          <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Month *</span><StyledSelect value={childEventForm.month} onChange={(value)=>setChildEventForm({...childEventForm,month:value})} className="w-full" options={MONTHS.map((month)=>({value:month,label:month}))} /></label>
+                          <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Month *</span><select value={childEventForm.month} onChange={(e)=>setChildEventForm({...childEventForm,month:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3 py-2.5 text-sm text-[#10243A]">{MONTHS.map((month)=><option key={month} value={month}>{month}</option>)}</select></label>
                           <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Year *</span><input required type="number" min="2000" max="2100" value={childEventForm.year} onChange={(e)=>setChildEventForm({...childEventForm,year:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] px-3 py-2.5 text-sm text-[#10243A]"/></label>
                           <label><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Venue</span><input value={childEventForm.venue} onChange={(e)=>setChildEventForm({...childEventForm,venue:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] px-3 py-2.5 text-sm text-[#10243A]"/></label>
                         </div>
-                        <label className="block"><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Description</span><textarea rows={3} value={childEventForm.description} onChange={(e)=>setChildEventForm({...childEventForm,description:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] px-3 py-2.5 text-sm text-[#10243A]" placeholder="Describe this child event..."/></label>
+                        <label className="block"><span className="mb-1 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Description</span><MarkdownDescriptionEditor rows={8} value={childEventForm.description} onChange={(description)=>setChildEventForm((current)=>({...current,description}))} placeholder="Describe this child event..." /></label>
                         <EventRegistrationSettings
                           value={childEventForm}
                           onChange={(patch) => setChildEventForm((current) => ({ ...current, ...patch }))}
@@ -1562,7 +1678,7 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                     <div className="mb-3 flex items-center gap-2"><span className="h-6 w-1 rounded-full bg-[#00A0D6]"/><h4 className="text-sm font-bold text-[#10243A]">Date, time & venue</h4></div>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                       <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Date *</span><input required value={editEventForm.date} onChange={(e)=>setEditEventForm({...editEventForm,date:e.target.value})} placeholder="08-09" className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3 py-3 text-sm text-[#10243A] outline-none focus:border-[#0096CC]"/></label>
-                      <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Month *</span><StyledSelect value={editEventForm.month} onChange={(value)=>setEditEventForm({...editEventForm,month:value})} className="w-full" options={MONTHS.map((month)=>({value:month,label:month}))} /></label>
+                      <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Month *</span><select value={editEventForm.month} onChange={(e)=>setEditEventForm({...editEventForm,month:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] bg-white px-2 py-3 text-sm text-[#10243A] outline-none focus:border-[#0096CC]">{MONTHS.map((m)=><option key={m}>{m}</option>)}</select></label>
                       <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Year *</span><input required type="number" min="2000" max="2100" value={editEventForm.year} onChange={(e)=>setEditEventForm({...editEventForm,year:e.target.value})} className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3 py-3 text-sm text-[#10243A] outline-none focus:border-[#0096CC]"/></label>
                       <label><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Time</span><input value={editEventForm.time} onChange={(e)=>setEditEventForm({...editEventForm,time:e.target.value})} placeholder="10:00 AM" className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3 py-3 text-sm text-[#10243A] outline-none focus:border-[#0096CC]"/></label>
                       <label className="col-span-2 sm:col-span-4"><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Venue</span><input value={editEventForm.venue} onChange={(e)=>setEditEventForm({...editEventForm,venue:e.target.value})} placeholder="RNSIT Campus" className="w-full rounded-xl border border-[#D6E2EA] bg-white px-3.5 py-2.5 text-sm text-[#10243A] outline-none focus:border-[#0096CC]"/></label>
@@ -1571,7 +1687,7 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
                   <section>
                     <div className="mb-3 flex items-center gap-2"><span className="h-6 w-1 rounded-full bg-[#00A0D6]"/><h4 className="text-sm font-bold text-[#10243A]">Event description</h4></div>
                     <div className="space-y-4">
-                      <label className="block"><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Event description</span><textarea rows={4} value={editEventForm.description} onChange={(e)=>setEditEventForm({...editEventForm,description:e.target.value})} placeholder="Describe the event, its purpose and what participants can expect..." className="w-full resize-y rounded-xl border border-[#D6E2EA] bg-white px-3.5 py-2.5 text-sm leading-6 text-[#10243A] outline-none focus:border-[#0096CC] focus:ring-4 focus:ring-[#0096CC]/10"/></label>
+                      <label className="block"><span className="mb-1.5 block text-[11px] font-bold uppercase tracking-wider text-slate-600">Event description</span><MarkdownDescriptionEditor rows={10} value={editEventForm.description} onChange={(description)=>setEditEventForm((current)=>({...current,description}))} placeholder="Describe the event, its purpose and what participants can expect..." /></label>
                     </div>
                   </section>
                   <EventRegistrationSettings

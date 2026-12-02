@@ -11,7 +11,8 @@ import {
 import { useAdmin } from "../../../context/AdminContext";
 import { supabase } from "../../../lib/supabase";
 import EventRegistrationForm from "../../../components/events/EventRegistrationForm";
-import LinkifiedText from "../../../components/LinkifiedText";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 
 function getChildren(events, parentId) {
   if (!Array.isArray(events) || !parentId) return [];
@@ -22,6 +23,40 @@ function getDateRangeLabel(date = "") {
   const parts = String(date).match(/\d+/g) || [];
   if (parts.length >= 2) return `${parts[0]}–${parts[1]}`;
   return parts[0] || String(date);
+}
+
+
+function FormattedDescription({ children, className = "" }) {
+  if (!children) return null;
+
+  return (
+    <div className={`event-description text-sm leading-7 text-[#526477] ${className}`}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          p: ({ children }) => <p className="mb-3 last:mb-0">{children}</p>,
+          strong: ({ children }) => <strong className="font-bold text-[#10243A]">{children}</strong>,
+          em: ({ children }) => <em className="italic">{children}</em>,
+          del: ({ children }) => <del className="text-slate-400">{children}</del>,
+          ul: ({ children }) => <ul className="mb-3 list-disc space-y-1 pl-6 last:mb-0">{children}</ul>,
+          ol: ({ children }) => <ol className="mb-3 list-decimal space-y-1 pl-6 last:mb-0">{children}</ol>,
+          li: ({ children }) => <li>{children}</li>,
+          a: ({ href, children }) => (
+            <a
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-medium text-[#00629B] underline underline-offset-2 hover:text-[#004F7D]"
+            >
+              {children}
+            </a>
+          ),
+        }}
+      >
+        {String(children)}
+      </ReactMarkdown>
+    </div>
+  );
 }
 
 function EventGallery({ event, onOpen }) {
@@ -78,7 +113,7 @@ function NestedEvent({ event, events, depth = 0, onOpenGallery }) {
       </summary>
 
       <div className="border-t border-[#E8EEF3] bg-[#F8FBFD] px-4 py-5 sm:px-5">
-        {event.description && <p className="whitespace-pre-line text-sm leading-7 text-[#526477]"><LinkifiedText linkClassName="text-[#00629B]">{event.description}</LinkifiedText></p>}
+        {event.description && <FormattedDescription>{event.description}</FormattedDescription>}
         {!isCompleted && (
           <div className="mt-4 flex flex-wrap gap-2 text-xs text-[#647588]">
             {(event.date || event.month || event.year) && <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2"><CalendarDays size={14} className="text-[#00629B]" />{getDateRangeLabel(event.date)} {event.month} {event.year}</span>}
@@ -266,7 +301,7 @@ export default function EventDetailsPage() {
               </div>
             )}
 
-            {event.description && <section className="mt-9"><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#00629B]">About the event</p><p className="mt-3 whitespace-pre-line text-[15px] leading-7 text-[#526477]"><LinkifiedText linkClassName="text-[#00629B]">{event.description}</LinkifiedText></p></section>}
+            {event.description && <section className="mt-9"><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#00629B]">About the event</p><FormattedDescription className="mt-3 text-[15px] leading-7">{event.description}</FormattedDescription></section>}
 
             {isCompleted && event.recap && <section className="mt-8 rounded-2xl border border-[#DCE5EC] bg-[#F8FBFD] p-5 sm:p-6"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#00629B]"><CheckCircle2 size={16} /> Event recap</div><p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#526477]">{event.recap}</p></section>}
 
