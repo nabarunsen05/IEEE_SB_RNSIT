@@ -30,6 +30,7 @@ import {
   Download,
 } from "lucide-react";
 import { useAdmin } from "../context/AdminContext";
+import { supabase } from "../lib/supabase";
 import EventRegistrationSettings from "../components/events/EventRegistrationSettings";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
 
@@ -239,6 +240,67 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
   const [eventSort, setEventSort] = useState("DATE_DESC");
   const [eventPage, setEventPage] = useState(1);
   const EVENTS_PER_PAGE = 10;
+  const [registrationStats, setRegistrationStats] = useState({});
+  const [registrationStatsLoading, setRegistrationStatsLoading] = useState(false);
+  const [registrationStatsError, setRegistrationStatsError] = useState(false);
+
+  // Load registration totals for all main and nested events in the dashboard.
+  // Each registration row represents one team for team events; team_size gives
+  // the total number of participants represented by that registration.
+  useEffect(() => {
+    const eventIds = [...new Set((events || []).map((event) => event.id).filter(Boolean))];
+    if (!supabase || eventIds.length === 0) {
+      setRegistrationStats({});
+      return;
+    }
+
+    let cancelled = false;
+    const loadRegistrationStats = async () => {
+      setRegistrationStatsLoading(true);
+      setRegistrationStatsError(false);
+      try {
+        const totals = {};
+        eventIds.forEach((id) => {
+          totals[id] = { registrations: 0, participants: 0 };
+        });
+
+        // Page through results so events with many registrations are counted fully.
+        const pageSize = 1000;
+        let from = 0;
+        while (true) {
+          const { data, error } = await supabase
+            .from("event_registrations")
+            .select("event_id, team_size")
+            .in("event_id", eventIds)
+            .range(from, from + pageSize - 1);
+
+          if (error) throw error;
+          const rows = data || [];
+          for (const registration of rows) {
+            const eventId = registration.event_id;
+            if (!totals[eventId]) continue;
+            totals[eventId].registrations += 1;
+            totals[eventId].participants += Math.max(1, Number(registration.team_size) || 1);
+          }
+          if (rows.length < pageSize) break;
+          from += pageSize;
+        }
+
+        if (!cancelled) setRegistrationStats(totals);
+      } catch (error) {
+        console.error("Could not load event registration counts:", error);
+        if (!cancelled) {
+          setRegistrationStats({});
+          setRegistrationStatsError(true);
+        }
+      } finally {
+        if (!cancelled) setRegistrationStatsLoading(false);
+      }
+    };
+
+    loadRegistrationStats();
+    return () => { cancelled = true; };
+  }, [events]);
 
   // Keep the page behind dialogs from scrolling. Each dialog owns one scroll area.
   useEffect(() => {
@@ -858,6 +920,30 @@ export default function AdminDashboard({ initialUser, initialProfile } = {}) {
             </div>
             <h4 className="mt-1 truncate text-sm font-semibold text-[#10243A]">{event.title}</h4>
             <p className="mt-0.5 truncate text-[11px] text-slate-500">{event.time || "Time not set"} · {event.venue || "Venue not set"}</p>
+            {event.status !== "completed" && event.registration_enabled === true && (
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-[#00629B]">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D5EAF5] bg-[#F0F8FC] px-2.5 py-1">
+                  <Users size={13} />
+                  {registrationStatsLoading
+                    ? "Loading registrations..."
+                    : registrationStatsError
+                      ? "Counts unavailable"
+                      : event.registration_type === "team"
+                        ? `${registrationStats[event.id]?.registrations ?? 0} ${registrationStats[event.id]?.registrations === 1 ? "Team" : "Teams"} registered`
+                        : `${registrationStats[event.id]?.registrations ?? 0} ${registrationStats[event.id]?.registrations === 1 ? "Registration" : "Registrations"}`}
+                </span>
+                {event.registration_type === "team" && !registrationStatsLoading && !registrationStatsError && (
+                  <span className="text-slate-500">
+                    {registrationStats[event.id]?.participants ?? 0} {(registrationStats[event.id]?.participants ?? 0) === 1 ? "participant" : "participants"}
+                  </span>
+                )}
+                {!registrationStatsError && event.registration_capacity != null && event.registration_capacity !== "" && (
+                  <span className="text-slate-500">
+                    {registrationStats[event.id]?.registrations ?? 0} / {event.registration_capacity} slots
+                  </span>
+                )}
+              </div>
+            )}
           </div>
           <div className="flex shrink-0 items-center justify-end gap-2">
             <button
