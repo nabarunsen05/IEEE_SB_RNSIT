@@ -1,8 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { motion } from "framer-motion";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -13,7 +12,6 @@ import { useAdmin } from "../../../context/AdminContext";
 import { supabase } from "../../../lib/supabase";
 import EventRegistrationForm from "../../../components/events/EventRegistrationForm";
 import LinkifiedText from "../../../components/LinkifiedText";
-import Pop, { PopGroup, PopItem } from "../../../components/Pop";
 
 function getChildren(events, parentId) {
   if (!Array.isArray(events) || !parentId) return [];
@@ -29,40 +27,28 @@ function getDateRangeLabel(date = "") {
 function EventGallery({ event, onOpen }) {
   const photos = Array.isArray(event.photos) ? event.photos : [];
   if (!photos.length) return null;
+
   return (
-    <section className="mt-10">
-      <Pop className="mb-4 flex items-end justify-between gap-4">
+    <section className="mt-12">
+      <div className="mb-5 flex items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#00629B]">Memories</p>
-          <h2 className="mt-1 text-2xl font-extrabold text-[#10243A]">Event Gallery</h2>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#00629B]">Moments from the event</p>
+          <h2 className="mt-1 text-2xl font-extrabold tracking-tight text-[#10243A] sm:text-3xl">Event Gallery</h2>
+          <p className="mt-1 text-sm text-[#647588]">Select a photo to view it in full size.</p>
         </div>
-        <span className="rounded-full bg-[#E6F4FB] px-3 py-1.5 text-xs font-semibold text-[#00629B]">
-          {photos.length} photo{photos.length === 1 ? "" : "s"}
-        </span>
-      </Pop>
-      <PopGroup className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+        <span className="shrink-0 rounded-full border border-[#DCE5EC] bg-[#F7FAFC] px-3 py-1.5 text-xs font-semibold text-[#526477]">{photos.length} {photos.length === 1 ? "photo" : "photos"}</span>
+      </div>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         {photos.map((photo, index) => (
-          <PopItem key={`${photo}-${index}`}>
-          <motion.button
-            whileHover={{ y: -4, boxShadow: "0 14px 28px rgba(16,36,58,0.14)" }}
-            transition={{ duration: 0.3, ease: "easeOut" }}
-            type="button"
-            onClick={() => onOpen(event, index)}
-            className="group relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-slate-100 text-left cursor-pointer"
-          >
-            <img
-              src={photo}
-              alt={`${event.title} gallery image ${index + 1}`}
-              loading="lazy"
-              className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
-            />
-            <span className="absolute inset-0 flex items-center justify-center bg-[#10243A]/0 text-white transition group-hover:bg-[#10243A]/25">
-              <Camera className="opacity-0 drop-shadow transition group-hover:opacity-100" size={24} />
-            </span>
-          </motion.button>
-          </PopItem>
+          <button key={`${photo}-${index}`} type="button" onClick={() => onOpen(event, index)} aria-label={`Open photo ${index + 1} of ${photos.length}`}
+            className={`group relative overflow-hidden rounded-2xl bg-[#EAF1F6] text-left shadow-[0_5px_18px_rgba(16,36,58,0.07)] ring-1 ring-[#DCE5EC] transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(16,36,58,0.13)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00629B] ${index === 0 ? "col-span-2 aspect-[16/9] sm:row-span-2 sm:aspect-auto sm:min-h-[340px]" : "aspect-[4/3]"}`}>
+            <img src={photo} alt={`${event.title} gallery image ${index + 1}`} loading={index < 2 ? "eager" : "lazy"} className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+            <span className="absolute inset-0 bg-gradient-to-t from-[#071827]/55 via-transparent to-transparent opacity-70 transition-opacity duration-300 group-hover:opacity-100" />
+            <span className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#071827]/45 px-3 py-1.5 text-[11px] font-semibold text-white opacity-0 backdrop-blur-md transition duration-300 group-hover:opacity-100 sm:bottom-4 sm:left-4"><Camera size={13} />View photo</span>
+            <span className="absolute right-3 top-3 rounded-full bg-[#071827]/45 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md">{String(index + 1).padStart(2, "0")}</span>
+          </button>
         ))}
-      </PopGroup>
+      </div>
     </section>
   );
 }
@@ -141,6 +127,7 @@ export default function EventDetailsPage() {
   const [galleryEvent, setGalleryEvent] = useState(null);
   const [photoIndex, setPhotoIndex] = useState(0);
   const [isRegistrationOpen, setIsRegistrationOpen] = useState(false);
+  const galleryTouchStartX = useRef(null);
 
   useEffect(() => {
     if (!eventId || eventFromContext) return;
@@ -244,16 +231,9 @@ export default function EventDetailsPage() {
   const cover = event.cover_image_url || event.image_url || event.photos?.[0];
 
   return (
-    <main className="min-h-screen bg-[#F5F9FC] pb-20 pt-24 sm:pt-28">
+    <main className="min-h-screen bg-[#F5F9FC] pb-20 pt-36 sm:pt-40">
       <div className="mx-auto max-w-5xl px-5 sm:px-8">
-        <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} style={{ display: "inline-flex" }}>
-        <Link
-          href="/events"
-          className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#526477] transition hover:text-[#00629B]"
-        >
-          <ArrowLeft size={17} /> Back to all events
-        </Link>
-        </motion.div>
+        <Link href="/events" className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-[#526477] transition hover:text-[#00629B]"><ArrowLeft size={17} /> Back to all events</Link>
         <article className="overflow-hidden rounded-[28px] border border-[#DCE5EC] bg-white shadow-[0_18px_55px_rgba(16,36,58,0.09)]">
           {cover ? (
             <div className="relative h-64 bg-[#10243A] sm:h-[390px]">
@@ -264,9 +244,7 @@ export default function EventDetailsPage() {
                   <span className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur">{event.category || "Event"}</span>
                   <span className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wider ${isCompleted ? "bg-slate-200/90 text-slate-700" : "bg-emerald-300/90 text-emerald-900"}`}>{isCompleted ? "Completed" : "Upcoming"}</span>
                 </div>
-                <Pop delay={0}>
                 <h1 className="max-w-3xl text-3xl font-extrabold leading-tight sm:text-4xl">{event.title}</h1>
-                </Pop>
               </div>
             </div>
           ) : (
@@ -275,118 +253,35 @@ export default function EventDetailsPage() {
                 <span className="rounded-full border border-white/30 bg-white/15 px-3 py-1 text-[10px] font-bold uppercase tracking-wider">{event.category || "Event"}</span>
                 <span className="rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-wider">{isCompleted ? "Completed" : "Upcoming"}</span>
               </div>
-              <Pop delay={0}>
               <h1 className="max-w-3xl text-3xl font-extrabold leading-tight sm:text-4xl">{event.title}</h1>
-              </Pop>
             </div>
           )}
 
           <div className="p-6 sm:p-9">
             {!isCompleted && (
-              <PopGroup className="grid gap-3 sm:grid-cols-3">
-                <PopItem>
-                <motion.div
-                  whileHover={{ y: -4, boxShadow: "0 12px 24px rgba(0,98,155,0.08)" }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="h-full rounded-2xl bg-[#F4F8FB] p-4"
-                >
-                  <CalendarDays size={18} className="text-[#00629B]" />
-                  <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#8190A0]">Date</p>
-                  <p className="mt-1 text-sm font-semibold text-[#10243A]">
-                    {getDateRangeLabel(event.date)} {event.month} {event.year}
-                  </p>
-                </motion.div>
-                </PopItem>
-                <PopItem>
-                <motion.div
-                  whileHover={{ y: -4, boxShadow: "0 12px 24px rgba(0,98,155,0.08)" }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="h-full rounded-2xl bg-[#F4F8FB] p-4"
-                >
-                  <Clock size={18} className="text-[#00629B]" />
-                  <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#8190A0]">Time</p>
-                  <p className="mt-1 text-sm font-semibold text-[#10243A]">{event.time || "To be announced"}</p>
-                </motion.div>
-                </PopItem>
-                <PopItem>
-                <motion.div
-                  whileHover={{ y: -4, boxShadow: "0 12px 24px rgba(0,98,155,0.08)" }}
-                  transition={{ duration: 0.3, ease: "easeOut" }}
-                  className="h-full rounded-2xl bg-[#F4F8FB] p-4"
-                >
-                  <MapPin size={18} className="text-[#00629B]" />
-                  <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#8190A0]">Venue</p>
-                  <p className="mt-1 text-sm font-semibold text-[#10243A]">{event.venue || "To be announced"}</p>
-                </motion.div>
-                </PopItem>
-              </PopGroup>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <div className="rounded-2xl bg-[#F4F8FB] p-4"><CalendarDays size={18} className="text-[#00629B]" /><p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#8190A0]">Date</p><p className="mt-1 text-sm font-semibold text-[#10243A]">{getDateRangeLabel(event.date)} {event.month} {event.year}</p></div>
+                <div className="rounded-2xl bg-[#F4F8FB] p-4"><Clock size={18} className="text-[#00629B]" /><p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#8190A0]">Time</p><p className="mt-1 text-sm font-semibold text-[#10243A]">{event.time || "To be announced"}</p></div>
+                <div className="col-span-2 rounded-2xl bg-[#F4F8FB] p-4 sm:col-span-1"><MapPin size={18} className="text-[#00629B]" /><p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-[#8190A0]">Venue</p><p className="mt-1 text-sm font-semibold text-[#10243A]">{event.venue || "To be announced"}</p></div>
+              </div>
             )}
 
-            {event.description && (
-              <Pop>
-              <section className="mt-9">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#00629B]">About the event</p>
-                <p className="mt-3 whitespace-pre-line text-[15px] leading-7 text-[#526477]"><LinkifiedText linkClassName="text-[#00629B]">{event.description}</LinkifiedText></p>
-              </section>
-              </Pop>
-            )}
+            {event.description && <section className="mt-9"><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#00629B]">About the event</p><p className="mt-3 whitespace-pre-line text-[15px] leading-7 text-[#526477]"><LinkifiedText linkClassName="text-[#00629B]">{event.description}</LinkifiedText></p></section>}
 
-            {isCompleted && event.recap && (
-              <Pop>
-              <section className="mt-8 rounded-2xl border border-[#DCE5EC] bg-[#F8FBFD] p-5 sm:p-6">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#00629B]">
-                  <CheckCircle2 size={16} /> Event recap
-                </div>
-                <p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#526477]">{event.recap}</p>
-              </section>
-              </Pop>
-            )}
+            {isCompleted && event.recap && <section className="mt-8 rounded-2xl border border-[#DCE5EC] bg-[#F8FBFD] p-5 sm:p-6"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-[#00629B]"><CheckCircle2 size={16} /> Event recap</div><p className="mt-3 whitespace-pre-line text-sm leading-7 text-[#526477]">{event.recap}</p></section>}
 
             {!isCompleted && event.registration_enabled && (
-              <Pop>
               <section className="mt-9 flex flex-col gap-3 rounded-2xl border border-[#B8DCEC] bg-[#F3FAFE] p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#00629B]">Registration</p>
-                  <h2 className="mt-1 text-lg font-extrabold text-[#10243A]">Be part of {event.title}</h2>
-                  <p className="mt-1 text-sm text-[#647588]">{event.registration_type === "team" ? `Team size: ${event.min_team_size}–${event.max_team_size}, including the team leader.` : "Individual registration is available."}</p>
-                </div>
+                <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-[#00629B]">Registration</p><h2 className="mt-1 text-lg font-extrabold text-[#10243A]">Be part of {event.title}</h2><p className="mt-1 text-sm text-[#647588]">{event.registration_type === "team" ? `Team size: ${event.min_team_size}–${event.max_team_size}, including the team leader.` : "Individual registration is available."}</p></div>
                 <button type="button" onClick={() => setIsRegistrationOpen(true)} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#00629B] px-5 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-[#004F7D]">Register for Event <ArrowRight size={17} /></button>
               </section>
-              </Pop>
-            )}
-
-            {!isCompleted && !event.registration_enabled && event.registration_url && (
-              <Pop>
-              <motion.a
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.97 }}
-                href={event.registration_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-7 inline-flex items-center gap-2 rounded-xl bg-[#00629B] px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#004F7D]"
-              >
-                Register for Event <ArrowRight size={17} />
-              </motion.a>
-              </Pop>
             )}
 
             <EventGallery event={event} onOpen={openGallery} />
             {children.length > 0 && (
               <section className="mt-12">
-                <Pop className="mb-5">
-                  <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#00629B]">Event structure</p>
-                  <h2 className="mt-1 text-2xl font-extrabold text-[#10243A]">Activities & Competitions</h2>
-                  <p className="mt-2 text-sm leading-6 text-[#647588]">
-                    Explore the activities and competitions conducted as part of this event.
-                  </p>
-                </Pop>
-                <PopGroup className="space-y-4">
-                  {children.map((child) => (
-                    <PopItem key={child.id}>
-                      <NestedEvent key={child.id} event={child} events={allEvents} onOpenGallery={openGallery} />
-                    </PopItem>
-                  ))}
-                </PopGroup>
+                <div className="mb-5"><p className="text-xs font-bold uppercase tracking-[0.18em] text-[#00629B]">Event structure</p><h2 className="mt-1 text-2xl font-extrabold text-[#10243A]">Activities & Competitions</h2><p className="mt-2 text-sm leading-6 text-[#647588]">Explore the activities and competitions conducted as part of this event.</p></div>
+                <div className="space-y-4">{children.map((child) => <NestedEvent key={child.id} event={child} events={allEvents} onOpenGallery={openGallery} />)}</div>
               </section>
             )}
           </div>
@@ -419,16 +314,46 @@ export default function EventDetailsPage() {
         document.body
       )}
 
-      {galleryEvent?.photos?.length > 0 && (
-        <div className="fixed inset-0 z-[2147482000] flex items-center justify-center bg-black/90 p-4 backdrop-blur-sm" onClick={closeGallery}>
-          <div className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0F172A] text-white" onClick={(e) => e.stopPropagation()}>
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-4"><div className="min-w-0"><p className="text-xs text-slate-400">Photo {photoIndex + 1} of {galleryEvent.photos.length}</p><h2 className="truncate font-semibold">{galleryEvent.title}</h2></div><button type="button" onClick={closeGallery} aria-label="Close gallery" className="rounded-full p-2 text-slate-300 hover:bg-white/10"><X size={20} /></button></div>
-            <div className="relative flex min-h-[280px] flex-1 items-center justify-center bg-black/40 p-4"><img src={galleryEvent.photos[photoIndex]} alt={`${galleryEvent.title} photo ${photoIndex + 1}`} className="max-h-[65vh] max-w-full rounded-lg object-contain" />
-              {galleryEvent.photos.length > 1 && <><button type="button" onClick={previousPhoto} aria-label="Previous photo" className="absolute left-3 rounded-full bg-black/60 p-3 hover:bg-white/20"><ChevronLeft size={22} /></button><button type="button" onClick={nextPhoto} aria-label="Next photo" className="absolute right-3 rounded-full bg-black/60 p-3 hover:bg-white/20"><ChevronRight size={22} /></button></>}
+      {galleryEvent?.photos?.length > 0 && typeof document !== "undefined" && createPortal(
+        <div className="fixed inset-0 z-[2147483647] flex items-center justify-center bg-[#050B14]/95 p-3 backdrop-blur-xl sm:p-6" onClick={closeGallery}>
+          <section role="dialog" aria-modal="true" aria-label={`${galleryEvent.title} photo gallery`}
+            className="flex max-h-[calc(100dvh-1.5rem)] w-full max-w-6xl flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0B1422] text-white shadow-[0_30px_100px_rgba(0,0,0,0.55)] sm:max-h-[calc(100dvh-3rem)]"
+            onClick={(e) => e.stopPropagation()}>
+            <header className="flex shrink-0 items-center justify-between gap-4 border-b border-white/10 px-4 py-3 sm:px-6 sm:py-4">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sky-300">Event memories · {photoIndex + 1} / {galleryEvent.photos.length}</p>
+                <h2 className="mt-1 truncate text-sm font-semibold sm:text-base">{galleryEvent.title}</h2>
+              </div>
+              <button type="button" onClick={closeGallery} aria-label="Close gallery" className="shrink-0 rounded-full border border-white/10 bg-white/5 p-2.5 text-slate-300 transition hover:bg-white/15 hover:text-white"><X size={19} /></button>
+            </header>
+
+            <div className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_center,_rgba(30,55,80,0.35),_rgba(3,8,16,0.95))] px-3 py-4 sm:px-12 sm:py-6"
+              onTouchStart={(e) => { galleryTouchStartX.current = e.touches[0]?.clientX ?? null; }}
+              onTouchEnd={(e) => {
+                const startX = galleryTouchStartX.current;
+                const endX = e.changedTouches[0]?.clientX;
+                galleryTouchStartX.current = null;
+                if (startX == null || endX == null) return;
+                const delta = endX - startX;
+                if (Math.abs(delta) > 45) delta < 0 ? nextPhoto() : previousPhoto();
+              }}>
+              <img key={`${galleryEvent.id}-${photoIndex}`} src={galleryEvent.photos[photoIndex]} alt={`${galleryEvent.title} photo ${photoIndex + 1}`}
+                className="max-h-[calc(100dvh-12rem)] max-w-full select-none rounded-lg object-contain shadow-[0_18px_60px_rgba(0,0,0,0.4)] sm:max-h-[calc(100dvh-14rem)]" draggable="false" />
+              {galleryEvent.photos.length > 1 && <>
+                <button type="button" onClick={previousPhoto} aria-label="Previous photo" className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-black/45 p-3 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-white/15 sm:left-5"><ChevronLeft size={22} /></button>
+                <button type="button" onClick={nextPhoto} aria-label="Next photo" className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full border border-white/15 bg-black/45 p-3 text-white shadow-lg backdrop-blur-md transition hover:scale-105 hover:bg-white/15 sm:right-5"><ChevronRight size={22} /></button>
+              </>}
             </div>
-            {galleryEvent.photos.length > 1 && <div className="flex gap-2 overflow-x-auto border-t border-white/10 p-3">{galleryEvent.photos.map((photo, index) => <button key={`${photo}-${index}`} type="button" onClick={() => setPhotoIndex(index)} className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 ${photoIndex === index ? "border-sky-400" : "border-transparent opacity-60"}`}><img src={photo} alt={`Thumbnail ${index + 1}`} className="h-full w-full object-cover" /></button>)}</div>}
-          </div>
-        </div>
+
+            {galleryEvent.photos.length > 1 && <div className="flex shrink-0 snap-x gap-2 overflow-x-auto border-t border-white/10 bg-[#080F1B] p-3 sm:gap-3 sm:px-5">
+              {galleryEvent.photos.map((photo, index) => <button key={`${photo}-${index}`} type="button" onClick={() => setPhotoIndex(index)} aria-label={`Show photo ${index + 1}`} aria-current={photoIndex === index ? "true" : undefined}
+                className={`h-14 w-20 shrink-0 snap-start overflow-hidden rounded-lg border-2 transition sm:h-16 sm:w-24 ${photoIndex === index ? "border-sky-400 opacity-100 ring-2 ring-sky-400/25" : "border-transparent opacity-55 hover:opacity-90"}`}>
+                <img src={photo} alt="" className="h-full w-full object-cover" />
+              </button>)}
+            </div>}
+          </section>
+        </div>,
+        document.body
       )}
     </main>
   );

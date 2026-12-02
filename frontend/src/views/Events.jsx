@@ -8,7 +8,7 @@ import {
   Layers, ChevronLeft, ChevronRight,
 } from "lucide-react";
 import { useAdmin } from "../context/AdminContext";
-import Pop, { PopGroup, PopItem } from "../components/Pop";
+import Pop from "../components/Pop";
 import TiltCard from "../components/TiltCard";
 import PeekCard from "../components/PeekCard";
 import LinkifiedText from "../components/LinkifiedText";
@@ -57,11 +57,10 @@ function EventCardSlideshow({ images, title }) {
           {images.map((img, idx) => (
             <span
               key={`${img}-${idx}`}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                idx === activeIndex % images.length
+              className={`h-1.5 rounded-full transition-all duration-300 ${idx === activeIndex % images.length
                   ? "w-4 bg-white shadow-sm"
                   : "w-1.5 bg-white/50"
-              }`}
+                }`}
             />
           ))}
         </div>
@@ -125,6 +124,7 @@ function Events() {
   const [galleryEvent, setGalleryEvent] = useState(null);
   const [currentPhotoIdx, setCurrentPhotoIdx] = useState(0);
   const router = useRouter();
+  const shouldReduce = useReducedMotion();
 
   const mainEvents = useMemo(
     () => events.filter((event) => !event.parent_event_id),
@@ -137,15 +137,19 @@ function Events() {
   );
 
   const categories = useMemo(() => {
-    const unique = new Set(sortedMainEvents.map((event) => event.category).filter(Boolean));
-    return ["ALL", ...Array.from(unique)];
+    const unique = new Map();
+    sortedMainEvents.forEach((event) => {
+      const label = String(event.category || "").trim();
+      if (label && !unique.has(label.toUpperCase())) unique.set(label.toUpperCase(), label);
+    });
+    return ["ALL", ...Array.from(unique.values())];
   }, [sortedMainEvents]);
 
   const filteredEvents = useMemo(() => {
     const query = searchQuery.toLowerCase().trim();
     return sortedMainEvents.filter((event) => {
       const matchesCategory = selectedCategory === "ALL" ||
-        event.category?.toUpperCase() === selectedCategory.toUpperCase();
+        String(event.category || "").trim().toUpperCase() === String(selectedCategory).trim().toUpperCase();
       const searchableText = getSearchableTreeText(events, event);
       return matchesCategory && (!query || searchableText.includes(query));
     });
@@ -186,49 +190,133 @@ function Events() {
   };
 
   return (
-    <section id="events" className="relative min-h-screen overflow-hidden bg-transparent pt-28 pb-24 sm:pt-32 sm:pb-28">
-      <div className="pointer-events-none absolute -left-40 top-20 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.38)_0%,rgba(2,132,199,0.22)_40%,transparent_70%)] blur-[75px]" />
-      <div className="pointer-events-none absolute -right-40 bottom-20 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.3)_0%,rgba(0,98,155,0.18)_40%,transparent_70%)] blur-[75px]" />
+    <section id="events" className="relative min-h-screen overflow-hidden bg-transparent pt-36 pb-24 sm:pt-40 sm:pb-28">
+      <div className="pointer-events-none absolute -left-40 top-20 h-[480px] w-[480px] rounded-full bg-[radial-gradient(circle,rgba(56,189,248,0.15)_0%,rgba(2,132,199,0.08)_40%,transparent_70%)] blur-[75px]" />
+      <div className="pointer-events-none absolute -right-40 bottom-20 h-[460px] w-[460px] rounded-full bg-[radial-gradient(circle,rgba(41,169,224,0.12)_0%,rgba(0,98,155,0.06)_40%,transparent_70%)] blur-[75px]" />
 
       <div className="relative mx-auto max-w-7xl px-6 sm:px-8 lg:px-12">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <Pop delay={0}>
-            <h2 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight text-[#10243A] sm:text-5xl">
-              Learn. Connect.
-              <span className="bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] bg-clip-text text-transparent"> Experience at RNSIT.</span>
-            </h2>
+              <h2 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight text-[#10243A] sm:text-5xl">
+                Learn. Connect.
+                <span className="text-liquid-shimmer bg-gradient-to-r from-[#00629B] via-[#0284C7] to-[#29A9E0] bg-clip-text text-transparent"> Experience at RNSIT.</span>
+              </h2>
             </Pop>
             <Pop delay={0.1}>
-            <p className="mt-5 max-w-2xl text-lg leading-8 text-[#526477]">
-              Explore hands-on technical workshops, inter-collegiate hackathons, distinguished expert lectures, and annual flagship symposiums organized by the IEEE Student Branch at R.N.S. Institute of Technology, Bengaluru.
-            </p>
+              <p className="mt-5 max-w-2xl text-lg leading-8 text-[#526477]">
+                Explore hands-on technical workshops, inter-collegiate hackathons, distinguished expert lectures, and annual flagship symposiums organized by the IEEE Student Branch at R.N.S. Institute of Technology, Bengaluru.
+              </p>
             </Pop>
           </div>
         </div>
 
-        <Pop delay={0.1} className="mt-12 flex flex-col gap-4 rounded-2xl border border-[#DCE5EC] bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="mr-1 hidden items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#647588] sm:inline-flex"><Filter size={14} className="text-[#00629B]" /> Filter:</span>
-            {categories.map((cat) => {
-              const count = cat === "ALL" ? mainEvents.length : mainEvents.filter((event) => event.category?.toUpperCase() === cat.toUpperCase()).length;
-              const isSelected = selectedCategory.toUpperCase() === cat.toUpperCase();
-              return (
-                <button key={cat} type="button" onClick={() => setSelectedCategory(cat)} className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${isSelected ? "bg-gradient-to-r from-[#00629B] via-[#0074B5] to-[#0086CE] text-white shadow-md shadow-[#00629B]/20" : "border border-slate-200/80 bg-slate-50/80 text-[#526477] hover:border-blue-200 hover:bg-sky-50/60 hover:text-[#10243A]"}`}>
-                  <span>{cat}</span>
-                  <span className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[10px] ${isSelected ? "bg-white/20 text-white" : "bg-[#E6F4FB] text-[#00629B]"}`}>{count}</span>
-                </button>
-              );
-            })}
-          </div>
-          <div className="relative w-full sm:w-64">
-            <Search size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#647588]" />
-            <input type="text" placeholder="Search events..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="w-full rounded-xl border border-[#DCE5EC] bg-white py-2 pl-9 pr-8 text-xs text-[#10243A] placeholder-[#8190A0] focus:border-[#00629B] focus:outline-none focus:ring-2 focus:ring-[#00629B]/10" />
-            {searchQuery && <button type="button" onClick={() => setSearchQuery("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#647588] hover:text-[#10243A]" aria-label="Clear search"><X size={14} /></button>}
-          </div>
+        <Pop delay={0.1} className="mt-10 sm:mt-12">
+          <section aria-label="Find events" className="relative border-y border-[#BFD8E6]/80 py-5 sm:py-6">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-[#00629B]">
+                  <Filter size={13} strokeWidth={2.2} />
+                  <span>Explore events</span>
+                </div>
+                <div className="mt-1.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                  <h3 className="text-xl font-bold tracking-tight text-[#10243A] sm:text-2xl">
+                    Find your next event
+                  </h3>
+                  <span className="text-xs font-medium text-[#718397]">
+                    {filteredEvents.length} of {mainEvents.length} events
+                  </span>
+                </div>
+                <p className="mt-1 text-sm text-[#647588]">
+                  Browse by category or search by name, topic, or venue.
+                </p>
+              </div>
+
+              <div className="relative w-full lg:max-w-[340px] lg:shrink-0">
+                <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#718397]" />
+                <input
+                  type="text"
+                  placeholder="Search events..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label="Search events"
+                  className="w-full rounded-full border border-[#CFE0E9] bg-white/80 py-3 pl-11 pr-11 text-sm text-[#10243A] shadow-[0_3px_12px_rgba(16,36,58,0.035)] outline-none transition duration-200 placeholder:text-[#91A0AE] hover:border-[#9CC7DC] focus:border-[#1683B8] focus:bg-white focus:ring-4 focus:ring-[#00629B]/[0.08]"
+                />
+                {searchQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setSearchQuery("")}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full p-1.5 text-[#718397] transition hover:bg-[#EAF3F8] hover:text-[#10243A]"
+                    aria-label="Clear search"
+                  >
+                    <X size={14} />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className="mt-5 border-t border-[#DCE8EF]/80 pt-4">
+              <div
+                role="group"
+                aria-label="Filter events by category"
+                className="inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full border border-white/80 bg-white/55 p-1.5 shadow-[inset_0_1px_3px_rgba(16,36,58,0.045),0_5px_18px_rgba(16,36,58,0.035)] backdrop-blur-md [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+              >
+                {categories.map((cat) => {
+                  const count =
+                    cat === "ALL"
+                      ? mainEvents.length
+                      : mainEvents.filter(
+                          (event) =>
+                            String(event.category || "").trim().toUpperCase() ===
+                            String(cat).trim().toUpperCase()
+                        ).length;
+                  const isSelected =
+                    String(selectedCategory).trim().toUpperCase() ===
+                    String(cat).trim().toUpperCase();
+
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setSelectedCategory(cat)}
+                      aria-pressed={isSelected}
+                      className={`relative isolate inline-flex min-h-10 shrink-0 items-center justify-center gap-2 rounded-full px-4 py-2 text-[13px] font-semibold transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00629B] focus-visible:ring-offset-2 sm:px-5 sm:text-sm ${
+                        isSelected
+                          ? "text-white"
+                          : "text-[#607487] hover:text-[#00629B]"
+                      }`}
+                    >
+                      {isSelected && (
+                        <motion.span
+                          layoutId="event-category-active-pill"
+                          transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                          className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-[#00629B] to-[#087FB8] shadow-[0_4px_13px_rgba(0,98,155,0.22)]"
+                          aria-hidden="true"
+                        />
+                      )}
+                      <span className="whitespace-nowrap">
+                        {cat === "ALL"
+                          ? "All events"
+                          : String(cat).toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase())}
+                      </span>
+                      <span
+                        className={`inline-flex min-w-[19px] items-center justify-center rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums transition-colors duration-200 ${
+                          isSelected
+                            ? "bg-white/20 text-white"
+                            : "bg-[#EAF1F5] text-[#8293A2]"
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </section>
         </Pop>
 
-        <div id="events-grid">
+        <div id="events-grid" className="scroll-mt-32">
           {isEventsLoading ? (
             <Pop className="mt-12 rounded-3xl border border-[#DCE5EC] bg-white p-12 text-center shadow-sm">
               <p className="text-sm font-medium text-[#526477]">Loading events...</p>
@@ -238,10 +326,10 @@ function Events() {
               <Layers className="mx-auto text-[#00629B]" size={44} />
               <h3 className="mt-4 text-xl font-bold text-[#10243A]">No Matching Events Found</h3>
               <p className="mt-2 text-sm text-[#526477]">{searchQuery || selectedCategory !== "ALL" ? "No events match the selected filter or search keyword." : "Check back soon for new workshops, technical competitions, and hackathons."}</p>
-              {(searchQuery || selectedCategory !== "ALL") && <button type="button" onClick={handleViewAll} className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#00629B] to-[#0074B5] px-5 py-2.5 text-xs font-semibold text-white shadow-md transition hover:scale-105">Reset Filters & View All</button>}
+              {(searchQuery || selectedCategory !== "ALL") && <button type="button" onClick={handleViewAll} className="ui-btn-liquid mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#00629B] to-[#0074B5] px-5 py-2.5 text-xs font-semibold text-white shadow-md">Reset Filters & View All</button>}
             </Pop>
           ) : (
-            <PopGroup className="mt-8 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-8 grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
               {filteredEvents.map((event) => {
                 const isPast = isPastEvent(event);
                 const coverImage = event.cover_image_url || event.image_url;
@@ -261,105 +349,105 @@ function Events() {
                   ...(!isPast && event.venue ? [{ icon: "pin", label: "Venue", value: event.venue }] : []),
                 ];
                 return (
-                  <PopItem key={event.id}>
-                  <PeekCard
-                    className="h-full rounded-3xl"
-                    peekData={{
-                      type: "IEEE Event",
-                      badge: event.category || "Event",
-                      status: isPast ? "Completed" : "Upcoming",
-                      statusTone: isPast ? "slate" : "emerald",
-                      title: event.title,
-                      image: coverImage || undefined,
-                      description: event.description,
-                      meta: eventMeta,
-                      extraNoteLabel:
-                        isPast && event.recap
-                          ? "Event Recap"
-                          : !isPast && event.registration_enabled
-                          ? "Registration"
-                          : undefined,
-                      extraNote:
-                        isPast && event.recap
-                          ? event.recap
-                          : !isPast && event.registration_enabled
-                          ? event.registration_type === "team"
-                            ? `Team size: ${event.min_team_size || 1}–${event.max_team_size || 4} members`
-                            : "Individual registration available"
-                          : undefined,
-                      photos: Array.isArray(event.photos) && event.photos.length > 0 ? event.photos : undefined,
-                      href: `/events/${encodeURIComponent(event.id)}`,
-                      openLabel: isPast ? "View Event Details" : "Register for Event",
-                    }}
-                  >
-                  <TiltCard className="h-full rounded-3xl">
-                  <article
-                    className="relative flex h-full flex-col overflow-hidden rounded-3xl border border-[#DCE5EC] bg-white shadow-[0_8px_24px_rgba(16,36,58,0.06)] transition-[border-color] duration-300 group-hover:border-[#00629B]/35"
-                  >
-                    <div className={`relative h-40 shrink-0 overflow-hidden bg-gradient-to-br ${getEventHeaderGradient(event.category)} p-5`}>
-                      <EventCardSlideshow images={slideshowImages} title={event.title} />
-                      <div className="absolute -right-8 -top-8 h-36 w-36 rounded-full border border-white/20" />
-                      <div className="absolute -bottom-16 -left-8 h-44 w-44 rounded-full border border-white/15" />
-                      <div className="relative z-10 flex items-center justify-between gap-2">
-                        <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/20 px-3.5 py-1 text-xs font-semibold tracking-wider text-white backdrop-blur-md shadow-sm">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#29A9E0]" />
-                          <span>{event.category}</span>
-                        </div>
-                        <span className={`rounded-full border border-white/25 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md ${isPast ? "bg-slate-900/45" : "bg-emerald-700/45"}`}>
-                          {isPast ? "Completed" : "Upcoming"}
-                        </span>
-                      </div>
-                      {!isPast && (
-                        <div className="absolute bottom-4 left-5 z-10 flex items-center gap-3">
-                          <div className="flex h-14 min-w-[4.25rem] flex-col items-center justify-center rounded-2xl border border-white/40 bg-white/95 px-2 text-[#10243A] shadow-md backdrop-blur-md">
-                            <span className="whitespace-nowrap text-[17px] font-extrabold leading-none tracking-tight">{getDateRangeLabel(event.date)}</span>
-                            <span className="mt-1 text-[10px] font-bold tracking-wide text-[#00629B]">{event.month}</span>
+                  <div key={event.id}>
+                    <PeekCard
+                      className="h-full rounded-3xl"
+                      peekData={{
+                        type: "IEEE Event",
+                        badge: event.category || "Event",
+                        status: isPast ? "Completed" : "Upcoming",
+                        statusTone: isPast ? "slate" : "emerald",
+                        title: event.title,
+                        image: coverImage || undefined,
+                        description: event.description,
+                        meta: eventMeta,
+                        extraNoteLabel:
+                          isPast && event.recap
+                            ? "Event Recap"
+                            : !isPast && event.registration_enabled
+                              ? "Registration"
+                              : undefined,
+                        extraNote:
+                          isPast && event.recap
+                            ? event.recap
+                            : !isPast && event.registration_enabled
+                              ? event.registration_type === "team"
+                                ? `Team size: ${event.min_team_size || 1}–${event.max_team_size || 4} members`
+                                : "Individual registration available"
+                              : undefined,
+                        photos: Array.isArray(event.photos) && event.photos.length > 0 ? event.photos : undefined,
+                        href: `/events/${encodeURIComponent(event.id)}`,
+                        openLabel: isPast ? "View Event Details" : "Register for Event",
+                      }}
+                    >
+                      <TiltCard className="h-full rounded-3xl">
+                        <article
+                          className="frosted-block relative flex h-full flex-col overflow-hidden rounded-3xl border border-[#DCE5EC] bg-white shadow-[0_8px_24px_rgba(16,36,58,0.06)] transition-[border-color] duration-300 group-hover:border-[#00629B]/35"
+                        >
+                          <div className={`relative h-40 shrink-0 overflow-hidden bg-gradient-to-br ${getEventHeaderGradient(event.category)} p-5`}>
+                            <EventCardSlideshow images={slideshowImages} title={event.title} />
+                            <div className="absolute -right-8 -top-8 h-36 w-36 rounded-full border border-white/20" />
+                            <div className="absolute -bottom-16 -left-8 h-44 w-44 rounded-full border border-white/15" />
+                            <div className="relative z-10 flex items-center justify-between gap-2">
+                              <div className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/20 px-3.5 py-1 text-xs font-semibold tracking-wider text-white backdrop-blur-md shadow-sm">
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#29A9E0]" />
+                                <span>{event.category}</span>
+                              </div>
+                              <span className={`rounded-full border border-white/25 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-white backdrop-blur-md ${isPast ? "bg-slate-900/45" : "bg-emerald-700/45"}`}>
+                                {isPast ? "Completed" : "Upcoming"}
+                              </span>
+                            </div>
+                            {!isPast && (
+                              <div className="absolute bottom-4 left-5 z-10 flex items-center gap-3">
+                                <div className="flex h-14 min-w-[4.25rem] flex-col items-center justify-center rounded-2xl border border-white/40 bg-white/95 px-2 text-[#10243A] shadow-md backdrop-blur-md">
+                                  <span className="whitespace-nowrap text-[17px] font-extrabold leading-none tracking-tight">{getDateRangeLabel(event.date)}</span>
+                                  <span className="mt-1 text-[10px] font-bold tracking-wide text-[#00629B]">{event.month}</span>
+                                </div>
+                                <div className="text-xs font-semibold tracking-wider text-white drop-shadow-sm">YEAR {event.year}</div>
+                              </div>
+                            )}
                           </div>
-                          <div className="text-xs font-semibold tracking-wider text-white drop-shadow-sm">YEAR {event.year}</div>
-                        </div>
-                      )}
-                    </div>
 
-                    <div className="flex flex-1 flex-col p-5">
-                      <h3 className="text-lg font-bold leading-snug text-[#10243A] transition-colors duration-200 group-hover:text-[#00629B]">{event.title}</h3>
-                      {event.description && <p className="mt-2 line-clamp-4 text-[13px] leading-5 text-[#526477]"><LinkifiedText linkClassName="text-[#00629B]">{event.description}</LinkifiedText></p>}
+                          <div className="flex flex-1 flex-col p-5">
+                            <h3 className="text-lg font-bold leading-snug text-[#10243A] transition-colors duration-200 group-hover:text-[#00629B]">{event.title}</h3>
+                            {event.description && <p className="mt-2 line-clamp-4 text-[13px] leading-5 text-[#526477]"><LinkifiedText linkClassName="text-[#00629B]">{event.description}</LinkifiedText></p>}
 
-                      <div className="mt-auto space-y-2 border-t border-[#DCE5EC] pt-4">
-                        {!isPast && (
-                          <>
-                            <div className="flex items-center gap-2.5 text-[13px] text-[#526477]"><CalendarDays size={16} className="shrink-0 text-[#00629B]" /><span>{getDateRangeLabel(event.date)} {event.month} {event.year}</span></div>
-                            {event.time && <div className="flex items-center gap-2.5 text-[13px] text-[#526477]"><Clock size={16} className="shrink-0 text-[#29A9E0]" /><span>{event.time}</span></div>}
-                            {event.venue && <div className="flex items-center gap-2.5 text-[13px] text-[#526477]"><MapPin size={16} className="shrink-0 text-[#00629B]" /><span>{event.venue}</span></div>}
-                          </>
-                        )}
-                      </div>
+                            <div className="mt-auto space-y-2 border-t border-[#DCE5EC] pt-4">
+                              {!isPast && (
+                                <>
+                                  <div className="flex items-center gap-2.5 text-[13px] text-[#526477]"><CalendarDays size={16} className="shrink-0 text-[#00629B]" /><span>{getDateRangeLabel(event.date)} {event.month} {event.year}</span></div>
+                                  {event.time && <div className="flex items-center gap-2.5 text-[13px] text-[#526477]"><Clock size={16} className="shrink-0 text-[#29A9E0]" /><span>{event.time}</span></div>}
+                                  {event.venue && <div className="flex items-center gap-2.5 text-[13px] text-[#526477]"><MapPin size={16} className="shrink-0 text-[#00629B]" /><span>{event.venue}</span></div>}
+                                </>
+                              )}
+                            </div>
 
-                      <div className="mt-4 flex flex-col gap-2">
-                        {isPast ? (
-                          <button type="button" onClick={() => handleExplore(event)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#10243A] via-[#1A3856] to-[#10243A] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:from-[#00629B] hover:via-[#0074B5] hover:to-[#0086CE]">
-                            View Event Details <ArrowRight size={16} />
-                          </button>
-                        ) : (
-                          <button type="button" onClick={() => handleExplore(event)} className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00629B] via-[#0074B5] to-[#0086CE] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:brightness-110">
-                            Register for Event <ArrowRight size={16} />
-                          </button>
-                        )}
-                        {isPast && <p className="text-center text-[11px] font-medium uppercase tracking-wider text-slate-400">Event completed</p>}
-                      </div>
-                    </div>
-                  </article>
-                  </TiltCard>
-                  </PeekCard>
-                  </PopItem>
+                            <div className="mt-4 flex flex-col gap-2">
+                              {isPast ? (
+                                <button type="button" onClick={() => handleExplore(event)} className="ui-btn-liquid flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#10243A] via-[#1A3856] to-[#10243A] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:from-[#00629B] hover:via-[#0074B5] hover:to-[#0086CE]">
+                                  View Event Details <ArrowRight size={16} />
+                                </button>
+                              ) : (
+                                <button type="button" onClick={() => handleExplore(event)} className="ui-btn-liquid flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#00629B] via-[#0074B5] to-[#0086CE] px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:brightness-110">
+                                  Register for Event <ArrowRight size={16} />
+                                </button>
+                              )}
+                              {isPast && <p className="text-center text-[11px] font-medium uppercase tracking-wider text-slate-400">Event completed</p>}
+                            </div>
+                          </div>
+                        </article>
+                      </TiltCard>
+                    </PeekCard>
+                  </div>
                 );
               })}
-            </PopGroup>
+            </div>
           )}
         </div>
 
         {galleryEvent?.photos?.length > 0 && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md sm:p-6" onClick={handleCloseGallery}>
-            <div className="relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0F172A] text-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="ui-modal-backdrop fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-md sm:p-6" onClick={handleCloseGallery}>
+            <div className="ui-modal-panel relative flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-3xl border border-white/10 bg-[#0F172A] text-white shadow-2xl" onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
                 <div className="min-w-0 pr-4">
                   <div className="flex items-center gap-2">

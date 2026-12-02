@@ -16,7 +16,6 @@ const HEADERS = [
   "Email",
   "IEEE Member",
   "IEEE Membership Number",
-  "Registration Mode",
   "Team Size",
   "Registered At",
 ];
@@ -58,10 +57,6 @@ function buildParticipantRows(event, registrations, membersByRegistration) {
       registration.registration_code ||
       registration.registration_number ||
       "";
-    const registrationMode =
-      registration.registration_type ||
-      registration.registration_mode ||
-      "";
     const isIeeeMember =
       registration.leader_is_ieee_member ?? registration.is_ieee_member;
     const ieeeMembershipNumber =
@@ -87,7 +82,6 @@ function buildParticipantRows(event, registrations, membersByRegistration) {
       registration.leader_email || "",
       isIeeeMember ? "Yes" : "No",
       ieeeMembershipNumber,
-      registrationMode,
       registration.team_size ?? "",
       registration.created_at || "",
     ]);
@@ -110,7 +104,6 @@ function buildParticipantRows(event, registrations, membersByRegistration) {
         "",
         "",
         "",
-        registrationMode,
         registration.team_size ?? "",
         registration.created_at || "",
       ]);
@@ -124,6 +117,26 @@ function buildParticipantRows(event, registrations, membersByRegistration) {
 
   return { rows, teamSpans };
 }
+
+const CELL_BORDER = {
+  top: { style: "thin", color: { argb: "FFDCE5EC" } },
+  left: { style: "thin", color: { argb: "FFDCE5EC" } },
+  bottom: { style: "thin", color: { argb: "FFDCE5EC" } },
+  right: { style: "thin", color: { argb: "FFDCE5EC" } },
+};
+
+// Columns merged vertically across all members of a team registration.
+const TEAM_MERGED_HEADERS = [
+  "Team Name",
+  "Registration Code",
+  "College",
+  "Department",
+  "Academic Year",
+];
+const TEAM_MERGED_COLUMNS = TEAM_MERGED_HEADERS.map(
+  (name) => HEADERS.indexOf(name) + 1
+).filter((col) => col > 0);
+const TEAM_NAME_COL = HEADERS.indexOf("Team Name") + 1;
 
 async function createExcelBuffer(eventTitle, rows, teamSpans) {
   const workbook = new ExcelJS.Workbook();
@@ -149,18 +162,31 @@ async function createExcelBuffer(eventTitle, rows, teamSpans) {
     addedRow.alignment = { vertical: "middle" };
   }
 
-  // Merge Team Name (column 2) into a single cell for all participants in a team.
+  // Add subtle borders to all populated cells before merging team cells.
+  sheet.eachRow((row) => {
+    row.eachCell({ includeEmpty: true }, (cell) => {
+      cell.border = CELL_BORDER;
+    });
+  });
+
+  // Merge Team Name, Registration Code, College, Department, and Academic Year per team.
   for (const { startIndex, endIndex } of teamSpans) {
     const startExcelRow = startIndex + 2; // +1 for 1-based indexing, +1 for header row
     const endExcelRow = endIndex + 2;
-    sheet.mergeCells(startExcelRow, 2, endExcelRow, 2);
-    const mergedCell = sheet.getCell(startExcelRow, 2);
-    mergedCell.alignment = {
-      vertical: "middle",
-      horizontal: "center",
-      wrapText: true,
-    };
-    mergedCell.font = { bold: true, color: { argb: "FF10243A" } };
+
+    for (const col of TEAM_MERGED_COLUMNS) {
+      sheet.mergeCells(startExcelRow, col, endExcelRow, col);
+      const mergedCell = sheet.getCell(startExcelRow, col);
+      mergedCell.alignment = {
+        vertical: "middle",
+        horizontal: "center",
+        wrapText: true,
+      };
+      if (col === TEAM_NAME_COL) {
+        mergedCell.font = { bold: true, color: { argb: "FF10243A" } };
+      }
+      mergedCell.border = CELL_BORDER;
+    }
   }
 
   // Auto-fit column widths with padding.
@@ -173,18 +199,6 @@ async function createExcelBuffer(eventTitle, rows, teamSpans) {
       }
     }
     sheet.getColumn(colIdx + 1).width = Math.min(Math.max(maxLength + 4, 12), 42);
-  });
-
-  // Add subtle borders to all populated cells.
-  sheet.eachRow((row) => {
-    row.eachCell({ includeEmpty: true }, (cell) => {
-      cell.border = {
-        top: { style: "thin", color: { argb: "FFDCE5EC" } },
-        left: { style: "thin", color: { argb: "FFDCE5EC" } },
-        bottom: { style: "thin", color: { argb: "FFDCE5EC" } },
-        right: { style: "thin", color: { argb: "FFDCE5EC" } },
-      };
-    });
   });
 
   const buffer = await workbook.xlsx.writeBuffer();
@@ -308,7 +322,8 @@ export async function GET(request, { params }) {
       const { data: memberData, error: membersError } = await supabase
         .from("event_registration_members")
         .select("*")
-        .in("registration_id", registrationIds);
+        .in("registration_id", registrationIds)
+        .order("created_at", { ascending: true });
 
       if (membersError) {
         console.error(

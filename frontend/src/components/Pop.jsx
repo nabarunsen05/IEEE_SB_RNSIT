@@ -6,18 +6,18 @@ const groupVariants = {
   hidden: {},
   visible: {
     transition: {
-      staggerChildren: 0.08,
+      staggerChildren: 0.075,
     },
   },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, scale: 0.9, y: 30 },
+  hidden: { opacity: 0, scale: 0.9, y: 36 },
   visible: {
     opacity: 1,
     scale: 1,
     y: 0,
-    transition: { type: "spring", stiffness: 120, damping: 16 },
+    transition: { type: "spring", stiffness: 155, damping: 17, mass: 0.75 },
   },
 };
 
@@ -30,10 +30,10 @@ export default function Pop({ children, delay = 0, className = "" }) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.9, y: 30 }}
+      initial={{ opacity: 0, scale: 0.91, y: 36 }}
       whileInView={{ opacity: 1, scale: 1, y: 0 }}
-      viewport={{ once: false, amount: 0.25 }}
-      transition={{ type: "spring", stiffness: 120, damping: 16, delay }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ type: "spring", stiffness: 155, damping: 17, mass: 0.75, delay }}
       className={className}
     >
       {children}
@@ -41,7 +41,7 @@ export default function Pop({ children, delay = 0, className = "" }) {
   );
 }
 
-export function PopGroup({ children, className = "", amount = "some", style }) {
+export function PopGroup({ children, className = "", amount = 0.08, style }) {
   const shouldReduce = useReducedMotion();
 
   if (shouldReduce) {
@@ -57,7 +57,7 @@ export function PopGroup({ children, className = "", amount = "some", style }) {
       variants={groupVariants}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: false, amount }}
+      viewport={{ once: true, amount }}
       className={className}
       style={style}
     >
