@@ -71,6 +71,12 @@ export default function PeekCard({
 
   const handlePointerDown = (e) => {
     if (disabled || !peekData || isOpen) return;
+    if (
+      e.target instanceof Element &&
+      e.target.closest("a[href], button, input, textarea, select, [role='button']")
+    ) {
+      return;
+    }
     if (e.pointerType === "mouse" && e.button !== 0) return;
 
     isTouchRef.current = e.pointerType !== "mouse";
