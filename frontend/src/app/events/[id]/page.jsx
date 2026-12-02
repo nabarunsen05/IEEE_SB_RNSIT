@@ -12,6 +12,7 @@ import {
 import { useAdmin } from "../../../context/AdminContext";
 import { supabase } from "../../../lib/supabase";
 import EventRegistrationForm from "../../../components/events/EventRegistrationForm";
+import LinkifiedText from "../../../components/LinkifiedText";
 import Pop, { PopGroup, PopItem } from "../../../components/Pop";
 
 function getChildren(events, parentId) {
@@ -91,7 +92,7 @@ function NestedEvent({ event, events, depth = 0, onOpenGallery }) {
       </summary>
 
       <div className="border-t border-[#E8EEF3] bg-[#F8FBFD] px-4 py-5 sm:px-5">
-        {event.description && <p className="whitespace-pre-line text-sm leading-7 text-[#526477]">{event.description}</p>}
+        {event.description && <p className="whitespace-pre-line text-sm leading-7 text-[#526477]"><LinkifiedText linkClassName="text-[#00629B]">{event.description}</LinkifiedText></p>}
         {!isCompleted && (
           <div className="mt-4 flex flex-wrap gap-2 text-xs text-[#647588]">
             {(event.date || event.month || event.year) && <span className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2"><CalendarDays size={14} className="text-[#00629B]" />{getDateRangeLabel(event.date)} {event.month} {event.year}</span>}
@@ -325,7 +326,7 @@ export default function EventDetailsPage() {
               <Pop>
               <section className="mt-9">
                 <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#00629B]">About the event</p>
-                <p className="mt-3 whitespace-pre-line text-[15px] leading-7 text-[#526477]">{event.description}</p>
+                <p className="mt-3 whitespace-pre-line text-[15px] leading-7 text-[#526477]"><LinkifiedText linkClassName="text-[#00629B]">{event.description}</LinkifiedText></p>
               </section>
               </Pop>
             )}

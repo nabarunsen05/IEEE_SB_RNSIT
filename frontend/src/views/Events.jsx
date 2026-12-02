@@ -11,6 +11,7 @@ import { useAdmin } from "../context/AdminContext";
 import Pop, { PopGroup, PopItem } from "../components/Pop";
 import TiltCard from "../components/TiltCard";
 import PeekCard from "../components/PeekCard";
+import LinkifiedText from "../components/LinkifiedText";
 
 function EventCardSlideshow({ images, title }) {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -321,7 +322,7 @@ function Events() {
 
                     <div className="flex flex-1 flex-col p-5">
                       <h3 className="text-lg font-bold leading-snug text-[#10243A] transition-colors duration-200 group-hover:text-[#00629B]">{event.title}</h3>
-                      {event.description && <p className="mt-2 line-clamp-4 text-[13px] leading-5 text-[#526477]">{event.description}</p>}
+                      {event.description && <p className="mt-2 line-clamp-4 text-[13px] leading-5 text-[#526477]"><LinkifiedText linkClassName="text-[#00629B]">{event.description}</LinkifiedText></p>}
 
                       <div className="mt-auto space-y-2 border-t border-[#DCE5EC] pt-4">
                         {!isPast && (

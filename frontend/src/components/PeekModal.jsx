@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
+import LinkifiedText from "./LinkifiedText";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
@@ -302,7 +303,7 @@ export default function PeekModal({ isOpen, onClose, data, triggerRef }) {
                 {/* Description */}
                 {data.description && (
                   <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-slate-200">
-                    {data.description}
+                    <LinkifiedText linkClassName="text-sky-300">{data.description}</LinkifiedText>
                   </p>
                 )}
 
